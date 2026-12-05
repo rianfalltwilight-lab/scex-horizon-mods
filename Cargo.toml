@@ -2,6 +2,8 @@
 name = "mod-mio_icif"
 version = "0.1.0"
 edition = "2024"
+license = "Apache-2.0"
+publish = false
 
 [dependencies]
 # The pinned SDK's API crate, fetched into .horizon/sdk/ by any `cargo horizon-mod` command (the
