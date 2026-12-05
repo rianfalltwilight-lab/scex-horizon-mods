@@ -107,3 +107,44 @@ pub const LIT_OFF_DELAY: i32 = 20;
 // Java: core/prefab/blockentity/AbstractEnergyBlockEntity.java runFlagsOf
 //       `name.equals("lit") || name.equals("active") || name.equals("working") || name.equals("running")`
 pub const RUN_FLAG_PROPERTIES: [&str; 4] = ["lit", "active", "working", "running"];
+
+// ---------------------------------------------------------------- 普通线缆的存档键名和数值
+
+/// 线缆颜色，存 `DyeColor` 的编号（int）。没有这个键时是黑色（15），黑色表示“没染色”。
+// Java: common/blockentity/mio_icif_wire.java saveAdditional `tag.putInt("CableColor", cableColor.getId())`、
+//       loadAdditional `DyeColor.byId(tag.contains("CableColor") ? tag.getInt("CableColor") : 15)`
+pub const NBT_CABLE_COLOR: &str = "CableColor";
+
+/// 挡住的方向，int 位掩码（位 n = `Direction.get3DDataValue()` = 面序号 n）。只认 int 标签。
+// Java: common/blockentity/mio_icif_wire.java saveAdditional `tag.putInt("BlockedDirections", bits)`、
+//       loadAdditional `if (tag.contains("BlockedDirections", Tag.TAG_INT))`
+pub const NBT_BLOCKED_DIRECTIONS: &str = "BlockedDirections";
+
+/// 伪装成的方块 id（字符串）。没有伪装时不写这个键。
+// Java: common/blockentity/mio_icif_wire.java `TAG_DISGUISED_BLOCK = "DisguisedBlockId"`
+pub const NBT_DISGUISED_BLOCK: &str = "DisguisedBlockId";
+
+/// 黑色的 `DyeColor` 编号：线缆的默认颜色，等于“没染色”（和任何颜色都连）。
+// Java: common/blockentity/mio_icif_wire.java `cableColor = DyeColor.BLACK`、
+//       `getEnergyColor` 的 `cableColor == DyeColor.BLACK ? null : cableColor`
+pub const DYE_BLACK: u8 = 15;
+
+/// `DyeColor` 的个数。编号超出 0..16 时 `DyeColor.byId` 给编号 0（白色）。
+// Java: net.minecraft.world.item.DyeColor `BY_ID = ByIdMap.continuous(…, OutOfBoundsStrategy.ZERO)`
+pub const DYE_COLORS: i32 = 16;
+
+// ---------------------------------------------------------------- 储能方块的存档键名和数值
+
+/// 红石模式（0–7），byte。
+// Java: core/prefab/blockentity/AbstractEnergyStorageBlockEntity.java saveAdditional
+//       `tag.putByte("RedstoneMode", this.redstoneMode)`
+pub const NBT_REDSTONE_MODE: &str = "RedstoneMode";
+
+/// 红石模式的个数。
+// Java: core/prefab/blockentity/AbstractEnergyStorageBlockEntity.java `REDSTONE_MODES = 8`
+pub const REDSTONE_MODES: i8 = 8;
+
+/// 经典阈值按“多少个满包”算：模式 6 有红石信号时，余额超过 `容量 − 20 × 基础输出` 才送电。
+// Java: core/prefab/blockentity/AbstractEnergyStorageBlockEntity.java shouldEmitEnergy / shouldEmitRedstone
+//       `bankCapacity() - 20L * this.baseExtract`
+pub const CLASSIC_THRESHOLD_PACKETS: i64 = 20;

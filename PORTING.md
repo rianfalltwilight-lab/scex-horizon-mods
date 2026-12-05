@@ -78,17 +78,17 @@
 | 电网引擎的纯算法（增量拓扑和路由 `ConductorRegistry`、公平分配 `FairShareDistributor`、记账 `NetworkCells`、保护继电器、变压器档位、线损） | 有，没进过游戏 | 第四段。测试对照 Java；大网络的部件开销量过（见“电网引擎的纯算法部分”） |
 | 电网引擎本体的主干（`PlatformTopology` 改动队列、端点登记、tick 编排、窗口结算、端点对账接口） | 有，没进过游戏 | 第五段。纯 Rust，测试对照 Java；源 → 导线 → 汇在测试里送得通。拓扑不变时一个 tick 不分配（第六段，有测试）；**耗时没量过** |
 | 引擎接到 Horizon 的胶水（`lib.rs` 的 12 个 hook、`GridWorld` 的 Horizon 实现、方块登记表、缺口 13 的写回、端点对账的入口 `hooks::take_delta / publish / forget / changed`） | 有，没进过游戏 | 第六段。逻辑有测试；调 Horizon 的那几十行只过了编译（“进游戏待验证清单”）。登记表是空的时胶水什么都不做 |
-| **端点接上胶水**（方块实体 tick 里的对账那几行、往登记表登记方块、线缆的面掩码） | **没有** | `MachineTable` 没改：加工机现在不向引擎报状态，所以收不到电网的电。对账的规则写在“引擎胶水”一节的“端点要守的规矩”。3.1 搬 `AbstractEnergyStorageBlockEntity` / `AbstractWireBlockEntity` 时一起做，要先读 Java 的 `ports()`（每种端点的面、包策略、额定输入怎么来） |
+| 端点接上胶水（方块实体 tick 里的对账那几行、往登记表登记方块、线缆的面掩码） | 储能和线缆有，没进过游戏；加工机没有 | 3.1 第一步。BatBox 每 tick 按“端点要守的规矩”对账（`blockentity/batbox.rs`，逻辑在 `core/prefab/blockentity/energy_storage.rs`，有测试）；锡线、绝缘锡线、BatBox 登记进电网（`registry/mod.rs`）；线缆的面掩码（颜色 + 挡住的方向）接进 `platform/energy/world.rs` 的观察，有测试。**`MachineTable` 没改**（第五步没做）：加工机还收不到电网的电 |
 | 变压器、特殊导线（方块实体那一半） | 有，没进过游戏，没注册 | 第七段。逻辑有测试；Part 只过了编译。3.1 要做的是它们的方块（外形、朝向、检测线的红石输出、界面、扳手）和注册 |
 | 燃料发电的整数记账（`ConsumableGeneration`）、`BoundedUnits` | 有 | 第八段收尾。纯函数，测试按 Java 源码手算。3.1 的燃料发电机要的 `StoredFuelGeneration` 还没搬，它用这两个 |
 | 过压效果（熔线、剥绝缘、电击、受电端爆炸） | 有，没进过游戏 | 第八段。引擎一半和世界一半的逻辑有测试；`effect_host.rs`（真正调 Horizon 的那层）只过了编译 |
 | **外来 FE** | **没有** | `EnergyCompatibility` 没搬 |
-| **对外能量端口的状态读写**（`EnergyPortAccess` 的实现）和注册 | **没有** | 余额放哪定了（第五段）：端口只读写方块实体的存档数据，不碰引擎的账。剩下的是实现和“服务器 tick 计数从哪取”（引擎现在自己数 tick，可以借用）。没有它，别的模组的线缆 / FE 管道接不上机器 |
-| 方块、方块实体类型、物品的注册（`BlocksEvent`、`block_entity_type`、`block_container`） | 没有 | 1.2 的决定：做到哪台机器就连同 Part 一起写。还没写过第一台，注册流程没有原型 |
+| 对外能量端口的状态读写（`EnergyPortAccess` 的实现）和注册 | 储能方块有，只过了编译 | 3.1 第一步 `core/prefab/blockentity/storage_port.rs`：读写存档数据的 `energy` / `scex_energy_fraction` / FE 额度，服务器 tick 计数借胶水的（`hooks::server_ticks`）。BatBox 注册了 EU + FE。FE 额度账本（`FeLedger`）放在内存表里，**不进事务**（见“3.1 第一步”的偏差 1）。加工机的端口没做 |
+| 方块、方块实体类型、物品的注册（`BlocksEvent`、`block_entity_type`、`block_container`） | 有样板（3 种方块），没进过游戏 | 3.1 第一步，写法见“方块注册的写法”。物品用声明的 `item: true`（默认）；`block_container` 没用到 |
 | 配方类型和查找 | 没有 | 3.3 第一步。157 个配方还在等 `ingredient` hook 原型（1.1 遗留） |
 | 升级（`MachineUpgradeStats`、升级物品）、电池槽放电（`MachineItemDischarging`）、`isBattery` 的三个判断 | 没有 | 机器能跑，但没有超频、不能用电池槽供电 |
 | 菜单、数据槽、屏幕 | 没有 | 3.4 |
-| 发电机、储能方块、导线的基类 | 没有 | 3.1、3.2 开工时先搬（`AbstractGeneratorBlockEntity`、`AbstractEnergyStorageBlockEntity`、`AbstractWireBlockEntity`） |
+| 发电机、储能方块、导线的基类 | 储能、导线有（不全）；发电机没有 | 3.1 第一步：`EnergyStorageBlock`（电网对账、红石模式 0/5/6/7 的输出开关、存档；电池组、充放电槽、红石输出信号没搬）、`WireState`（颜色、挡住的方向、伪装 id 的读写；不 tick）。`AbstractGeneratorBlockEntity` 在 3.2 |
 | 进游戏验证 | 没做过 | 到现在所有代码只在 `cargo test` 里跑过。需要用户在场（`horizon-launcher native-build`） |
 
 建议的下一段（按这个顺序）：① 第一个导线方块和一个储能方块的注册（锡线、BatBox）+ 端点基类里的对账，进游戏看电能不能在线上走。这一步同时走一遍“进游戏待验证清单”（第五、六、七段所有“只读了文档”的结论和缺口 13 的写回），需要用户在场；② 变压器和特殊导线的方块（方块实体那一半第七段做了：声明方块和方块实体类型、挂 `independent/parts.rs` 的 Part、按 `src/energy/builtin_independent_substitutions.rs` 登记）；③ 过压效果。和它们互不依赖、可以穿插做的：用提取机打通加工机的注册和进游戏（第三段留下的）。
@@ -97,7 +97,7 @@
 
 顺序说明（0.2，依据 `docs/dependencies.md` 3.4、5.4–5.7）：`registry`、`block`、`blockentity`、`menu`、`item`、`network` 互相成环，不按 Java 包移植，按功能纵切（一台机器的方块、方块实体、菜单、屏幕、专用网络包一起做）。执行顺序 **3.1 → 3.4 → 3.2 → 3.3**。第一个可玩闭环：燃料发电机 → 锡线 → BatBox → 打粉机（带 GUI）。
 
-- ⬜ **3.1** `common/energy`：线缆、电池、变压器、线损（发行版默认 proportional；Java GameTest 由 `build.gradle` 固定成 lossless，对照 GameTest 数字的 Rust 测试要显式选 `LineLoss::Lossless`，见下面“线损默认值”）。线缆的绝缘吸收值走 `core/api/energy/CableInsulation`（20 行，还没搬），不是直接读 `CableTier` 的字段。`common/energy` 包里的物理公式是纯函数，可以提前做；`ChunkLoaderPolicy`、`OwnedChunkTickets`、`PowerDiagnosis`、`ElectricMotorKinetics` 引用具体方块实体，随对应机器做。
+- 🟨 **3.1** 第一步做了（2026-12-05，代码，没进过游戏）：锡线、绝缘锡线、BatBox 的方块声明、方块实体类型、Part、电网登记，BatBox 的对账和 EU / FE 端口，线缆面掩码接进引擎。见下面“3.1 第一步：锡线和 BatBox”和“方块注册的写法”。剩下：燃料发电机（3.1 第二步）、`MachineTable` 的对账、变压器和特殊导线的方块、别的线缆和储能箱。原来的说明：`common/energy`：线缆、电池、变压器、线损（发行版默认 proportional；Java GameTest 由 `build.gradle` 固定成 lossless，对照 GameTest 数字的 Rust 测试要显式选 `LineLoss::Lossless`，见下面“线损默认值”）。线缆的绝缘吸收值走 `core/api/energy/CableInsulation`（20 行，还没搬），不是直接读 `CableTier` 的字段。`common/energy` 包里的物理公式是纯函数，可以提前做；`ChunkLoaderPolicy`、`OwnedChunkTickets`、`PowerDiagnosis`、`ElectricMotorKinetics` 引用具体方块实体，随对应机器做。
 - ⬜ **3.4** `common/menu`（约 1.8 万行）：菜单、槽位、同步数据。（从 3.3 之后提前。）先做 `menu/base`、`menu/slot`、`MergedSlots` 和客户端 GUI 基础绘制库（从阶段 5 提前；机器屏幕引用 `client/suit/FcsDraw`）；每台机器的菜单和屏幕跟机器一起做。
 - ⬜ **3.2** 发电机。先燃料发电机、太阳能；热能、动能（`core/runtime/heat|kinetic`、`huentity`、`kuentity`）放在 3.3 第一批机器之后。
 - ⬜ **3.3** `common/machine` + `common/processing` + `common/recipe`：加工机器和配方（每台机器一个对照测试）。顺序：配方类型（`recipe` 不引用方块）→ `processing` 基础部分（`ProcessStatus`、`Comminution`、`Pressing`、`SiMaterials`）+ `machine` 的状态包 → 打粉机、电炉、提取机、压缩机 → 其余机器。`machine` 的 `Miner*` 随矿机做；`processing` 的 UU 部分（`Uu*`、`scanner/*`、`Replication*`）移到阶段 4。阶段 3 的机器会用到三个小件，需要时先做：`advancement` 的 `SiAdvancements.grant`（机器方块基类调用）、`area`（12 个方块实体实现 `WorkAreaProvider`）、`tuning`（矿机、传送机）。
@@ -201,7 +201,7 @@
 - **数据缺口（1.2 遗留，本段发现）**：`data/mio_icif/horizon/item/normal/` 里的电池声明没有默认的 `mio_icif:battery_energy` 组件（在这个目录里搜 `battery_energy` 没有结果；看了 `item_advchargebat_lev0.json`，只有 `max_stack_size: 1`）。Java 里至少 6 种不可堆叠的电池（`chargebat`、`advchargebat`、`crystal_chargebat`、`lamacrystal_chargebat`、`super_lapotron_crystal`、`charging_super_lapotron_crystal`；钍电池的类没读）默认组件是满电（`{energy: max, maxEnergy: max}`）。不补的话这些电池在 Horizon 上读出来是“没有组件 → 按耐久算 → 满电 → 第一次充放电时写进组件”，结果碰巧相同，但物品堆和 Java 的不相同（多一个自己的组件值），而且依赖 `damage` 为 0。本段没改 `data/`。电池注册时要一起补，值用 `BatterySpec::default_energy()`。
 
 待确认 / 新发现（2.2 第七段新增，依据见下面“独立变压器和特殊导线”；都只读了 SDK f1bb66f 的源码，没有进游戏试）：
-- **`pre_remove_side_effects` 拿不到维度**：事件只有 `pos`、`state`、`entity`、`drops`，host 是 `&mut dyn LevelRandomHost`，没有 `LevelRef`。所以方块实体的 Part 在“方块被拆”时没法调 `hooks::forget(level, pos)`（第六段“端点要守的规矩”第 5 条）。影响：被拆掉的变压器在引擎里的那一格账（一个 cell）留到区块卸载才清；拆掉时缓冲里的电本来就不保留（Java 也是），所以不丢东西。3.1 做方块时看 `BlockPart` 的移除类 hook 给不给维度；不给的话这条规矩要改成“引擎在观察到方块没了的时候自己清”（有风险：观察偶尔读不到方块实体时会把没对账的进出清掉，这次没这样做）。
+- **`pre_remove_side_effects` 拿不到维度**：事件只有 `pos`、`state`、`entity`、`drops`，host 是 `&mut dyn LevelRandomHost`，没有 `LevelRef`。所以方块实体的 Part 在“方块被拆”时没法调 `hooks::forget(level, pos)`（第六段“端点要守的规矩”第 5 条）。影响：被拆掉的变压器在引擎里的那一格账（一个 cell）留到区块卸载才清；拆掉时缓冲里的电本来就不保留（Java 也是），所以不丢东西。3.1 做方块时看 `BlockPart` 的移除类 hook 给不给维度；不给的话这条规矩要改成“引擎在观察到方块没了的时候自己清”（有风险：观察偶尔读不到方块实体时会把没对账的进出清掉，这次没这样做）。**3.1 第一步查了**：`affect_neighbors_after_removal` 的事件带 `dimension`，BatBox 用它调 `hooks::forget_removed`（忘掉端点，把最后一次没对账的进出记成丢失）。这个 hook 对 `block_entity_part` 挂上的 Part 触不触发没验证（清单第 41 条）。变压器还没改用它。
 - **方块实体 tick 里改自己的方块状态**：SDK 文档说 tick 期间方块实体“不在世界里”，“调用里把它移除或替换的话 `entity` 会被丢掉”。变压器 / 特殊导线要改自己方块状态的 `active` 属性；不确定在 tick 里 `set_block` 同一个方块的另一个状态算不算“替换”，所以没在 tick 里改，而是排到 `level_tick_post` 之后改（`hooks::queue_active` → `flush_world`）。比 Java 晚不到一个 tick。
 - **`updateNeighborsAt` 的对应调用没用**：检测线亮灭时 Java 是 `setBlock(…, 2)` + `level.updateNeighborsAt`。SDK 有 `LevelRef::update_neighbors(host, pos, source, NeighbourUpdate)`，参数的含义没查；现在用带 `NEIGHBORS | CLIENTS` 的 `set_block` 改 `active` 属性来通知邻居（多了一次形状更新）。
 - **粒子没发**：保护线断开时 Java 发 12 个 `ELECTRIC_SPARK`。`LevelRef::send_particles` 要一个 `ParticleOptions`，怎么构造没查。声音发了（`LevelRef::play_sound`）。
@@ -609,6 +609,56 @@ Java 版的事实（读源码确认）：
 
 性能：**没有量耗时。** 结构上：没有特殊导线的电网多出来的是每个端点一次路由签名比较、每条路由记一个 8 字节的来源、每个起点留一份搜索结果的引用；稳态 tick 仍然零分配（原有的两条测试还过）。有特殊导线时每个 tick 对每根已发布的特殊导线各问三次世界（红石、轮询、评估），每笔输送沿路径走一遍；测试 `a_steady_tick_through_a_special_cable_does_not_allocate` 断言这也不分配（一根检测线的线路，40 个 tick）。保护线每 20 tick 读一次六个邻居。活对象表每次访问是一次哈希查找；变压器的方块实体 tick 是一次锁、两次比较存档数据（各 4 个键）、一次 `publish`；没变不写。大电网里很多保护线时“沿路径现找”的开销没量，Java 这里有缓存。
 
+### 3.1 第一步：锡线和 BatBox（2026-12-05，Claude Code 子代理）
+
+代码做完、没进过游戏。游戏里第一次有本模组用代码声明的方块和登记进电网的方块；“电能不能在线上走”要走下面清单第 35 条起。
+
+做了什么：
+- **线缆**（`core/prefab/blockentity/wire.rs`，Java `AbstractWireBlockEntity` 的存档部分 + `conductorFaces`）：`WireState`（`CableColor` 默认 15 = 黑、`BlockedDirections` 只认 int 标签、`DisguisedBlockId`）、`conductor_faces`（挡住的方向不连；两边都不是黑色且颜色不同不连；**邻居区块没加载时不关这一面**，照 Java）。方块实体不 tick，只给初始数据和发给客户端的标签（`blockentity/wire.rs`）。
+- **面掩码接进引擎**：`platform/energy/world.rs` 的 `View::node` 对“普通导线”（`NodeRole::Plain` 且有额定电压）从存档数据算面掩码，别的节点仍是六面全开。测试 `tests/wire_faces.rs`：红接红送 32、红接蓝送 0、黑接蓝送 32、挡住线路方向断开、挡住无关方向不影响（期望值来自 `LiveCableColorGameTests` 和 Java 源码）。
+- **储能端点**（`core/prefab/blockentity/energy_storage.rs`，Java `AbstractEnergyStorageBlockEntity` 的电网部分）：`EnergyStorageBlock` = `EnergyBlock` + 红石模式。每 tick：存档数据读出 → `take_delta` 记进去（进账超容量、出账超余额的部分记成丢失，不悄悄丢）→ 读朝向、红石 → 定输出开关（模式 0 常开、5 有信号才输出、6 快满才输出（经典阈值：余额 > 容量 − 20 × 包）、7 无信号才输出；1–4 是红石输出信号的模式，输出常开）→ `publish`（输出面 = 朝向那一面，其余五面输入；包 32 × 1、可以不满包、`storage = true`）→ 有变化才写回。BatBox 的参数：40000 / 32 / 32 / LV。
+- **对外端口**（`core/prefab/blockentity/storage_port.rs`）：`StoragePortAccess` 实现 `EnergyPortAccess`，读写存档数据的 `energy` / `scex_energy_fraction` / FE 额度的 `scex_fe_uncertain_output`；朝向不对的面、远端被红石关掉的输出照 Java 给 0。注册 EU + FE（`register_storage_ports`）。服务器 tick 计数用胶水数的（`hooks::server_ticks`）。
+- **注册**（`registry/mod.rs`，写法见下一节）：三种方块、三种方块实体类型（`mio_icif:wire_lv`、`mio_icif:wire_isolation_lv`、`mio_icif:batbox`，和 Java 逐字相同）、Part、BatBox 的 capability、电网登记（锡线每格 200 毫 EU、熔断 33；绝缘锡线 `measured_blast`，烧掉一层是裸线；BatBox 是端点）。
+- 方块声明（`src/block/`）：属性按 oracle（facts.json）；线缆用 `minecraft:chorus_plant` 模板 + `connects_to = mio_icif:wrenchable` + `thickness`（4 / 6 像素）；BatBox 的 `facing`（放下时正面对着玩家）和六个连接纹理布尔（只和 BatBox 连）。
+
+**和 Java 不一样 / 没做的（偏差）**：
+1. **FE 额度账本（`FeLedger`）放在内存表里**（按维度 + 位置），不进 Horizon 的事务：被中止的模拟调用也会用掉这一 tick 的额度。原因：`BlockEntityPartState` 是事务的，但要求 `host.level(host.dimension())` 等于方块实体的维度，capability 调用里 `host.dimension()` 指什么没查到（清单第 40 条）。查清后应搬进 `BlockEntityPartState`。不确定输出（`scex_fe_uncertain_output`）照样进存档数据。
+2. 服务器 tick 计数在 `server_tick` 结束时加一，Java 的 `getTickCount()` 在 tick 开始时加。只用作 FE 额度的“同一 tick”判断，差一个常数不影响。
+3. 线缆的连接臂是外观，规则和 Java 的 `canConnectTo` 不同（见 `src/block/wire.rs` 开头）；`casing`、`waterlogged` 只声明了属性，值一直是默认的。
+4. 线缆不 tick：Java 的“有电时显示”和电击检查的 tick 没搬（电击由过压效果做）。
+5. BatBox 没搬：电池组（`StorageBank`，多个箱子连成一片共享电量）、充放电槽和 `Items`、红石输出信号（模式 1–4）、界面、扳手、机器声音的音高（模板铁块）、往外推 FE。
+6. 方块被拆时（`affect_neighbors_after_removal`）方块实体已经不在，最后一个 tick 没对账的进出记成丢失（缺口 13）。
+7. FE 额度的“原生进账”计数在对账时记（`count_native_input`），Java 在引擎提交时记。同一 tick 里先收电网的电再被外部抽，额度的先后可能差一个 tick。
+8. 放置朝向用 `f32` 的 `sin` / `cos`，Java 用 `Mth` 查表（只在两个方向几乎一样近时可能不同）。
+9. `DisguisedBlockId` 只认字符串标签，原样保存，不解析、不显示伪装。
+10. 端点不调 `hooks::changed`：朝向只在放下时定，端口的面放在 `PortSpec` 里每 tick 发布。
+11. 注册失败只打到标准错误（`eprintln!`），没有日志 API。
+
+发现：
+- **`Items` 键可能冲突**：Horizon 的 `ModBlockEntity` 存档时把物品槽写在 `Items` 键里（`id`、`x`、`y`、`z`、`Items` 不进 `nbt`），Java BatBox 的充电槽也存在 `Items`（`ItemStackHandler` 的 compound）。读旧存档时 Horizon 会怎么处理这个格式不同的 `Items` 没查（清单第 43 条）。现在 BatBox 不声明物品槽。
+- `connects_to`（标签，不带 `#`）+ `thickness` + `chorus_plant` 模板 = 原版 `PipeBlock`：六个方向的属性和外形由模板给，声明里不能再写这六个属性。
+- `affect_neighbors_after_removal` 带 `dimension`（`pre_remove_side_effects` 不带），所以端点被拆时能通知引擎（部分解决第七段的那一条）。
+- 方块实体 tick 里 `host.block_entity(level, pos)` 找不到自己（tick 期间不在世界里），读写都走 `event.entity.nbt`。
+- `r.block_entity_type` 接受带命名空间的完整 id（SDK `owned_namespaces.rs` 的 `qualified` 对含 `:` 的名字原样保留）。
+
+新的 API 缺口 / 待确认：
+- `register` hook 里没有日志 API（只能 `eprintln!`）。
+- `update_shape` 拿到的是 `LevelTicksHost`，读不到方块实体（连接纹理只看方块种类，Java 也是，所以现在不影响）。
+- capability 调用里 `host.dimension()` 指什么（决定偏差 1 能不能修）。
+
+测试（26 个新的，期望值来源写在每条测试的注释里）：线缆存档键和颜色规则（`LiveCableColorGameTests`、Java 源码）、引擎里的面掩码 5 条、储能的对账和红石模式（Java `AbstractEnergyStorageBlockEntity` 源码手算）、端口读写、登记参数（`BuiltinEnergyProfiles`、`EnergyEngineRegressionGameTests`）、方块声明（oracle）、放置朝向（`Direction.orderedByNearest` 手算）、连接纹理（`Round111268GameTests.oneTierJoinsOnAnyFace`）。**只过了编译**：`blockentity/batbox.rs`、`blockentity/wire.rs`、`StoragePortAccess` 的 `load` / `store`、`world.rs` 的 `HostReads`（FakeHost 跑不了）。
+
+没改 `assets/`、`data/`。
+
+### 方块注册的写法
+
+以后每种方块照这个做（样板是 `src/registry/mod.rs`）：
+1. **方块声明**：`src/block/<方块>.rs` 写一个 `declaration(id) -> mod_api::Block`：`Block::new(id, 模板)`，`properties` 按 oracle（facts.json）填，自己的状态属性写进 `state_properties` 和 `default_state`（模板已有的属性不能再写）。数值放 `src/block/consts.rs`，注明 Java 出处；测试对照 oracle。`registry::blocks` 里 `event.blocks.push(...)`，`lib.rs` 的 `blocks` hook 调它。数据目录里同 id 的声明要么删掉要么不写（本段这三种方块原来没有数据声明）。
+2. **方块实体类型**：`r.block_entity_type(类型 id).blocks(&[方块 id]).build()`。**类型 id 和 Java 的 `BLOCK_ENTITIES.register` 逐字相同**，写在 `ids::block_entities`，旧存档靠它认。
+3. **Part**：`src/blockentity/<方块>.rs` 一个类型同时实现 `BlockPart`（放置、形状更新、移除）和 `BlockEntityPart`（初始数据、tick、发给客户端的标签、区块卸载），都加 `#[mod_api::horizon_part]`；`r.block_entity_part(&类型, Part)`。逻辑放 `core/prefab/...` 的纯函数里测，Part 只做读写。
+4. **能量**：有对外端口的注册 capability（储能用 `storage_port::register_storage_ports`）；要进电网的用 `hooks::register_node(方块 id, NodeProfile)` 登记（`register` hook 里、第一个服务器启动之前）。端点的方块实体 tick 守“端点要守的规矩”。
+5. 注册错误用 `registry::report` 打出来，不 panic。
+
 ## 进游戏待验证清单
 
 到现在所有代码只在 `cargo test` 里跑过。下面每一条都是“只读了 SDK 源码 / 文档，或者只过了编译”的地方，第一次进游戏（需要先有一个登记了的方块，见“建议的下一段”）时逐条看。
@@ -654,6 +704,17 @@ Java 版的事实（读源码确认）：
 32. 裸线旁 1.5 格内的生物受电击伤害（伤害类型、数值和 Java 一致），穿过绝缘够的线不电人。
 33. 受电端爆炸：伤害场对实体的伤害和击退、拿掉的弱邻居、爆炸声；被炸掉的邻居立刻从电网里消失，拓扑不残留。
 34. 效果在放开锁之后改世界，引起的 `block_changed` / `neighbor_notify` 不死锁。
+
+锡线和 BatBox（3.1 第一步；`blockentity/`、`registry/`、`storage_port.rs` 的 Horizon 调用只过了编译）：
+35. 三种方块（`mio_icif:wiring/cable/block_tin_cable`、`…_1`、`mio_icif:wiring/block_bat_box`）和三种方块实体类型（`mio_icif:wire_lv`、`mio_icif:wire_isolation_lv`、`mio_icif:batbox`）能注册、游戏启动不报错，创造物品栏里有物品；标准错误里没有 `[mio_icif] 注册失败`（同时看 `eprintln!` 打的东西在不在日志里）。
+36. 线缆：`chorus_plant` 模板 + `connects_to = mio_icif:wrenchable` 接得上连接臂，两根锡线之间、锡线和 BatBox 之间有臂；裸线 4 像素、绝缘线 6 像素粗，外形和碰撞箱对；方块状态文件（`casing`、`waterlogged`、六个方向）读得出、模型不缺。
+37. BatBox 放下时正面对着玩家（看南放下朝北、低头放下朝上）；两个 BatBox 相邻时连接纹理的属性变 true，拆掉一个变回 false。
+38. 摆“源 → 锡线 → BatBox”和“BatBox → 锡线 → 接收方”：BatBox 每 tick 收 / 出 32 EU；只从朝向那一面出、别的面进；红石模式 5 / 7 对信号的反应。BatBox 存档数据的 `energy` 每 tick 跟上，退出重进不丢（缺口 13 的写回对 BatBox）。
+39. 线缆的面掩码：用 `/data merge block` 改 `CableColor`（红 / 蓝）和 `BlockedDirections`，几个 tick 后电网按颜色和挡住的方向断开 / 接上（要 `block_changed` 或下一次观察；`/data` 不触发 `block_changed` 的话要放拆一格才更新，记下来）。
+40. 别的模组的 EU / FE 线缆接 BatBox：capability 被问到并答对（输出面能抽、别的面能充）；**在 capability 调用里 `host.dimension()` 是不是方块实体所在的维度**（决定 FE 额度能不能搬进 `BlockEntityPartState`，偏差 1）。
+41. 拆 BatBox：`affect_neighbors_after_removal` 对 `block_entity_part` 挂上的 Part 会触发，引擎里那个端点被忘掉（`hooks::losses()` 只多最后一个 tick 的进出）。
+42. 被中止的 capability 模拟调用（`simulate`）让 `merge_data` 的写回滚掉，存档数据不变。
+43. 从 1.21.1 旧存档读 BatBox：`energy`、`RedstoneMode` 读得出；Java 存的 `Items`（充电槽的 compound）在 Horizon 读档时会不会报错、被清掉或者被当成 Horizon 的物品槽（见“3.1 第一步”的发现）。线缆的 `CableColor`、`BlockedDirections` 也读得出。
 
 ## 交接记录
 
@@ -727,3 +788,9 @@ Java 版的事实（读源码确认）：
   - `grid/*` 的去向：`addTile` / `removeTile` = 胶水的 `publish` / `forget`；`GridEventHandler` 不用搬；`getNodeStats` 等查询只有 EU 表、检测器、能源终端、`PowerDiagnosis`、套装在用，而且要计量，随它们做；`FECompatTile` 是外来 FE 的一部分，随外来 FE 做。
   - ④ 阶段 2 核对：“阶段 3 开工需要的东西齐不齐”逐行对照了代码，表头和说明更新，加了“燃料发电的整数记账”一行。2.1 🟩；2.2、2.3 仍 🟨（原因不变：没进过游戏；外来 FE、计量、`EnergyMode` 配置、加工机的升级等没搬）。
   - 下一步：3.1 第一步：锡线、BatBox 的方块注册 + 端点基类里的对账 + `EnergyPortAccess` 实现，然后进游戏走“进游戏待验证清单”（需要用户在场）。燃料发电机要先搬 `StoredFuelGeneration`（用 `consumable_generation`）。
+- 2026-12-05（Claude Code（子代理），3.1 第一步）：锡线、绝缘锡线、BatBox 的注册 + 储能端点的对账 + `EnergyPortAccess` 实现 + 线缆面掩码接进引擎。3.1 标 🟨。分支 `port/stage-2-core`，没提交，没改 `assets/`、`data/`，没改 Java 和 horizon 仓库，没构建游戏。`cargo fmt`、`cargo clippy --all-targets`（无警告）、`cargo test`（446 个通过 + 1 个 `#[ignore]`；新增 26 个）、`cargo horizon-mod check` 都通过。
+  - 新增：`src/block/`（`mod.rs`、`consts.rs`、`wire.rs`、`bat_box.rs`）、`src/blockentity/`（`mod.rs`、`consts.rs`、`wire.rs`、`batbox.rs`）、`src/registry/`（`mod.rs`、`tests.rs`）、`src/core/prefab/blockentity/` 的 `wire.rs` + `wire/tests.rs`、`energy_storage.rs` + `energy_storage/tests.rs`、`storage_port.rs` + `storage_port/tests.rs`、`src/core/platform/energy/tests/wire_faces.rs`。修改：`src/lib.rs`（`blocks`、`register` 两个 hook，三个 `pub mod`）、`src/ids.rs`（方块、方块实体类型、`wrenchable` 标签）、`src/core/prefab/blockentity/mod.rs`、`consts.rs`、`src/core/platform/energy/world.rs`（面掩码）、`glue.rs`（`Losses::record`）、`hooks.rs`（`set_bare_counterpart`、`server_ticks`、`forget_removed`、`record_loss`）、`tests.rs`（`Rig::with_nodes`）、本文件。
+  - **没做的**：任务第 5 步（`MachineTable` 的对账，加工机还收不到电网的电）；燃料发电机（任务说不做）；BatBox 的电池组、充放电槽、红石输出信号、界面、扳手；线缆的外壳、含水、伪装、有电显示；变压器 / 特殊导线的方块。
+  - **和任务要求不同的地方**：① FE 额度账本放在内存表里，不进事务（“3.1 第一步”偏差 1）；② `blockentity/batbox.rs`、`blockentity/wire.rs`、`StoragePortAccess::load` / `store`、`world.rs` 的 `HostReads` 只过了编译；③ 偏差 2–11 见“3.1 第一步”；④ 编辑文件有一段时间用的是 shell 里的 python 就地替换，不是编辑工具（只改了本仓库的源文件，没留临时脚本）。
+  - 进游戏待验证清单新增第 35–43 条。
+  - 下一步：进游戏走清单第 35–43 条（连同 1–34 条里能顺带验证的），需要用户在场；然后 `MachineTable` 的对账（提取机或打粉机），再 3.1 第二步燃料发电机（先搬 `StoredFuelGeneration`）。

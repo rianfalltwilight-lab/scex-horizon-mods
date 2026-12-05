@@ -13,6 +13,7 @@ use std::hash::Hasher;
 use mod_api::{Compound, EntityRef, Host, LevelRef, ServerHost, Tag};
 
 use crate::core::platform::nbt;
+use crate::core::prefab::blockentity::wire::{blocked_mask, conductor_faces, energy_color_of};
 use crate::core::runtime::energy::consts::{NBT_ENERGY, NBT_ENERGY_FRACTION};
 use crate::core::runtime::energy::engine::EnergyAmount;
 use crate::core::runtime::energy::engine::conductor_registry::Position;
@@ -262,6 +263,38 @@ impl View<'_> {
             .cable_or_load((level, at), tile, kind, now, || reads.saved(handle, pos))
     }
 
+    /// 一根普通线缆的面掩码：读它自己的存档数据（挡住的方向、颜色）；有颜色时再读每个已加载的邻居
+    /// 是不是普通线缆、什么颜色。读不到存档数据时六面全开（Java: `tile == null` 时 `ALL_FACES`）。
+    ///
+    /// 每次观察这根线都要拷贝一份它的存档数据（有颜色时再加邻居的），会分配内存。观察只在拓扑变化时
+    /// 发生，不在稳定的 tick 里。
+    /// Java: `IndependentSiEnergy.conductorFaces(tile)`；邻居的颜色只看 `mio_icif_wire`
+    /// （唯一实现 `IColoredEnergyTile` 的类），这里认的是“登记成普通线缆的方块”
+    fn wire_faces(&mut self, level: LevelId, handle: LevelRef, at: Position) -> u8 {
+        let Some(saved) = self.reads.saved(handle, [at.x, at.y, at.z]) else {
+            return ALL_FACES;
+        };
+        let (reads, nodes, chunks) = (&mut *self.reads, &mut *self.nodes, self.chunks);
+        conductor_faces(blocked_mask(&saved), energy_color_of(&saved), |face| {
+            let next = at.adjacent(face)?;
+            // 没加载的邻居不关面（不加载区块）。Java: `getChunkNow(…) != null`
+            chunks.get(&(level, (next.x >> 4, next.z >> 4)))?;
+            let pos = [next.x, next.y, next.z];
+            let wire = reads
+                .node_block(handle, pos, nodes)
+                .and_then(|block| nodes.profile(block))
+                .is_some_and(|profile| profile.role == NodeRole::Plain && profile.cable_rating > 0);
+            if !wire {
+                return Some(None);
+            }
+            Some(
+                reads
+                    .saved(handle, pos)
+                    .and_then(|saved| energy_color_of(&saved)),
+            )
+        })
+    }
+
     /// 区块里一个在建筑高度以内的位置（Horizon 的读数按方块位置问）。
     fn anchor(&mut self, level: LevelId, handle: LevelRef, chunk: Chunk) -> Option<[i32; 3]> {
         let reads = &mut *self.reads;
@@ -292,8 +325,8 @@ impl GridWorld<LevelId> for View<'_> {
     /// Java: `position()` 里建 `Element` 的部分。受控方块没有方块实体时不是节点
     /// （Java: `if (tile == null …) observe(frame, at, null)`）。
     ///
-    /// 面掩码现在一律是六面全开：Java 的 `conductorFaces(tile)` 读线缆自己挡住的方向和染色，
-    /// 那些方块（阶段 3.1）还没有。
+    /// 面掩码：普通线缆按 [`View::wire_faces`] 读挡住的方向和颜色；别的方块六面全开（Java 的
+    /// `conductorFaces(tile)` 对不是 `ICableEnergyNode` / `IColoredEnergyTile` 的方块实体就是这样）。
     fn node(&mut self, level: LevelId, at: Position) -> Result<Option<Element>, TopologyError> {
         let Some(handle) = self.levels.handle(level) else {
             return Ok(None);
@@ -308,6 +341,11 @@ impl GridWorld<LevelId> for View<'_> {
             // 方块不在了，或者换成了别的：它的状态对象（如果有）不能接着用。
             self.tiles.forget(level, at);
             return Ok(None);
+        };
+        let faces = if profile.role == NodeRole::Plain && profile.cable_rating > 0 {
+            self.wire_faces(level, handle, at)
+        } else {
+            ALL_FACES
         };
         let reads = &mut *self.reads;
         let (mut routing, mut special) = (0, false);
@@ -335,7 +373,7 @@ impl GridWorld<LevelId> for View<'_> {
             block,
             conductor_loss: profile.conductor_loss,
             tile,
-            faces: ALL_FACES,
+            faces,
             conductive_endpoint: profile.conductive_endpoint,
             routing,
             special,

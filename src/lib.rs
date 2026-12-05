@@ -6,16 +6,19 @@
 //! 这个文件只放 `Hooks` 的实现：每个方法一行，转给对应模块的入口。电网引擎的入口在
 //! `core/platform/energy/hooks.rs`（一个服务器 tick 里的调用顺序写在同目录的 `glue.rs` 开头）。
 use mod_api::{
-    self, BlockChangedEvent, ChunkLoadEvent, ChunkTicketLevelUpdatedEvent, ChunkUnloadEvent,
-    ComponentTypesEvent, Flow, Hooks, HostSide, LevelHost, LevelTickPostEvent, LevelTickPreEvent,
-    LevelUnloadEvent, NeighborNotifyEvent, PlayerLoggedInEvent, RegistrationContext,
-    RightClickBlockEvent, ServerAboutToStartEvent, ServerHost, ServerStoppedEvent,
-    ServerStoppingEvent, ServerTickEvent, Text,
+    self, BlockChangedEvent, BlocksEvent, ChunkLoadEvent, ChunkTicketLevelUpdatedEvent,
+    ChunkUnloadEvent, ComponentTypesEvent, Flow, Hooks, HostSide, LevelHost, LevelTickPostEvent,
+    LevelTickPreEvent, LevelUnloadEvent, NeighborNotifyEvent, PlayerLoggedInEvent, Registrar,
+    RegistrationContext, RightClickBlockEvent, ServerAboutToStartEvent, ServerHost,
+    ServerStoppedEvent, ServerStoppingEvent, ServerTickEvent, Text,
 };
 
+pub mod block;
+pub mod blockentity;
 pub mod core;
 pub mod energy;
 pub mod ids;
+pub mod registry;
 #[cfg(test)]
 mod source_layout;
 
@@ -27,6 +30,18 @@ struct Mod;
 
 #[mod_api::horizon_mod]
 impl Hooks for Mod {
+    /// 用代码声明的方块（有自己状态属性和行为的方块；简单方块在 `data/mio_icif/horizon/block/`）。
+    // Java: common/registry/mio_icif_blocks.java
+    fn blocks(&self, _: &RegistrationContext, event: &mut BlocksEvent<'_>) {
+        registry::blocks(event);
+    }
+
+    /// 方块实体类型、Part、能量 capability，以及电网的方块登记表。
+    // Java: common/registry/mio_icif_block_entities.java、CoreCapabilityRegistration、BuiltinEnergyProfiles
+    fn register(&self, r: &mut dyn Registrar, _: &RegistrationContext) {
+        registry::register(r);
+    }
+
     /// 注册模组自己的数据组件类型。
     // Java: core/platform/neoforge/CoreDataComponents.java
     //       `DATA_COMPONENTS.registerComponentType("battery_energy", …)`

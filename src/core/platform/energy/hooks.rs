@@ -8,6 +8,7 @@
 //! 那个调用里再派发 `neighbor_notify`，而它又要这把锁。所以写回分三步：拿着锁取任务、放开锁写、
 //! 再拿锁记结果（[`flush`]）。
 
+use std::sync::atomic::{AtomicI64, Ordering};
 use std::sync::{LazyLock, Mutex, MutexGuard, PoisonError};
 
 use mod_api::{
@@ -42,6 +43,28 @@ fn glue() -> MutexGuard<'static, EnergyGlue> {
 /// Java: `EnergyNodeRegistry.register(blockId, profile)`
 pub fn register_node(block_id: &str, profile: NodeProfile) -> Result<u32, NodeRegistryError> {
     glue().nodes_mut().register(block_id, profile)
+}
+
+/// 登记“`block_id` 烧掉一层绝缘之后变成 `bare_id`”。两个都要先登记过。
+/// Java: `mio_icif_block_wire.getBareCounterpart()`
+pub fn set_bare_counterpart(block_id: &str, bare_id: &str) -> Result<(), NodeRegistryError> {
+    let mut glue = glue();
+    let nodes = glue.nodes_mut();
+    match (nodes.by_name(block_id), nodes.by_name(bare_id)) {
+        (Some(block), Some(bare)) => nodes.set_bare_counterpart(block, bare),
+        // 没登记过的方块：和 Java 一样不是线缆就没有对应的裸线，什么都不做。
+        _ => Ok(()),
+    }
+}
+
+/// 服务器 tick 的计数（每个服务器 tick 结束时加一）。对外能量端口的每 tick 额度用它分 tick。
+/// Java: `level.getServer().getTickCount()`（Java 在 tick 开始时加一；这里在结束时加，同一个 tick
+/// 里所有读数都相同，额度只看“是不是同一个 tick”，结果一样）。
+static SERVER_TICKS: AtomicI64 = AtomicI64::new(0);
+
+/// 现在的服务器 tick 计数。不拿胶水的锁。
+pub fn server_ticks() -> i64 {
+    SERVER_TICKS.load(Ordering::Relaxed)
 }
 
 /// 没能写进存档的进出（诊断用）。
@@ -160,6 +183,7 @@ pub fn server_tick(host: &mut dyn ServerHost, event: &ServerTickEvent<'_>) {
         return;
     }
     glue().server_tick_end(&mut HostReads(&*host));
+    SERVER_TICKS.fetch_add(1, Ordering::Relaxed);
     flush(host);
 }
 
@@ -193,6 +217,27 @@ pub fn publish(
 /// 端点不在了。见 [`EnergyGlue::forget`]。
 pub fn forget(level: LevelRef, pos: [i32; 3]) -> Delta {
     glue().forget(level, pos)
+}
+
+/// 方块被拆（`BlockPart::affect_neighbors_after_removal`，事件只给维度）：忘掉这个端点。这时方块实体
+/// 已经不在了，没对账的进出（最多一个 tick 的）记不进它的储能，算作丢失（[`losses`]）。
+/// 见 [`EnergyGlue::forget`] 和 PORTING.md 缺口 13。
+/// 返回这个维度的句柄（调用方用它清自己按维度存的东西）；维度还没 tick 过是 `None`。
+pub fn forget_removed(dimension: LevelDimension, pos: [i32; 3]) -> Option<LevelRef> {
+    let mut glue = glue();
+    let level = glue.handle_of(dimension)?;
+    let pending = glue.forget(level, pos);
+    if !pending.is_zero() {
+        glue.lost.record(pending);
+    }
+    Some(level)
+}
+
+/// 端点对账时记不进储能的进出（放不下的进账、扣不动的出账），记成丢失（[`losses`]）。
+pub fn record_loss(delta: Delta) {
+    if !delta.is_zero() {
+        glue().lost.record(delta);
+    }
 }
 
 /// 端点的面、角色或者身份变了。见 [`EnergyGlue::changed`]。

@@ -73,6 +73,11 @@ impl Losses {
         });
     }
 
+    /// 一笔丢了的进出（拆掉的端点没对账的那部分）。
+    pub(super) fn record(&mut self, delta: Delta) {
+        self.add(delta);
+    }
+
     fn add(&mut self, delta: Delta) {
         self.entries += 1;
         self.credit = self.credit.try_add(delta.credit).unwrap_or(self.credit);

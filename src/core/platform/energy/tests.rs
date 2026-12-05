@@ -32,6 +32,8 @@ const EAST: u8 = 1 << 5;
 
 // 世界的替身在 `tests/world.rs`（从这个文件拆出去的，每个文件不超过 600 行）。
 mod world;
+// 普通线缆的面掩码（挡住的方向、颜色）。
+mod wire_faces;
 
 use world::TestWorld;
 
@@ -86,6 +88,11 @@ fn storage_facing_east(capacity: i64, packet: i64) -> PortSpec {
 
 impl Rig {
     fn new(line_loss: LineLoss) -> Self {
+        Self::with_nodes(line_loss, &[])
+    }
+
+    /// 另外登记几种方块（`extra`）。
+    fn with_nodes(line_loss: LineLoss, extra: &[(&str, NodeProfile)]) -> Self {
         let mode = EnergyMode {
             line_loss,
             ..EnergyMode::DEFAULT
@@ -96,6 +103,9 @@ impl Rig {
             .register(CABLE, NodeProfile::conductor(TIN_LOSS))
             .unwrap();
         nodes.register(MACHINE, NodeProfile::ENDPOINT).unwrap();
+        for (block, profile) in extra {
+            nodes.register(block, *profile).unwrap();
+        }
         glue.attach();
         Self {
             glue,
