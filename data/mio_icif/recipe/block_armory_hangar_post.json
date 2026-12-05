@@ -1,0 +1,18 @@
+{
+  "category": "misc",
+  "key": {
+    "B": "minecraft:iron_bars",
+    "P": "#c:plates/iron"
+  },
+  "pattern": [
+    "P",
+    "B",
+    "P"
+  ],
+  "result": {
+    "count": 4,
+    "id": "mio_icif:producer/block_armory_hangar_post"
+  },
+  "show_notification": true,
+  "type": "minecraft:crafting_shaped"
+}

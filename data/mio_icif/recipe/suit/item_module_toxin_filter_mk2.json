@@ -1,0 +1,19 @@
+{
+  "category": "equipment",
+  "key": {
+    "A": "minecraft:honeycomb",
+    "L": "#c:circuits/elite",
+    "N": "#c:plates/iridium",
+    "U": "mio_icif:module/item_module_toxin_filter"
+  },
+  "pattern": [
+    "NAN",
+    "AUA",
+    "NLN"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:module/item_module_toxin_filter_mk2"
+  },
+  "type": "minecraft:crafting_shaped"
+}

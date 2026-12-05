@@ -1,0 +1,16 @@
+{
+  "key": {
+    "A": "#c:plates/alloy",
+    "G": "minecraft:glass"
+  },
+  "pattern": [
+    "GGG",
+    "AGA",
+    "GGG"
+  ],
+  "result": {
+    "count": 7,
+    "id": "mio_icif:build/block_alloy_glass"
+  },
+  "type": "minecraft:crafting_shaped"
+}

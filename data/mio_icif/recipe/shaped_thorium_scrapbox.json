@@ -1,0 +1,16 @@
+{
+  "key": {
+    "E": "mio_icif:normal/item_scrapbox",
+    "R": "#c:dusts/thorium"
+  },
+  "pattern": [
+    " R ",
+    "RER",
+    " R "
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:normal/item_thorium_scrapbox"
+  },
+  "type": "minecraft:crafting_shaped"
+}

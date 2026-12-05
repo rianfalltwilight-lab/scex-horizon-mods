@@ -1,0 +1,17 @@
+{
+  "category": "misc",
+  "key": {
+    "C": "mio_icif:resource/item_coil",
+    "N": "mio_icif:resource/item_niobium_titanium_plate"
+  },
+  "pattern": [
+    "NCN",
+    "C C",
+    "NCN"
+  ],
+  "result": {
+    "count": 8,
+    "id": "mio_icif:fusion/block_fusion_poloidal_coil"
+  },
+  "type": "minecraft:crafting_shaped"
+}

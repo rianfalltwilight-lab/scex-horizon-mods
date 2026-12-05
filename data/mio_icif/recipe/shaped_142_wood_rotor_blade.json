@@ -1,0 +1,16 @@
+{
+  "key": {
+    "P": "#minecraft:planks",
+    "S": "#minecraft:logs"
+  },
+  "pattern": [
+    "PSP",
+    "PSP",
+    "PSP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:resource/item_wood_rotor_blade"
+  },
+  "type": "minecraft:crafting_shaped"
+}

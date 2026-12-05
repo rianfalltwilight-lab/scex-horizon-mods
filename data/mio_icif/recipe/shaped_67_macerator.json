@@ -1,0 +1,18 @@
+{
+  "key": {
+    "C": "#c:circuits/basic",
+    "F": "minecraft:flint",
+    "M": "mio_icif:producer/block_machine_hull_basic",
+    "S": "minecraft:cobblestone"
+  },
+  "pattern": [
+    "FFF",
+    "SMS",
+    " C "
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:producer/block_powder_elc"
+  },
+  "type": "minecraft:crafting_shaped"
+}

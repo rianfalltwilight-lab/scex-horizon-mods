@@ -1,0 +1,18 @@
+{
+  "key": {
+    "C": "#c:circuits/basic",
+    "H": "mio_icif:reactor/item_reactor_heat_switch",
+    "L": "#c:plates/lapis",
+    "S": "#c:plates/copper"
+  },
+  "pattern": [
+    "LCL",
+    "HSH",
+    "LCL"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:reactor/item_reactor_diamond_heat_switch"
+  },
+  "type": "minecraft:crafting_shaped"
+}

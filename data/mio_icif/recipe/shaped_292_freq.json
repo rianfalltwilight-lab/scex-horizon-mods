@@ -1,0 +1,18 @@
+{
+  "key": {
+    "C": "#c:circuits/basic",
+    "E": "minecraft:ender_pearl",
+    "R": "minecraft:redstone",
+    "T": "#c:plates/tin"
+  },
+  "pattern": [
+    " E ",
+    "RCR",
+    " T "
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:normal/item_freq"
+  },
+  "type": "minecraft:crafting_shaped"
+}

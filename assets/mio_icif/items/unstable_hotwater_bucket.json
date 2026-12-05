@@ -1,0 +1,6 @@
+{
+  "model": {
+    "model": "mio_icif:item/unstable_hotwater_bucket",
+    "type": "minecraft:model"
+  }
+}

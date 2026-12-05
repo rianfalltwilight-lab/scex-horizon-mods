@@ -1,0 +1,18 @@
+{
+  "category": "misc",
+  "key": {
+    "C": "mio_icif:resource/item_carbon_plate",
+    "L": "mio_icif:resource/item_lithium_dust",
+    "V": "mio_icif:fusion/block_fusion_vacuum_vessel"
+  },
+  "pattern": [
+    "CLC",
+    "LVL",
+    "CLC"
+  ],
+  "result": {
+    "count": 8,
+    "id": "mio_icif:fusion/block_fusion_blanket"
+  },
+  "type": "minecraft:crafting_shaped"
+}

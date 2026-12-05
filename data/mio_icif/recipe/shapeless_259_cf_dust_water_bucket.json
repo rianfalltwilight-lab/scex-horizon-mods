@@ -1,0 +1,13 @@
+{
+  "ingredients": [
+    "#c:dusts/clay",
+    "minecraft:water_bucket",
+    "minecraft:redstone",
+    "#c:dusts/coal"
+  ],
+  "result": {
+    "count": 3,
+    "id": "mio_icif:resource/item_cf_dust"
+  },
+  "type": "minecraft:crafting_shapeless"
+}

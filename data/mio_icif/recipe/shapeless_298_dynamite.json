@@ -1,0 +1,12 @@
+{
+  "ingredients": [
+    "minecraft:paper",
+    "minecraft:gunpowder",
+    "minecraft:string"
+  ],
+  "result": {
+    "count": 3,
+    "id": "mio_icif:normal/item_dynamite"
+  },
+  "type": "minecraft:crafting_shapeless"
+}

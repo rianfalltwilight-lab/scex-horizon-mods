@@ -1,0 +1,15 @@
+{
+  "components": {
+    "minecraft:attribute_modifiers": [
+      {
+        "amount": 2.0,
+        "id": "mio_icif:treetap_elc_reach",
+        "operation": "add_value",
+        "slot": "mainhand",
+        "type": "minecraft:block_interaction_range"
+      }
+    ]
+  },
+  "max_stack_size": 1,
+  "template": "minecraft:stick"
+}

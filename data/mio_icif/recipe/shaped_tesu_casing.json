@@ -1,0 +1,18 @@
+{
+  "category": "misc",
+  "key": {
+    "H": "mio_icif:producer/block_machine_hull_advanced",
+    "P": "#c:plates/alloy",
+    "T": "#c:plates/titanium"
+  },
+  "pattern": [
+    "TPT",
+    "PHP",
+    "TPT"
+  ],
+  "result": {
+    "count": 8,
+    "id": "mio_icif:wiring/block_tesu_casing"
+  },
+  "type": "minecraft:crafting_shaped"
+}

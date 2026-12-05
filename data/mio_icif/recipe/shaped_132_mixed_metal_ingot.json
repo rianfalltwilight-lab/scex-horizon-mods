@@ -1,0 +1,17 @@
+{
+  "key": {
+    "B": "#c:plates/bronze",
+    "I": "#c:plates/iron",
+    "T": "#c:plates/tin"
+  },
+  "pattern": [
+    "III",
+    "BBB",
+    "TTT"
+  ],
+  "result": {
+    "count": 2,
+    "id": "mio_icif:resource/item_alloy_ingot"
+  },
+  "type": "minecraft:crafting_shaped"
+}

@@ -1,0 +1,18 @@
+{
+  "category": "misc",
+  "key": {
+    "C": "mio_icif:resource/item_coil",
+    "N": "mio_icif:resource/item_niobium_titanium_plate",
+    "S": "mio_icif:wiring/cable/block_superconducting_cable"
+  },
+  "pattern": [
+    "NSN",
+    "SCS",
+    "NSN"
+  ],
+  "result": {
+    "count": 8,
+    "id": "mio_icif:fusion/block_fusion_toroidal_coil"
+  },
+  "type": "minecraft:crafting_shaped"
+}

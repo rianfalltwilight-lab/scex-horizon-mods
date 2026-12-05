@@ -1,0 +1,18 @@
+{
+  "pools": [
+    {
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "name": "mio_icif:build/block_irradiant_glass_pane",
+          "type": "minecraft:item"
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "mio_icif:blocks/build/block_irradiant_glass_pane",
+  "type": "minecraft:block"
+}

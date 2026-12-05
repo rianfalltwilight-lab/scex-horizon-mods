@@ -1,0 +1,15 @@
+{
+  "key": {
+    "S": "mio_icif:normal/item_scrap"
+  },
+  "pattern": [
+    "SSS",
+    "SSS",
+    "SSS"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:normal/item_scrapbox"
+  },
+  "type": "minecraft:crafting_shaped"
+}

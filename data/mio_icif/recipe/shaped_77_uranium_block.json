@@ -1,0 +1,15 @@
+{
+  "key": {
+    "U": "mio_icif:resource/item_uran_238"
+  },
+  "pattern": [
+    "UUU",
+    "UUU",
+    "UUU"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:block_uranium"
+  },
+  "type": "minecraft:crafting_shaped"
+}

@@ -1,0 +1,21 @@
+{
+  "category": "equipment",
+  "key": {
+    "C": "#c:circuits/advanced",
+    "G": "minecraft:tinted_glass",
+    "I": "minecraft:fermented_spider_eye",
+    "M": "#c:plates/iridium",
+    "P": "#c:plates/carbon",
+    "Q": "minecraft:prismarine_crystals"
+  },
+  "pattern": [
+    "QGQ",
+    "CMC",
+    "PIP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:module/item_module_optical_camo"
+  },
+  "type": "minecraft:crafting_shaped"
+}

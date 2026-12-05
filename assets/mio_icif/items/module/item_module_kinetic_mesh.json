@@ -1,0 +1,6 @@
+{
+  "model": {
+    "model": "mio_icif:item/module/item_module_kinetic_mesh",
+    "type": "minecraft:model"
+  }
+}

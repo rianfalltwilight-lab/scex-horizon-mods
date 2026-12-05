@@ -1,0 +1,11 @@
+{
+  "ingredients": [
+    "#c:plates/copper",
+    "mio_icif:item_tool_cutter"
+  ],
+  "result": {
+    "count": 3,
+    "id": "mio_icif:wiring/cable/block_cable_o"
+  },
+  "type": "minecraft:crafting_shapeless"
+}

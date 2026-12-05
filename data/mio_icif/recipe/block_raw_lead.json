@@ -1,0 +1,15 @@
+{
+  "key": {
+    "#": "#c:raw_materials/lead"
+  },
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:block_raw_lead"
+  },
+  "type": "minecraft:crafting_shaped"
+}

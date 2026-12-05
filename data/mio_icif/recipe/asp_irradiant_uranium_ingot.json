@@ -1,0 +1,16 @@
+{
+  "key": {
+    "G": "minecraft:glowstone_dust",
+    "U": "#c:ingots/uranium"
+  },
+  "pattern": [
+    " G ",
+    "GUG",
+    " G "
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:resource/item_irradiant_uranium_ingot"
+  },
+  "type": "minecraft:crafting_shaped"
+}

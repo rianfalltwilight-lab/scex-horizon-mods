@@ -1,0 +1,16 @@
+{
+  "category": "misc",
+  "key": {
+    "N": "#c:nuggets/lead"
+  },
+  "pattern": [
+    "NNN",
+    "NNN",
+    "NNN"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:resource/item_lead_ingot"
+  },
+  "type": "minecraft:crafting_shaped"
+}

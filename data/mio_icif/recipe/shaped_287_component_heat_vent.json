@@ -1,0 +1,17 @@
+{
+  "key": {
+    "B": "minecraft:iron_bars",
+    "T": "#c:plates/tin",
+    "V": "mio_icif:reactor/item_reactor_vent"
+  },
+  "pattern": [
+    "BTB",
+    "TVT",
+    "BTB"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:reactor/item_reactor_vent_spread"
+  },
+  "type": "minecraft:crafting_shaped"
+}

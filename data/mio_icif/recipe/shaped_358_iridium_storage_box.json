@@ -1,0 +1,16 @@
+{
+  "key": {
+    "I": "#c:plates/iridium",
+    "S": "#c:plates/steel"
+  },
+  "pattern": [
+    "ISI",
+    "S S",
+    "ISI"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:build/block_iridium_storage"
+  },
+  "type": "minecraft:crafting_shaped"
+}

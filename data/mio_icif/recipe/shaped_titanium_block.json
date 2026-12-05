@@ -1,0 +1,15 @@
+{
+  "key": {
+    "I": "#c:ingots/titanium"
+  },
+  "pattern": [
+    "III",
+    "III",
+    "III"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:block_titanium"
+  },
+  "type": "minecraft:crafting_shaped"
+}

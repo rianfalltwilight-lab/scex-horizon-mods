@@ -1,0 +1,16 @@
+{
+  "key": {
+    "R": "#c:rubber",
+    "W": "minecraft:white_wool"
+  },
+  "pattern": [
+    "R R",
+    "R R",
+    "RWR"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:armor/item_armor_hazmat_boots"
+  },
+  "type": "minecraft:crafting_shaped"
+}

@@ -1,0 +1,32 @@
+{
+  "components": {
+    "minecraft:attribute_modifiers": [
+      {
+        "amount": 4.0,
+        "id": "minecraft:base_attack_damage",
+        "operation": "add_value",
+        "slot": "mainhand",
+        "type": "minecraft:attack_damage"
+      },
+      {
+        "amount": -2.4,
+        "id": "minecraft:base_attack_speed",
+        "operation": "add_value",
+        "slot": "mainhand",
+        "type": "minecraft:attack_speed"
+      },
+      {
+        "amount": 0.5,
+        "id": "mio_icif:quantum_sweep",
+        "operation": "add_value",
+        "slot": "mainhand",
+        "type": "minecraft:sweeping_damage_ratio"
+      }
+    ],
+    "minecraft:enchantable": {
+      "value": 15
+    }
+  },
+  "max_stack_size": 1,
+  "template": "minecraft:stick"
+}

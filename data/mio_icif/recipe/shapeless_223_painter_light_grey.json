@@ -1,0 +1,11 @@
+{
+  "ingredients": [
+    "mio_icif:build/item_painter",
+    "minecraft:light_gray_dye"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:build/item_painter_light_gray"
+  },
+  "type": "minecraft:crafting_shapeless"
+}

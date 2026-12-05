@@ -1,0 +1,16 @@
+{
+  "key": {
+    "C": "#c:plates/copper",
+    "P": "mio_icif:reactor/item_reactor_plate"
+  },
+  "pattern": [
+    "PCP",
+    "C C",
+    "PCP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:reactor/item_reactor_heat_plate"
+  },
+  "type": "minecraft:crafting_shaped"
+}

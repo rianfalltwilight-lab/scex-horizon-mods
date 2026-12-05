@@ -1,0 +1,16 @@
+{
+  "key": {
+    "C": "#c:casings/iron",
+    "I": "minecraft:chest"
+  },
+  "pattern": [
+    "CCC",
+    "I I",
+    "CCC"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:producer/block_item_buffer_elc"
+  },
+  "type": "minecraft:crafting_shaped"
+}

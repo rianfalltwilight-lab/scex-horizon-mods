@@ -1,0 +1,11 @@
+{
+  "ingredients": [
+    "mio_icif:resource/item_coal_fabre",
+    "mio_icif:resource/item_coal_fabre"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:resource/item_coal_mesh"
+  },
+  "type": "minecraft:crafting_shapeless"
+}

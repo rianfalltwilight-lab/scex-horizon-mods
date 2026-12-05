@@ -1,0 +1,6 @@
+{
+  "model": {
+    "model": "mio_icif:item/oilrig/block_oil_rig_input",
+    "type": "minecraft:model"
+  }
+}

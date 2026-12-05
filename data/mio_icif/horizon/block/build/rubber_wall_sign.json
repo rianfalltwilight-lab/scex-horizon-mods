@@ -1,0 +1,12 @@
+{
+  "item": false,
+  "properties": {
+    "explosion_resistance": 1.0,
+    "friction": 0.6000000238418579,
+    "hardness": 1.0,
+    "light": 0,
+    "map_color": 13,
+    "requires_tool": false
+  },
+  "template": "minecraft:oak_wall_sign"
+}

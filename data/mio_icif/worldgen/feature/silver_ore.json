@@ -1,0 +1,16 @@
+{
+  "discard_chance_on_air_exposure": 0.0,
+  "size": 9,
+  "targets": [
+    {
+      "state": {
+        "id": "mio_icif:block_ore_silver"
+      },
+      "target": {
+        "block": "minecraft:stone",
+        "predicate_type": "minecraft:block_match"
+      }
+    }
+  ],
+  "type": "minecraft:ore"
+}

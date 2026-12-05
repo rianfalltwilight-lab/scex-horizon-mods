@@ -1,0 +1,17 @@
+{
+  "key": {
+    "C": "#c:circuits/basic",
+    "M": "mio_icif:producer/block_machine_hull_basic",
+    "S": "#c:stones"
+  },
+  "pattern": [
+    "S S",
+    "SMS",
+    "SCS"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:producer/block_compressor_elc"
+  },
+  "type": "minecraft:crafting_shaped"
+}

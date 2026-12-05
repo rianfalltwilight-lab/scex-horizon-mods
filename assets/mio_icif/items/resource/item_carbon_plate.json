@@ -1,0 +1,6 @@
+{
+  "model": {
+    "model": "mio_icif:item/resource/item_carbon_plate",
+    "type": "minecraft:model"
+  }
+}

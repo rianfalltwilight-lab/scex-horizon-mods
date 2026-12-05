@@ -1,0 +1,11 @@
+{
+  "ingredients": [
+    "#c:plates/copper",
+    "mio_icif:item_tool_hammer"
+  ],
+  "result": {
+    "count": 2,
+    "id": "mio_icif:resource/item_copper_casing"
+  },
+  "type": "minecraft:crafting_shapeless"
+}

@@ -1,0 +1,19 @@
+{
+  "category": "misc",
+  "key": {
+    "C": "minecraft:crafting_table",
+    "I": "minecraft:iron_ingot",
+    "T": "mio_icif:normal/item_toolbox",
+    "W": "#c:circuits/basic"
+  },
+  "pattern": [
+    "III",
+    "CWC",
+    "ITI"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:producer/block_industrial_workbench"
+  },
+  "type": "minecraft:crafting_shaped"
+}

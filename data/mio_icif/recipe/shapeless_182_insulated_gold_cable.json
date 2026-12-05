@@ -1,0 +1,11 @@
+{
+  "ingredients": [
+    "#c:rubber",
+    "mio_icif:wiring/cable/block_gold_cable"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:wiring/cable/block_gold_cable_1"
+  },
+  "type": "minecraft:crafting_shapeless"
+}

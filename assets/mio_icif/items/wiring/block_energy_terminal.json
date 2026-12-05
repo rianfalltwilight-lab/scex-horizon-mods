@@ -1,0 +1,6 @@
+{
+  "model": {
+    "model": "mio_icif:item/wiring/block_energy_terminal",
+    "type": "minecraft:model"
+  }
+}

@@ -1,0 +1,117 @@
+{
+  "modifier": [
+    {
+      "type": "minecraft:explosion_decay"
+    }
+  ],
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "children": [
+            {
+              "condition": {
+                "block": "mio_icif:crop/uranium_rich_crop",
+                "properties": {
+                  "age": "7"
+                },
+                "type": "minecraft:block_state_property"
+              },
+              "name": "mio_icif:resource/item_uran_238_small",
+              "type": "minecraft:item"
+            },
+            {
+              "name": "mio_icif:crop/uranium_rich_seed",
+              "type": "minecraft:item"
+            }
+          ],
+          "type": "minecraft:alternatives"
+        }
+      ],
+      "rolls": 1.0
+    },
+    {
+      "bonus_rolls": 0.0,
+      "condition": {
+        "block": "mio_icif:crop/uranium_rich_crop",
+        "properties": {
+          "age": "7"
+        },
+        "type": "minecraft:block_state_property"
+      },
+      "entries": [
+        {
+          "modifier": [
+            {
+              "enchantment": "minecraft:fortune",
+              "formula": "minecraft:binomial_with_bonus_count",
+              "parameters": {
+                "extra": 3,
+                "probability": 0.5714286
+              },
+              "type": "minecraft:apply_bonus"
+            }
+          ],
+          "name": "mio_icif:crop/uranium_rich_seed",
+          "type": "minecraft:item"
+        }
+      ],
+      "rolls": 1.0
+    },
+    {
+      "bonus_rolls": 0.0,
+      "condition": {
+        "terms": [
+          {
+            "block": "mio_icif:crop/uranium_rich_crop",
+            "properties": {
+              "age": "7"
+            },
+            "type": "minecraft:block_state_property"
+          },
+          {
+            "chance": 0.39,
+            "type": "minecraft:random_chance"
+          }
+        ],
+        "type": "minecraft:all_of"
+      },
+      "entries": [
+        {
+          "name": "mio_icif:resource/item_uran_235_small",
+          "type": "minecraft:item"
+        }
+      ],
+      "rolls": 1.0
+    },
+    {
+      "bonus_rolls": 0.0,
+      "condition": {
+        "terms": [
+          {
+            "block": "mio_icif:crop/uranium_rich_crop",
+            "properties": {
+              "age": "7"
+            },
+            "type": "minecraft:block_state_property"
+          },
+          {
+            "chance": 0.19,
+            "type": "minecraft:random_chance"
+          }
+        ],
+        "type": "minecraft:all_of"
+      },
+      "entries": [
+        {
+          "name": "mio_icif:resource/item_plutonium_small",
+          "type": "minecraft:item"
+        }
+      ],
+      "rolls": 1.0
+    }
+  ],
+  "random_sequence": "mio_icif:blocks/crop/uranium_rich_crop",
+  "type": "minecraft:block"
+}

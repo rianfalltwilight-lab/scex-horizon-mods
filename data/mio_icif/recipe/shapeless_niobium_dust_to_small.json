@@ -1,0 +1,10 @@
+{
+  "ingredients": [
+    "#c:dusts/niobium"
+  ],
+  "result": {
+    "count": 9,
+    "id": "mio_icif:resource/item_niobium_dust_small"
+  },
+  "type": "minecraft:crafting_shapeless"
+}

@@ -1,0 +1,16 @@
+{
+  "key": {
+    "E": "mio_icif:env_template/evt_empty",
+    "I": "minecraft:ice"
+  },
+  "pattern": [
+    " I ",
+    "IEI",
+    " I "
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:env_template/evt_chilling"
+  },
+  "type": "minecraft:crafting_shaped"
+}

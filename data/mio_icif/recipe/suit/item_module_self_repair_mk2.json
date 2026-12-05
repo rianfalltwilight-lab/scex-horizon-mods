@@ -1,0 +1,19 @@
+{
+  "category": "equipment",
+  "key": {
+    "A": "minecraft:glistering_melon_slice",
+    "L": "#c:circuits/elite",
+    "N": "#c:plates/iridium",
+    "U": "mio_icif:module/item_module_self_repair"
+  },
+  "pattern": [
+    "NAN",
+    "AUA",
+    "NLN"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:module/item_module_self_repair_mk2"
+  },
+  "type": "minecraft:crafting_shaped"
+}

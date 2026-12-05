@@ -1,0 +1,10 @@
+{
+  "components": {
+    "minecraft:attribute_modifiers": [],
+    "minecraft:enchantable": {
+      "value": 3
+    }
+  },
+  "max_stack_size": 1,
+  "template": "minecraft:stick"
+}

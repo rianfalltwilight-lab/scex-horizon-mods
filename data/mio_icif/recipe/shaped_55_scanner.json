@@ -1,0 +1,20 @@
+{
+  "key": {
+    "A": "mio_icif:producer/block_machine_hull_advanced",
+    "C": "#c:circuits/advanced",
+    "G": "mio_icif:build/block_alloy_glass",
+    "L": "mio_icif:build/block_alloy_glass",
+    "M": "mio_icif:resource/item_motor",
+    "P": "#c:plates/iron"
+  },
+  "pattern": [
+    "PGP",
+    "MLM",
+    "CAC"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:producer/block_scanner_elc"
+  },
+  "type": "minecraft:crafting_shaped"
+}

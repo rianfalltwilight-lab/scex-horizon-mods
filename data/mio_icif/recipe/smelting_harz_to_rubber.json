@@ -1,0 +1,9 @@
+{
+  "cookingtime": 200,
+  "experience": 0.1,
+  "ingredient": "mio_icif:resource/item_harz",
+  "result": {
+    "id": "mio_icif:resource/item_rubber"
+  },
+  "type": "minecraft:smelting"
+}

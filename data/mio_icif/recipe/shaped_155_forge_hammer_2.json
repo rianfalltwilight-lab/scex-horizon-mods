@@ -1,0 +1,16 @@
+{
+  "key": {
+    "I": "#c:ingots/iron",
+    "S": "minecraft:stick"
+  },
+  "pattern": [
+    " II",
+    "SSI",
+    " II"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:item_tool_hammer"
+  },
+  "type": "minecraft:crafting_shaped"
+}

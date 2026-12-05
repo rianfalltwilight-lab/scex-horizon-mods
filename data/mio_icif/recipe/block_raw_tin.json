@@ -1,0 +1,15 @@
+{
+  "key": {
+    "#": "#c:raw_materials/tin"
+  },
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:block_raw_tin"
+  },
+  "type": "minecraft:crafting_shaped"
+}

@@ -1,0 +1,16 @@
+{
+  "category": "misc",
+  "key": {
+    "N": "#c:nuggets/titanium"
+  },
+  "pattern": [
+    "NNN",
+    "NNN",
+    "NNN"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:resource/item_titanium_ingot"
+  },
+  "type": "minecraft:crafting_shaped"
+}

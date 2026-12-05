@@ -1,0 +1,6 @@
+{
+  "model": {
+    "model": "mio_icif:item/generator/block_photon_resonance_solar_generator",
+    "type": "minecraft:model"
+  }
+}

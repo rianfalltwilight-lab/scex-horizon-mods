@@ -1,0 +1,20 @@
+{
+  "category": "equipment",
+  "key": {
+    "C": "#c:circuits/advanced",
+    "E": "minecraft:ender_eye",
+    "M": "#c:plates/iridium",
+    "P": "#c:plates/carbon",
+    "S": "minecraft:glow_ink_sac"
+  },
+  "pattern": [
+    "PEP",
+    "SMS",
+    "PCP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:module/item_module_recon_cloud"
+  },
+  "type": "minecraft:crafting_shaped"
+}

@@ -1,0 +1,16 @@
+{
+  "key": {
+    "A": "#c:plates/steel",
+    "I": "#c:ingots/steel"
+  },
+  "pattern": [
+    " A ",
+    "AIA",
+    " A "
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:normal/item_steam_turbine_blade"
+  },
+  "type": "minecraft:crafting_shaped"
+}

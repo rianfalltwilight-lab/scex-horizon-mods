@@ -1,0 +1,20 @@
+{
+  "category": "equipment",
+  "key": {
+    "C": "#c:circuits/advanced",
+    "E": "minecraft:spider_eye",
+    "M": "#c:plates/alloy",
+    "P": "#c:plates/carbon",
+    "S": "minecraft:string"
+  },
+  "pattern": [
+    "PEP",
+    "SMS",
+    "PCP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:module/item_module_gecko_setae"
+  },
+  "type": "minecraft:crafting_shaped"
+}

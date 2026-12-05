@@ -1,0 +1,43 @@
+{
+  "components": {
+    "minecraft:attribute_modifiers": [
+      {
+        "amount": 5.0,
+        "id": "minecraft:base_attack_damage",
+        "operation": "add_value",
+        "slot": "mainhand",
+        "type": "minecraft:attack_damage"
+      },
+      {
+        "amount": -2.4000000953674316,
+        "id": "minecraft:base_attack_speed",
+        "operation": "add_value",
+        "slot": "mainhand",
+        "type": "minecraft:attack_speed"
+      }
+    ],
+    "minecraft:enchantable": {
+      "value": 14
+    },
+    "minecraft:max_damage": 250,
+    "minecraft:repairable": {
+      "items": "mio_icif:resource/item_ingot_bronze"
+    },
+    "minecraft:tool": {
+      "damage_per_block": 2,
+      "rules": [
+        {
+          "blocks": "minecraft:cobweb",
+          "correct_for_drops": true,
+          "speed": 15.0
+        },
+        {
+          "blocks": "#minecraft:sword_efficient",
+          "speed": 1.5
+        }
+      ]
+    }
+  },
+  "max_stack_size": 1,
+  "template": "minecraft:iron_sword"
+}

@@ -1,0 +1,17 @@
+{
+  "key": {
+    "C": "mio_icif:reactor/item_reactor_collant_simple",
+    "L": "minecraft:lapis_lazuli",
+    "T": "#c:plates/tin"
+  },
+  "pattern": [
+    "TLT",
+    "LCL",
+    "TLT"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:reactor/item_reactor_condensator_lap"
+  },
+  "type": "minecraft:crafting_shaped"
+}

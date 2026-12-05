@@ -1,0 +1,14 @@
+{
+  "key": {
+    "S": "minecraft:stick"
+  },
+  "pattern": [
+    "S S",
+    "S S"
+  ],
+  "result": {
+    "count": 2,
+    "id": "mio_icif:crop/stick"
+  },
+  "type": "minecraft:crafting_shaped"
+}

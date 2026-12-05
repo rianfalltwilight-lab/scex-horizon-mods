@@ -1,0 +1,15 @@
+{
+  "key": {
+    "M": "#c:ingots/tin"
+  },
+  "pattern": [
+    "MMM",
+    "MMM",
+    "MMM"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:block_tin"
+  },
+  "type": "minecraft:crafting_shaped"
+}

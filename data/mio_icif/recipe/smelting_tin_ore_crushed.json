@@ -1,0 +1,12 @@
+{
+  "category": "misc",
+  "cookingtime": 200,
+  "experience": 0.7,
+  "group": "tin",
+  "ingredient": "#c:crushed_ores/tin",
+  "result": {
+    "count": 1,
+    "id": "mio_icif:resource/item_ingot_tin"
+  },
+  "type": "minecraft:smelting"
+}

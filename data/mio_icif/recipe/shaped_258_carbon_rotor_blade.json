@@ -1,0 +1,16 @@
+{
+  "key": {
+    "A": "#c:plates/carbon",
+    "B": "mio_icif:resource/item_coal_mesh"
+  },
+  "pattern": [
+    "ABA",
+    "ABA",
+    "ABA"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:resource/item_carbon_rotorblade"
+  },
+  "type": "minecraft:crafting_shaped"
+}

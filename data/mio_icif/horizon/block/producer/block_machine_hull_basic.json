@@ -1,0 +1,12 @@
+{
+  "properties": {
+    "explosion_resistance": 3.0,
+    "friction": 0.6000000238418579,
+    "hardness": 3.0,
+    "light": 0,
+    "map_color": 6,
+    "requires_tool": true,
+    "sounds": "minecraft:iron_block"
+  },
+  "template": "minecraft:end_stone"
+}

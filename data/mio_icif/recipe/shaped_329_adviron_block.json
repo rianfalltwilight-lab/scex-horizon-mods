@@ -1,0 +1,15 @@
+{
+  "key": {
+    "M": "#c:ingots/steel"
+  },
+  "pattern": [
+    "MMM",
+    "MMM",
+    "MMM"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:block_adviron"
+  },
+  "type": "minecraft:crafting_shaped"
+}

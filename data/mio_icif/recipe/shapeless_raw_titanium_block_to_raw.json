@@ -1,0 +1,10 @@
+{
+  "ingredients": [
+    "#c:storage_blocks/raw_titanium"
+  ],
+  "result": {
+    "count": 9,
+    "id": "mio_icif:resource/item_raw_titanium_ore"
+  },
+  "type": "minecraft:crafting_shapeless"
+}

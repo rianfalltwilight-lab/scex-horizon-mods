@@ -1,0 +1,17 @@
+{
+  "key": {
+    "F": "mio_icif:block_fence_iron",
+    "M": "mio_icif:producer/block_machine_hull_basic",
+    "R": "minecraft:redstone"
+  },
+  "pattern": [
+    "RFR",
+    "RMR",
+    "RFR"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:producer/block_magnetizer"
+  },
+  "type": "minecraft:crafting_shaped"
+}

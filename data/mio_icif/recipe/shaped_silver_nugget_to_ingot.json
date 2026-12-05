@@ -1,0 +1,15 @@
+{
+  "key": {
+    "N": "#c:nuggets/silver"
+  },
+  "pattern": [
+    "NNN",
+    "NNN",
+    "NNN"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:resource/item_silver_ingot"
+  },
+  "type": "minecraft:crafting_shaped"
+}

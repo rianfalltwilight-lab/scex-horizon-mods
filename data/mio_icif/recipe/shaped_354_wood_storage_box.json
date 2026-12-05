@@ -1,0 +1,16 @@
+{
+  "key": {
+    "L": "#minecraft:logs",
+    "P": "#minecraft:planks"
+  },
+  "pattern": [
+    "LPL",
+    "P P",
+    "LPL"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:build/block_wood_storage"
+  },
+  "type": "minecraft:crafting_shaped"
+}

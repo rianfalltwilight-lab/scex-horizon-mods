@@ -1,0 +1,14 @@
+{
+  "key": {
+    "X": "#c:tiny_dusts/emerald"
+  },
+  "pattern": [
+    "XXX",
+    "XXX",
+    "XXX"
+  ],
+  "result": {
+    "id": "mio_icif:resource/item_emerald_dust"
+  },
+  "type": "minecraft:crafting_shaped"
+}

@@ -1,0 +1,12 @@
+{
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    "#mio_icif:rubber_logs"
+  ],
+  "result": {
+    "count": 4,
+    "id": "mio_icif:build/rubber_planks"
+  },
+  "type": "minecraft:crafting_shapeless"
+}

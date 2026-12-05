@@ -1,0 +1,6 @@
+{
+  "model": {
+    "model": "mio_icif:item/reactor/item_reactor_uranium_simple_depleted",
+    "type": "minecraft:model"
+  }
+}

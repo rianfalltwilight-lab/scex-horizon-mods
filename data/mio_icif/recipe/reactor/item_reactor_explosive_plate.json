@@ -1,0 +1,13 @@
+{
+  "category": "misc",
+  "ingredients": [
+    "mio_icif:reactor/item_reactor_plate",
+    "#c:plates/alloy",
+    "#c:plates/alloy"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:reactor/item_reactor_explosive_plate"
+  },
+  "type": "minecraft:crafting_shapeless"
+}

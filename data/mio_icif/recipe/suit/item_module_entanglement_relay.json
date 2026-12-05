@@ -1,0 +1,20 @@
+{
+  "category": "equipment",
+  "key": {
+    "A": "minecraft:amethyst_shard",
+    "C": "#c:circuits/elite",
+    "I": "#c:plates/iridium",
+    "P": "#c:plates/carbon",
+    "X": "minecraft:recovery_compass"
+  },
+  "pattern": [
+    "PAP",
+    "CXC",
+    "PIP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:module/item_module_entanglement_relay"
+  },
+  "type": "minecraft:crafting_shaped"
+}

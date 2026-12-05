@@ -1,0 +1,16 @@
+{
+  "key": {
+    "C": "#c:plates/copper",
+    "V": "mio_icif:reactor/item_reactor_vent"
+  },
+  "pattern": [
+    "CCC",
+    "CVC",
+    "CCC"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:reactor/item_reactor_vent_core"
+  },
+  "type": "minecraft:crafting_shaped"
+}

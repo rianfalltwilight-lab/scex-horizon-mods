@@ -1,0 +1,17 @@
+{
+  "key": {
+    "C": "#c:plates/copper",
+    "T": "#c:plates/tin",
+    "c": "#c:circuits/basic"
+  },
+  "pattern": [
+    "CcC",
+    "TCT",
+    "CTC"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:reactor/item_reactor_heat_switch"
+  },
+  "type": "minecraft:crafting_shaped"
+}

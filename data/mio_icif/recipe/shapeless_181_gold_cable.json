@@ -1,0 +1,11 @@
+{
+  "ingredients": [
+    "#c:plates/gold",
+    "mio_icif:item_tool_cutter"
+  ],
+  "result": {
+    "count": 4,
+    "id": "mio_icif:wiring/cable/block_gold_cable"
+  },
+  "type": "minecraft:crafting_shapeless"
+}

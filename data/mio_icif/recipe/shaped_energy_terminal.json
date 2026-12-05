@@ -1,0 +1,21 @@
+{
+  "category": "misc",
+  "key": {
+    "C": "#c:circuits/basic",
+    "G": "#c:glass_panes",
+    "M": "mio_icif:producer/block_machine_hull_basic",
+    "P": "#c:plates/steel",
+    "S": "mio_icif:item_tool_meter",
+    "W": "mio_icif:wiring/cable/block_cable_o"
+  },
+  "pattern": [
+    "GSG",
+    "CMC",
+    "PWP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:wiring/block_energy_terminal"
+  },
+  "type": "minecraft:crafting_shaped"
+}

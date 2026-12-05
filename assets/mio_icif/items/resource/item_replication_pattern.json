@@ -1,0 +1,6 @@
+{
+  "model": {
+    "model": "mio_icif:item/resource/item_replication_pattern",
+    "type": "minecraft:model"
+  }
+}

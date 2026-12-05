@@ -1,0 +1,6 @@
+{
+  "model": {
+    "model": "mio_icif:item/upgrade/pulling_upgrade",
+    "type": "minecraft:model"
+  }
+}

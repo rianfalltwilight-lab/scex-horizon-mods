@@ -1,0 +1,15 @@
+{
+  "key": {
+    "M": "#c:ingots/bronze"
+  },
+  "pattern": [
+    "MMM",
+    "MMM",
+    "MMM"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:block_bronze"
+  },
+  "type": "minecraft:crafting_shaped"
+}

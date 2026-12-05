@@ -1,0 +1,16 @@
+{
+  "key": {
+    "P": "mio_icif:build/block_irradiant_glass_pane",
+    "R": "mio_icif:reactor/item_reactor_thick_reflector"
+  },
+  "pattern": [
+    "PRP",
+    "P P",
+    "PRP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:resource/item_molecular_transformer_core"
+  },
+  "type": "minecraft:crafting_shaped"
+}

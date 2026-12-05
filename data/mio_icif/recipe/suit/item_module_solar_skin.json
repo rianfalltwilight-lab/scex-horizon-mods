@@ -1,0 +1,17 @@
+{
+  "category": "equipment",
+  "key": {
+    "C": "#c:circuits/advanced",
+    "D": "minecraft:daylight_detector",
+    "P": "#c:plates/carbon"
+  },
+  "pattern": [
+    "DDD",
+    "PCP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:module/item_module_solar_skin"
+  },
+  "type": "minecraft:crafting_shaped"
+}

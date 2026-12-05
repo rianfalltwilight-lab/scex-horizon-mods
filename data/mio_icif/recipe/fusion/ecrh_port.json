@@ -1,0 +1,20 @@
+{
+  "category": "misc",
+  "key": {
+    "A": "mio_icif:normal/item_advcircuit",
+    "C": "mio_icif:resource/item_coil",
+    "K": "mio_icif:fusion/block_fusion_cryostat",
+    "V": "mio_icif:fusion/block_fusion_vacuum_vessel",
+    "X": "mio_icif:normal/item_crystal_lev0"
+  },
+  "pattern": [
+    "CXC",
+    "VKV",
+    "CAC"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:fusion/block_fusion_ecrh_port"
+  },
+  "type": "minecraft:crafting_shaped"
+}

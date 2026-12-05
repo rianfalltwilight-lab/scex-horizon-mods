@@ -1,0 +1,16 @@
+{
+  "key": {
+    "C": "#c:casings/bronze",
+    "P": "#c:plates/bronze"
+  },
+  "pattern": [
+    "PCP",
+    "C C",
+    "PCP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:build/block_bronze_storage"
+  },
+  "type": "minecraft:crafting_shaped"
+}

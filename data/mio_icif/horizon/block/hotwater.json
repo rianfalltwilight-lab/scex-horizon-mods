@@ -1,0 +1,13 @@
+{
+  "item": false,
+  "properties": {
+    "explosion_resistance": 100.0,
+    "friction": 0.6000000238418579,
+    "hardness": 100.0,
+    "light": 0,
+    "map_color": 0,
+    "requires_tool": false,
+    "sounds": "minecraft:air"
+  },
+  "template": "minecraft:lava"
+}

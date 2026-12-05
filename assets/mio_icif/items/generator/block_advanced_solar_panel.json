@@ -1,0 +1,6 @@
+{
+  "model": {
+    "model": "mio_icif:item/generator/block_advanced_solar_panel",
+    "type": "minecraft:model"
+  }
+}

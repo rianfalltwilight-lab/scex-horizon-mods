@@ -1,0 +1,16 @@
+{
+  "key": {
+    "P": "#c:plates/iron",
+    "S": "#c:ingots/iron"
+  },
+  "pattern": [
+    "PSP",
+    "PSP",
+    "PSP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:resource/item_iron_rotor_blade"
+  },
+  "type": "minecraft:crafting_shaped"
+}

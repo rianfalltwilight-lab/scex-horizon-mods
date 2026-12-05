@@ -1,0 +1,20 @@
+{
+  "category": "misc",
+  "key": {
+    "A": "mio_icif:normal/item_advcircuit",
+    "H": "mio_icif:producer/block_machine_hull_advanced",
+    "I": "mio_icif:resource/item_iridium_plate",
+    "L": "mio_icif:normal/item_lapotron_crystal_lev0",
+    "R": "mio_icif:reactor/block_reactor_chamber"
+  },
+  "pattern": [
+    "ALA",
+    "RHR",
+    "AIA"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:fusion/block_fusion_controller"
+  },
+  "type": "minecraft:crafting_shaped"
+}

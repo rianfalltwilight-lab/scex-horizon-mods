@@ -1,0 +1,18 @@
+{
+  "key": {
+    "C": "minecraft:comparator",
+    "I": "minecraft:iron_ingot",
+    "R": "minecraft:redstone",
+    "S": "mio_icif:wiring/block_eu_splitter_cable"
+  },
+  "pattern": [
+    " C ",
+    "ISI",
+    " R "
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:wiring/block_eu_breaker_cable"
+  },
+  "type": "minecraft:crafting_shaped"
+}

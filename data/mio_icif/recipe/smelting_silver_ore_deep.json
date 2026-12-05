@@ -1,0 +1,9 @@
+{
+  "cookingtime": 200,
+  "experience": 1.0,
+  "ingredient": "mio_icif:block_ore_silver_in_deep",
+  "result": {
+    "id": "mio_icif:resource/item_silver_ingot"
+  },
+  "type": "minecraft:smelting"
+}

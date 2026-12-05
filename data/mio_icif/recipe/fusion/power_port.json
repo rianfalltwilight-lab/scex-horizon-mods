@@ -1,0 +1,19 @@
+{
+  "category": "misc",
+  "key": {
+    "A": "mio_icif:normal/item_advcircuit",
+    "K": "mio_icif:fusion/block_fusion_cryostat",
+    "V": "mio_icif:fusion/block_fusion_vacuum_vessel",
+    "X": "mio_icif:wiring/cable/block_superconducting_cable"
+  },
+  "pattern": [
+    " X ",
+    "VKV",
+    " A "
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:fusion/block_fusion_power_port"
+  },
+  "type": "minecraft:crafting_shaped"
+}

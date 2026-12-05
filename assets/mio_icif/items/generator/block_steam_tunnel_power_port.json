@@ -1,0 +1,6 @@
+{
+  "model": {
+    "model": "mio_icif:item/generator/block_steam_tunnel_power_port",
+    "type": "minecraft:model"
+  }
+}

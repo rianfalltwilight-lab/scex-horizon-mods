@@ -1,0 +1,14 @@
+{
+  "key": {
+    "X": "#c:rubber"
+  },
+  "pattern": [
+    "X X",
+    "XXX"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:normal/entity_rubber_boat"
+  },
+  "type": "minecraft:crafting_shaped"
+}

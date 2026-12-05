@@ -1,0 +1,6 @@
+{
+  "model": {
+    "model": "mio_icif:item/upgrade/wireless_upgrade",
+    "type": "minecraft:model"
+  }
+}

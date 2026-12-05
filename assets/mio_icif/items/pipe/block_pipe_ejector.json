@@ -1,0 +1,6 @@
+{
+  "model": {
+    "model": "mio_icif:item/pipe/block_pipe_ejector",
+    "type": "minecraft:model"
+  }
+}

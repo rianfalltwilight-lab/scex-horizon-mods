@@ -1,0 +1,20 @@
+{
+  "category": "equipment",
+  "key": {
+    "C": "#c:circuits/advanced",
+    "F": "minecraft:phantom_membrane",
+    "I": "minecraft:blue_ice",
+    "M": "#c:plates/alloy",
+    "P": "#c:plates/carbon"
+  },
+  "pattern": [
+    "PIP",
+    "FMF",
+    "PCP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:module/item_module_thermal_camo"
+  },
+  "type": "minecraft:crafting_shaped"
+}

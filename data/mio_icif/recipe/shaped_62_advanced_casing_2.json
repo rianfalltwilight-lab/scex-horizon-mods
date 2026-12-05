@@ -1,0 +1,18 @@
+{
+  "key": {
+    "A": "#c:plates/alloy",
+    "C": "#c:plates/carbon",
+    "M": "mio_icif:producer/block_machine_hull_basic",
+    "S": "#c:plates/steel"
+  },
+  "pattern": [
+    "SAS",
+    "CMC",
+    "SAS"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:producer/block_machine_hull_advanced"
+  },
+  "type": "minecraft:crafting_shaped"
+}

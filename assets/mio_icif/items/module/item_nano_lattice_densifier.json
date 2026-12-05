@@ -1,0 +1,6 @@
+{
+  "model": {
+    "model": "mio_icif:item/module/item_nano_lattice_densifier",
+    "type": "minecraft:model"
+  }
+}

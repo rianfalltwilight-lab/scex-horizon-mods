@@ -1,0 +1,16 @@
+{
+  "key": {
+    "G": "#c:plates/gold",
+    "S": "mio_icif:reactor/item_reactor_heat_switch"
+  },
+  "pattern": [
+    " G ",
+    "GSG",
+    " G "
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:reactor/item_reactor_heat_switch_spread"
+  },
+  "type": "minecraft:crafting_shaped"
+}

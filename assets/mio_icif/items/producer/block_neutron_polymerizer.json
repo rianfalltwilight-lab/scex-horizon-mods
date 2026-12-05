@@ -1,0 +1,6 @@
+{
+  "model": {
+    "model": "mio_icif:item/producer/block_neutron_polymerizer",
+    "type": "minecraft:model"
+  }
+}

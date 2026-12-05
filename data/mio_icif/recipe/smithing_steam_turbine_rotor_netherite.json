@@ -1,0 +1,10 @@
+{
+  "addition": "minecraft:netherite_ingot",
+  "base": "mio_icif:generator/block_steam_turbine_rotor_iridium",
+  "result": {
+    "count": 1,
+    "id": "mio_icif:generator/block_steam_turbine_rotor_netherite"
+  },
+  "template": "minecraft:netherite_upgrade_smithing_template",
+  "type": "minecraft:smithing_transform"
+}

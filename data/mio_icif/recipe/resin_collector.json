@@ -1,0 +1,17 @@
+{
+  "category": "misc",
+  "key": {
+    "S": "#minecraft:wooden_slabs",
+    "T": "mio_icif:item_tool_wooden_treetap"
+  },
+  "pattern": [
+    "STS",
+    "S S",
+    "SSS"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:producer/block_resin_collector"
+  },
+  "type": "minecraft:crafting_shaped"
+}

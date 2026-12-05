@@ -1,0 +1,20 @@
+{
+  "category": "equipment",
+  "key": {
+    "C": "#c:circuits/elite",
+    "E": "minecraft:echo_shard",
+    "I": "#c:plates/iridium",
+    "P": "#c:plates/carbon",
+    "X": "minecraft:ender_eye"
+  },
+  "pattern": [
+    "PEP",
+    "CXC",
+    "PIP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:module/item_module_phase_jump_drive"
+  },
+  "type": "minecraft:crafting_shaped"
+}

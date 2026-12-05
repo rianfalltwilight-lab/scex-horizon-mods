@@ -1,0 +1,16 @@
+{
+  "key": {
+    "C": "#c:plates/copper",
+    "N": "mio_icif:reactor/item_reactor_reflector"
+  },
+  "pattern": [
+    "CNC",
+    "NCN",
+    "CNC"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:reactor/item_reactor_thick_reflector"
+  },
+  "type": "minecraft:crafting_shaped"
+}

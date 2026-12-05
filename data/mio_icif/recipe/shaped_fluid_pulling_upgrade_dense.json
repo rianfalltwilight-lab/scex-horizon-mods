@@ -1,0 +1,17 @@
+{
+  "key": {
+    "E": "mio_icif:resource/item_motor",
+    "T": "#c:dense_plates/tin",
+    "X": "mio_icif:item_tool_wooden_treetap"
+  },
+  "pattern": [
+    "TXT",
+    " E ",
+    "T T"
+  ],
+  "result": {
+    "count": 8,
+    "id": "mio_icif:upgrade/fluid_pulling_upgrade"
+  },
+  "type": "minecraft:crafting_shaped"
+}

@@ -1,0 +1,10 @@
+{
+  "ingredients": [
+    "mio_icif:resource/item_coffee_bean"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:resource/item_coffee_dust"
+  },
+  "type": "minecraft:crafting_shapeless"
+}

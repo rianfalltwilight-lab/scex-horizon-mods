@@ -1,0 +1,31 @@
+{
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "condition": {
+        "terms": [
+          {
+            "type": "minecraft:survives_explosion"
+          },
+          {
+            "block": "mio_icif:wiring/block_eu_fuse_cable",
+            "properties": {
+              "active": "true"
+            },
+            "type": "minecraft:block_state_property"
+          }
+        ],
+        "type": "minecraft:all_of"
+      },
+      "entries": [
+        {
+          "name": "mio_icif:wiring/block_eu_fuse_cable",
+          "type": "minecraft:item"
+        }
+      ],
+      "rolls": 1.0
+    }
+  ],
+  "random_sequence": "mio_icif:blocks/wiring/block_eu_fuse_cable",
+  "type": "minecraft:block"
+}

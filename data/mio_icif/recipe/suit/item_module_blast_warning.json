@@ -1,0 +1,20 @@
+{
+  "category": "equipment",
+  "key": {
+    "B": "#c:plates/iridium",
+    "C": "#c:circuits/advanced",
+    "P": "#c:plates/carbon",
+    "T": "minecraft:redstone_torch",
+    "X": "minecraft:tnt"
+  },
+  "pattern": [
+    "PTP",
+    "CXC",
+    "PBP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:module/item_module_blast_warning"
+  },
+  "type": "minecraft:crafting_shaped"
+}

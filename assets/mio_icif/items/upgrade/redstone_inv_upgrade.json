@@ -1,0 +1,6 @@
+{
+  "model": {
+    "model": "mio_icif:item/upgrade/redstone_inv_upgrade",
+    "type": "minecraft:model"
+  }
+}

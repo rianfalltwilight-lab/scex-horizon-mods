@@ -1,0 +1,15 @@
+{
+  "key": {
+    "S": "mio_icif:resource/item_sunnarium_small"
+  },
+  "pattern": [
+    "SSS",
+    "SSS",
+    "SSS"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:resource/item_sunnarium"
+  },
+  "type": "minecraft:crafting_shaped"
+}

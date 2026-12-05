@@ -1,0 +1,15 @@
+{
+  "key": {
+    "X": "#c:dusts/small_lead"
+  },
+  "pattern": [
+    "XXX",
+    "XXX",
+    "XXX"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:resource/item_lead_dust"
+  },
+  "type": "minecraft:crafting_shaped"
+}

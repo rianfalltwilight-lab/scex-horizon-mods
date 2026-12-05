@@ -1,0 +1,20 @@
+{
+  "category": "equipment",
+  "key": {
+    "A": "#c:circuits/advanced",
+    "E": "minecraft:amethyst_shard",
+    "M": "#c:plates/alloy",
+    "P": "#c:plates/carbon",
+    "R": "minecraft:comparator"
+  },
+  "pattern": [
+    "PEP",
+    "AMA",
+    "PRP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:module/item_module_jammer"
+  },
+  "type": "minecraft:crafting_shaped"
+}

@@ -1,0 +1,18 @@
+{
+  "category": "misc",
+  "key": {
+    "C": "#c:circuits/basic",
+    "P": "#c:plates/copper",
+    "W": "#minecraft:wool"
+  },
+  "pattern": [
+    "WPW",
+    "PCP",
+    "WPW"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:upgrade/thermal_retention_upgrade"
+  },
+  "type": "minecraft:crafting_shaped"
+}

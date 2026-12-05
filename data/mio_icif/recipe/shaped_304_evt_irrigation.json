@@ -1,0 +1,16 @@
+{
+  "key": {
+    "B": "minecraft:water_bucket",
+    "E": "mio_icif:env_template/evt_empty"
+  },
+  "pattern": [
+    " B ",
+    "BEB",
+    " B "
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:env_template/evt_irrigation"
+  },
+  "type": "minecraft:crafting_shaped"
+}

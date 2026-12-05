@@ -1,0 +1,16 @@
+{
+  "key": {
+    "L": "minecraft:lever",
+    "T": "#c:plates/tin"
+  },
+  "pattern": [
+    "T T",
+    " L ",
+    "T T"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:upgrade/redstone_inv_upgrade"
+  },
+  "type": "minecraft:crafting_shaped"
+}

@@ -1,0 +1,18 @@
+{
+  "key": {
+    "C": "mio_icif:producer/block_machine_hull_advanced",
+    "I": "#c:plates/niobium_titanium",
+    "M": "minecraft:bucket",
+    "S": "#c:circuits/elite"
+  },
+  "pattern": [
+    "IMI",
+    "SCS",
+    "IMI"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:producer/block_large_fabricator_tank"
+  },
+  "type": "minecraft:crafting_shaped"
+}

@@ -1,0 +1,15 @@
+{
+  "key": {
+    "C": "minecraft:chest",
+    "I": "#c:casings/bronze"
+  },
+  "pattern": [
+    "ICI",
+    "III"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:normal/item_toolbox"
+  },
+  "type": "minecraft:crafting_shaped"
+}

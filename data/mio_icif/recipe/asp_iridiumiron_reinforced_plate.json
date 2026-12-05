@@ -1,0 +1,17 @@
+{
+  "key": {
+    "A": "#c:plates/alloy",
+    "C": "#c:plates/carbon",
+    "I": "#c:plates/iridium_iron"
+  },
+  "pattern": [
+    "ACA",
+    "CIC",
+    "ACA"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:resource/item_iridiumiron_reinforced_plate"
+  },
+  "type": "minecraft:crafting_shaped"
+}

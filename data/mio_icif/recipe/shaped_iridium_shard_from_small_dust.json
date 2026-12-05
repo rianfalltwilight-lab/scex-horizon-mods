@@ -1,0 +1,15 @@
+{
+  "key": {
+    "X": "#c:dusts/small_iridium"
+  },
+  "pattern": [
+    "XXX",
+    "XXX",
+    "XXX"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:resource/item_shard_iridium"
+  },
+  "type": "minecraft:crafting_shaped"
+}

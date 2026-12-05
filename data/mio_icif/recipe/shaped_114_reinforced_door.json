@@ -1,0 +1,16 @@
+{
+  "key": {
+    "I": "#c:plates/iron",
+    "L": "#c:plates/lead"
+  },
+  "pattern": [
+    "ILI",
+    "ILI",
+    "ILI"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:build/block_alloy_door"
+  },
+  "type": "minecraft:crafting_shaped"
+}

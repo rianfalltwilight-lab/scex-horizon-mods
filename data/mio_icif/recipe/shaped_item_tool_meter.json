@@ -1,0 +1,18 @@
+{
+  "key": {
+    "B": "#c:plates/tin",
+    "C": "#c:plates/copper",
+    "E": "#c:circuits/basic",
+    "R": "minecraft:redstone"
+  },
+  "pattern": [
+    " C ",
+    "RER",
+    " B "
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:item_tool_meter"
+  },
+  "type": "minecraft:crafting_shaped"
+}

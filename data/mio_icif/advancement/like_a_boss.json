@@ -1,0 +1,69 @@
+{
+  "criteria": {
+    "dragon": {
+      "conditions": {
+        "entity": {
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "minecraft:ender_dragon"
+          },
+          "type": "minecraft:entity_properties"
+        },
+        "player": {
+          "entity": "this",
+          "predicate": {
+            "minecraft:equipment": {
+              "mainhand": {
+                "items": "mio_icif:item_tool_laser_miner"
+              }
+            }
+          },
+          "type": "minecraft:entity_properties"
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    },
+    "wither": {
+      "conditions": {
+        "entity": {
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "minecraft:wither"
+          },
+          "type": "minecraft:entity_properties"
+        },
+        "player": {
+          "entity": "this",
+          "predicate": {
+            "minecraft:equipment": {
+              "mainhand": {
+                "items": "mio_icif:item_tool_laser_miner"
+              }
+            }
+          },
+          "type": "minecraft:entity_properties"
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.mio_icif.like_a_boss.description"
+    },
+    "frame": "challenge",
+    "hidden": false,
+    "icon": {
+      "id": "mio_icif:item_tool_laser_miner"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.mio_icif.like_a_boss.title"
+    }
+  },
+  "parent": "mio_icif:laser",
+  "rewards": {
+    "experience": 200
+  }
+}

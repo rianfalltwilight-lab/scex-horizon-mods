@@ -1,0 +1,11 @@
+{
+  "ingredients": [
+    "mio_icif:normal/entity_rubber_boat",
+    "#c:rubber"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:normal/entity_rubber_boat"
+  },
+  "type": "minecraft:crafting_shapeless"
+}

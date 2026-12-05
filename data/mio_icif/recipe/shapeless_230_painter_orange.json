@@ -1,0 +1,11 @@
+{
+  "ingredients": [
+    "mio_icif:build/item_painter",
+    "minecraft:orange_dye"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:build/item_painter_orange"
+  },
+  "type": "minecraft:crafting_shapeless"
+}

@@ -1,0 +1,9 @@
+{
+  "cookingtime": 200,
+  "experience": 0.1,
+  "ingredient": "#c:crushed_ores/niobium",
+  "result": {
+    "id": "mio_icif:resource/item_niobium_ingot"
+  },
+  "type": "minecraft:smelting"
+}

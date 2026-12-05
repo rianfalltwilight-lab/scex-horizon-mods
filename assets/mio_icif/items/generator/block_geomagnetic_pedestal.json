@@ -1,0 +1,6 @@
+{
+  "model": {
+    "model": "mio_icif:item/generator/block_geomagnetic_pedestal",
+    "type": "minecraft:model"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "key": {
+    "C": "#c:circuits/basic",
+    "F": "minecraft:furnace",
+    "R": "minecraft:redstone"
+  },
+  "pattern": [
+    " C ",
+    "RFR"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:producer/block_furnace_elc"
+  },
+  "type": "minecraft:crafting_shaped"
+}

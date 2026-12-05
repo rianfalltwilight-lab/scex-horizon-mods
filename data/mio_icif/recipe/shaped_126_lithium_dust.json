@@ -1,0 +1,15 @@
+{
+  "key": {
+    "X": "#c:dusts/small_lithium"
+  },
+  "pattern": [
+    "XXX",
+    "XXX",
+    "XXX"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:resource/item_lithium_dust"
+  },
+  "type": "minecraft:crafting_shaped"
+}

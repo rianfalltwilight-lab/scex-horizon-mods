@@ -1,0 +1,11 @@
+{
+  "properties": {
+    "explosion_resistance": 1200.0,
+    "friction": 0.6000000238418579,
+    "hardness": 3.0,
+    "light": 0,
+    "map_color": 11,
+    "requires_tool": true
+  },
+  "template": "minecraft:end_stone"
+}

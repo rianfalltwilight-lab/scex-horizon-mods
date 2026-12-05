@@ -1,0 +1,18 @@
+{
+  "category": "misc",
+  "key": {
+    "C": "mio_icif:resource/item_carbon_plate",
+    "D": "mio_icif:resource/item_titanium_denseplate",
+    "V": "mio_icif:fusion/block_fusion_vacuum_vessel"
+  },
+  "pattern": [
+    "DDD",
+    "CVC",
+    "DDD"
+  ],
+  "result": {
+    "count": 8,
+    "id": "mio_icif:fusion/block_fusion_divertor"
+  },
+  "type": "minecraft:crafting_shaped"
+}

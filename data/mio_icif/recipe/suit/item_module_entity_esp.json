@@ -1,0 +1,20 @@
+{
+  "category": "equipment",
+  "key": {
+    "B": "#c:plates/iridium",
+    "C": "#c:circuits/advanced",
+    "P": "#c:plates/carbon",
+    "T": "minecraft:ender_eye",
+    "X": "minecraft:spyglass"
+  },
+  "pattern": [
+    "PTP",
+    "CXC",
+    "PBP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:module/item_module_entity_esp"
+  },
+  "type": "minecraft:crafting_shaped"
+}

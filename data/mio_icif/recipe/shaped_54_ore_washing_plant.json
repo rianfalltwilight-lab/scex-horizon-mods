@@ -1,0 +1,19 @@
+{
+  "key": {
+    "A": "mio_icif:producer/block_machine_hull_basic",
+    "B": "minecraft:bucket",
+    "E": "mio_icif:resource/item_motor",
+    "I": "#c:plates/iron",
+    "W": "#c:circuits/basic"
+  },
+  "pattern": [
+    "III",
+    "BAB",
+    "EWE"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:producer/block_washer_elc"
+  },
+  "type": "minecraft:crafting_shaped"
+}

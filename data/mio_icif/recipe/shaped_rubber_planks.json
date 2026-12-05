@@ -1,0 +1,13 @@
+{
+  "key": {
+    "W": "mio_icif:block_rub_wood"
+  },
+  "pattern": [
+    "W"
+  ],
+  "result": {
+    "count": 4,
+    "id": "mio_icif:build/rubber_planks"
+  },
+  "type": "minecraft:crafting_shaped"
+}

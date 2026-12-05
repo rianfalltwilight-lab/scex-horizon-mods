@@ -1,0 +1,15 @@
+{
+  "key": {
+    "I": "#c:ingots/iron",
+    "W": "minecraft:white_wool"
+  },
+  "pattern": [
+    "WWW",
+    " II"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:build/item_painter"
+  },
+  "type": "minecraft:crafting_shaped"
+}

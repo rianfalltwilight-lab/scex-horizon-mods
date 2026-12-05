@@ -1,0 +1,6 @@
+{
+  "model": {
+    "model": "mio_icif:item/kugenerator/block_stirling_kinetic_generator",
+    "type": "minecraft:model"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "key": {
+    "B": "mio_icif:resource/item_adviron_rotor_blade",
+    "S": "mio_icif:resource/item_adviron_shaft"
+  },
+  "pattern": [
+    "B B",
+    " S ",
+    "B B"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:generator/block_steam_turbine_rotor_adviron"
+  },
+  "type": "minecraft:crafting_shaped"
+}

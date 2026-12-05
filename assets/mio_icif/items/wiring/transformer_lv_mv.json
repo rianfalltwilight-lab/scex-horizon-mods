@@ -1,0 +1,6 @@
+{
+  "model": {
+    "model": "mio_icif:item/wiring/transformer_lv_mv",
+    "type": "minecraft:model"
+  }
+}

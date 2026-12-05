@@ -1,0 +1,14 @@
+{
+  "category": "building",
+  "ingredients": [
+    "mio_icif:cell/item_cell_water",
+    "mio_icif:cell/item_cell_water",
+    "mio_icif:cell/item_cell_lava",
+    "mio_icif:cell/item_cell_lava"
+  ],
+  "result": {
+    "count": 1,
+    "id": "minecraft:obsidian"
+  },
+  "type": "minecraft:crafting_shapeless"
+}

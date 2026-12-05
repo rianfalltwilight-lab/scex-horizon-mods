@@ -1,0 +1,18 @@
+{
+  "key": {
+    "E": "mio_icif:reactor/item_reactor_diamond_vent",
+    "G": "#c:casings/titanium",
+    "I": "#c:ingots/iridium",
+    "N": "#c:plates/niobium_titanium"
+  },
+  "pattern": [
+    "GNG",
+    "EIE",
+    "GNG"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:reactor/item_reactor_iridium_vent"
+  },
+  "type": "minecraft:crafting_shaped"
+}

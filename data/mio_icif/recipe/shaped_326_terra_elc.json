@@ -1,0 +1,18 @@
+{
+  "key": {
+    "A": "#c:casings/steel",
+    "D": "minecraft:dirt",
+    "E": "mio_icif:env_template/evt_empty",
+    "G": "minecraft:glowstone_dust"
+  },
+  "pattern": [
+    "GEG",
+    "DAD",
+    "GDG"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:producer/block_terra_elc"
+  },
+  "type": "minecraft:crafting_shaped"
+}

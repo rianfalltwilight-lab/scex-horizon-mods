@@ -1,0 +1,15 @@
+{
+  "key": {
+    "P": "minecraft:paper",
+    "S": "minecraft:string"
+  },
+  "pattern": [
+    "PPP",
+    " S "
+  ],
+  "result": {
+    "count": 2,
+    "id": "mio_icif:normal/item_crop_seed"
+  },
+  "type": "minecraft:crafting_shaped"
+}

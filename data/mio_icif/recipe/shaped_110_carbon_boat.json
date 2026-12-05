@@ -1,0 +1,14 @@
+{
+  "key": {
+    "X": "#c:plates/carbon"
+  },
+  "pattern": [
+    "X X",
+    "XXX"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:normal/entity_coal_boat"
+  },
+  "type": "minecraft:crafting_shaped"
+}

@@ -1,0 +1,11 @@
+{
+  "category": "equipment",
+  "ingredients": [
+    "mio_icif:item_tool_windmeter"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:item_tool_meter"
+  },
+  "type": "minecraft:crafting_shapeless"
+}

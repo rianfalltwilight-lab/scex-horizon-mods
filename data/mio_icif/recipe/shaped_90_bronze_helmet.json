@@ -1,0 +1,14 @@
+{
+  "key": {
+    "B": "#c:ingots/bronze"
+  },
+  "pattern": [
+    "BBB",
+    "B B"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:armor/item_armor_bronze_helmet"
+  },
+  "type": "minecraft:crafting_shaped"
+}

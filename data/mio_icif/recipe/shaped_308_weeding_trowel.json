@@ -1,0 +1,16 @@
+{
+  "key": {
+    "I": "#c:ingots/iron",
+    "R": "#c:rubber"
+  },
+  "pattern": [
+    "I I",
+    " I ",
+    "RIR"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:normal/item_weeding_trowel"
+  },
+  "type": "minecraft:crafting_shaped"
+}

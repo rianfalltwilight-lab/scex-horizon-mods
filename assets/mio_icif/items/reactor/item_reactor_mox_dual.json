@@ -1,0 +1,6 @@
+{
+  "model": {
+    "model": "mio_icif:item/reactor/item_reactor_mox_dual",
+    "type": "minecraft:model"
+  }
+}

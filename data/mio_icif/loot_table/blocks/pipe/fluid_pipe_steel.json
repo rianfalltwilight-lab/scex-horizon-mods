@@ -1,0 +1,57 @@
+{
+  "pools": [
+    {
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "condition": {
+            "block": "mio_icif:pipe/fluid_pipe_steel",
+            "properties": {
+              "size": "tiny"
+            },
+            "type": "minecraft:block_state_property"
+          },
+          "name": "mio_icif:pipe/fluid_pipe_steel_tiny",
+          "type": "minecraft:item"
+        },
+        {
+          "condition": {
+            "block": "mio_icif:pipe/fluid_pipe_steel",
+            "properties": {
+              "size": "small"
+            },
+            "type": "minecraft:block_state_property"
+          },
+          "name": "mio_icif:pipe/fluid_pipe_steel_small",
+          "type": "minecraft:item"
+        },
+        {
+          "condition": {
+            "block": "mio_icif:pipe/fluid_pipe_steel",
+            "properties": {
+              "size": "medium"
+            },
+            "type": "minecraft:block_state_property"
+          },
+          "name": "mio_icif:pipe/fluid_pipe_steel_medium",
+          "type": "minecraft:item"
+        },
+        {
+          "condition": {
+            "block": "mio_icif:pipe/fluid_pipe_steel",
+            "properties": {
+              "size": "large"
+            },
+            "type": "minecraft:block_state_property"
+          },
+          "name": "mio_icif:pipe/fluid_pipe_steel_large",
+          "type": "minecraft:item"
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "type": "minecraft:block"
+}
