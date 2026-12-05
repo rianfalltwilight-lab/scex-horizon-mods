@@ -716,6 +716,26 @@ Java 版的事实（读源码确认）：
 42. 被中止的 capability 模拟调用（`simulate`）让 `merge_data` 的写回滚掉，存档数据不变。
 43. 从 1.21.1 旧存档读 BatBox：`energy`、`RedstoneMode` 读得出；Java 存的 `Items`（充电槽的 compound）在 Horizon 读档时会不会报错、被清掉或者被当成 Horizon 的物品槽（见“3.1 第一步”的发现）。线缆的 `CableColor`、`BlockedDirections` 也读得出。
 
+### 2026-12-05 进游戏结果（第 35–43 条）
+
+第一次进游戏时 Horizon 因为 `unregistered recipe serializer mio_icif:blast_furnace` 整个崩溃，用 `src/registry/recipe_types.rs` 把 21 种本模组配方类型登记成原样类型后修好（见交接记录）。之后由 agent 用 `horizon-ctl` 控制一个离屏游戏自动测（`horizon-launcher play --world mio_autotest --arg --control --arg --offscreen`，再用 `horizon-ctl command / block / place / break / wait / screenshot`），用户只确认了第 35 条。
+
+- 35 ✅ 游戏能启动，创造物品栏里有 BatBox 和锡线，日志里没有 `[mio_icif] 注册失败`。
+- 36 ✅（外观部分要人看）连接臂对：锡线–锡线、锡线–BatBox 都有臂，裸线和绝缘线也接得上。截图 `singularity-horizon-work/shot-cables*.png`；绝缘线的核心块每面都画了端面纹理，和 Java 像不像要人对照。
+- 37 ✅ 玩家放下时正面朝向玩家（站南边看北放下 `facing=south`，低头放下 `facing=up`）；两个 BatBox 相邻时 `east` / `west` 变 true，拆掉一个变回 false。
+- 38 ✅ 源 BatBox 每 tick 出 32 EU，经 3 格锡线后接收方每 tick 收 31.4（每格损 0.2），和 Java 一致；背对线缆不出电，接收方的输出面对着线缆不收；红石模式 5（有信号停）、7（有信号才出）都对；`energy` 每 tick 写回存档数据，退出重进后 `energy`、`RedstoneMode` 都没丢。`power_output` 一直是 0（只有发电机用，正确）。
+- 39 ✅ 有条件：`/data merge` 改 `CableColor` / `BlockedDirections` 后电网**不会**自己更新（`/data` 不触发 `block_changed`）；旁边放拆一格后，颜色不同（红 14 / 蓝 11）、挡住东面（32）都会断开，改回后恢复。挡住方向时连接臂还在，这是已知差别（见上面“3.1 第一步”第 3 条，Java 的 `updateShape` 会去掉被挡住那一面的臂）。
+- 40 ⏸ 没测：本机没有别的模组的 EU / FE 线缆。
+- 41 ✅ 拆掉接收方 BatBox 后，源头下一个 tick 起不再出电（20 tick 内余额不变），线缆的那条臂消失；原地放新的 BatBox 又能收电；日志没有错误。生存模式拆 BatBox 掉 BatBox，拆锡线掉锡线。
+- 42 ⏸ 没测：要别的模组发起 `simulate` 调用。
+- 43 🟨 本机没有 1.21.1 旧存档（Java 的 `build/addon-gametest/world` 里没有 BatBox），改用 `/data merge` 写入 Java 格式的数据再存档重进：`energy`、`RedstoneMode`、Java 的 `Items`（`{Size:1,Items:[…]}`）原样保留、不报错、不被清掉；线缆的 `CableColor`、`BlockedDirections` 读得出。真正的旧存档（区块升级那一步）还要测。
+
+顺带看到的（不属于 35–43）：
+- 第 4、5、18 条基本验证：带子目录的方块 id 能放能拆，放 / 拆线后 2 tick 内拓扑就更新。第 3 条（读档后线缆不放不拆自己连上）这次没测到，因为测的时候线已经被拆断了。
+- BatBox 的两个合成配方加载失败：`ingredient kind mio_icif:electric is not registered by any mod`（自定义配料，3.3 的事）。
+- `mio_icif:rubber_tree_placed: invalid world generation field: exclusive state or provider`（世界生成，以后看）。
+- 配方日志里还有 `#mio_icif:cables` 没有可放的物品、`c:dusts/coal` 标签解析不了、`mio_icif:fuel_rod_durability` 组件没注册，都要等对应的方块、物品做完再看。
+
 ## 交接记录
 
 - 2026-12-05：建项目（`cargo horizon-mod new`，SDK f1bb66f），mod id 改为 `mio_icif`，写 AGENTS.md 和本文件。`cargo horizon-mod check` 通过。下一步：阶段 0.1。
@@ -794,3 +814,5 @@ Java 版的事实（读源码确认）：
   - **和任务要求不同的地方**：① FE 额度账本放在内存表里，不进事务（“3.1 第一步”偏差 1）；② `blockentity/batbox.rs`、`blockentity/wire.rs`、`StoragePortAccess::load` / `store`、`world.rs` 的 `HostReads` 只过了编译；③ 偏差 2–11 见“3.1 第一步”；④ 编辑文件有一段时间用的是 shell 里的 python 就地替换，不是编辑工具（只改了本仓库的源文件，没留临时脚本）。
   - 进游戏待验证清单新增第 35–43 条。
   - 下一步：进游戏走清单第 35–43 条（连同 1–34 条里能顺带验证的），需要用户在场；然后 `MachineTable` 的对账（提取机或打粉机），再 3.1 第二步燃料发电机（先搬 `StoredFuelGeneration`）。
+- 2026-12-05（Claude Code）：第一次进游戏。① 修启动崩溃：Horizon 读到没登记的配方序列化器会整个崩溃，新增 `src/registry/recipe_types.rs`（21 种本模组配方类型登记成原样类型，`register_recipe_type` + `register_raw_recipe_serializer`）和测试 `every_mod_recipe_type_in_data_is_registered`；充电合成等 5 种工作台配方能加载但做不出，等 3.3。② 用 `horizon-ctl` 控制离屏游戏自动走清单第 35–43 条，结果见“2026-12-05 进游戏结果”：35–39、41 通过，43 用 `/data merge` 模拟通过，40、42 缺别的模组没测。Horizon 有 `register_game_tests` 钩子（对应 NeoForge 的 `RegisterGameTestsEvent`）和 `/test`，但测试函数每次尝试只调一次、没有按 tick 排序断言的工具，所以这次没用它。
+  - 下一步：`MachineTable` 的对账（提取机或打粉机），再 3.1 第二步。以后进游戏的检查可以照这次的办法写成 `horizon-ctl script` 脚本反复跑。

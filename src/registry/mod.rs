@@ -12,9 +12,12 @@
 //!      `BLOCK_ENTITIES.register` 逐字相同，存档里的方块实体靠它认）；
 //!    - `r.block_entity_part(&类型, Part)` 挂 Part（同一个 Part 的 `BlockPart` 方法按方块生效）；
 //!    - 有对外能量端口的再注册 capability（`storage_port::register_storage_ports`）；
-//!    - `hooks::register_node` 把方块登记进电网（要在第一个服务器启动之前，`register` 正好是）。
+//!    - `hooks::register_node` 把方块登记进电网（要在第一个服务器启动之前，`register` 正好是）；
+//!    - 本模组的配方类型（`recipe_types`），没登记的话 Horizon 读到这些配方会整个崩溃。
 //!
 //! 注册失败（类型重复、Part 挂不上、登记表拒绝）是代码错误：打印到标准错误，不让游戏崩。
+
+pub mod recipe_types;
 
 use mod_api::{BlocksEvent, Registrar};
 
@@ -54,6 +57,7 @@ fn report(what: &str, error: impl std::fmt::Debug) {
 
 /// `register` hook：方块实体类型、Part、capability、电网登记。
 pub fn register(r: &mut dyn Registrar) {
+    recipe_types::register(r);
     let wire_lv = r
         .block_entity_type(block_entities::WIRE_LV)
         .blocks(&[block_ids::TIN_CABLE])
