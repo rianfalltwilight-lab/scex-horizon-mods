@@ -2,8 +2,8 @@
 //! Java: core/runtime/energy/grid/EnergyNetGlobal.java
 //!
 //! Java 的 `EnergyNetGlobal` 其余的方法（`addTile`、`removeTile`、`getTile`、`getNodeStats`、
-//! `getConnections`、`sourceHasReachableSinks`）都是找到这个世界的 `IndependentSiEnergy` 再转过去，
-//! 等引擎本体移植时一起做。
+//! `getConnections`、`sourceHasReachableSinks`）都是找到这个世界的 `IndependentSiEnergy` 再转过去；
+//! 它们的去向见 `grid/mod.rs`。
 //!
 //! 源等级对应的包大小是 `8 × 4^tier` EU：0 级 8、1 级 32、2 级 128、3 级 512、4 级 2048。
 

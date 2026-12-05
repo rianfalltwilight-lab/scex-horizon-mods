@@ -7,6 +7,8 @@
 //! - 分配和记账：`fair_share`、`domain_distributor`、`network_cell`
 //! - 设备：`protection_relay`、`transformer_accounting`、`transformer_batch`
 //! - 杂项：`shock_accumulator`、`joule_savings`、`storage_hysteresis`、`fuel_admission`、`energy_timings`
+//! - 给发电机和物品充电用（调用方在阶段 3 以后）：`consumable_generation`、`staged_charge`
+//! - 外来 FE 用（`EnergyCompatibility` 还没搬）：`bounded_contact_index`
 //!
 //! 用这些部件的引擎本体在 `../independent_si_energy/`（Java 的 `IndependentSiEnergy`，只有主干），
 //! 拓扑队列在 `../topology/`（Java 的 `PlatformTopology`）。没搬的 Java 文件和原因见 PORTING.md 的
@@ -14,9 +16,11 @@
 
 #[cfg(test)]
 pub(crate) mod bench;
+pub mod bounded_contact_index;
 pub mod conductor_graph;
 pub mod conductor_registry;
 pub mod consts;
+pub mod consumable_generation;
 pub mod deferred_entries;
 pub mod domain_distributor;
 pub mod energy_amount;
@@ -33,6 +37,7 @@ pub mod protection_relay;
 pub mod receiver_contacts;
 pub mod route_costs;
 pub mod shock_accumulator;
+pub mod staged_charge;
 pub mod storage_hysteresis;
 pub mod transformer_accounting;
 pub mod transformer_batch;

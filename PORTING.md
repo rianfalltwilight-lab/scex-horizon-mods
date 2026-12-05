@@ -46,7 +46,7 @@
   - 性能：只断言了类型大小（`CableTier`、`MachineStatus` 各 1 字节）和 `Copy`，访问器都是 `#[inline] const fn`、不分配。**没有跑基准**，这些类型还没有接进任何热路径，等 2.2 引擎有了再量。
   - 2026-12-05 第三段按需又搬了两个值类型：`api/energy/grid/load_priority.rs`（`LoadPriority`，存档里存枚举常量名）、`api/item/battery_energy.rs`（`BatteryEnergy`，组件 `{energy, maxEnergy}` 两个 long）。2.1 仍是 🟩（“按需搬”的定义没变）。
 - 🟨 **2.2** `core/runtime` + `core/prefab`：能量网络（增量拓扑、缓存）、方块实体基类的 Rust 版。**性能重点。** 内部顺序：`energy/engine` + `grid`（纯算法）→ `CustomEUEnergyStorage` + `MachineItemHandler` → `IndependentSiEnergy` + 2.3 的 `PlatformTopology` → `prefab` 基类 → 电池物品基类。**2.2 没做完：引擎本体的主干有了（第五段），第六段把它接到了 Horizon 的 hook 上（`lib.rs` + `core/platform/energy/`），但登记表里还没有任何方块（线缆、机器要到阶段 3 才注册），机器的 tick 里也还没有对账那几行，外来 FE 也没搬（过压效果第八段搬了），所以现在仍然没有任何东西能在游戏里的线缆上送电；胶水里真正调 Horizon 的那几十行只过了编译，没进过游戏。第七段搬了变压器和特殊导线（`core/mixin` 的替代）：逻辑接进了引擎和胶水、有测试，但它们的方块还没声明，Part 没有注册。** 各段状态（2026-12-05 第七段核对过）：
-  - 🟨 **`energy/engine` + `grid` 的纯算法部分**（2026-12-05 第四段）：原来那 7 个来历不明的文件（2.2a 中途中止留下的）逐个对照 Java 读过，**没有发现行为错误**，全部接入、编译通过、测试通过；补了 `ConductorRegistry`、`NetworkCell`、`ProtectionRelay`、`TransformerAccounting`、`TransformerBatch`、`ShockAccumulator`、`JouleSavings`、`ReceiverContacts`、`StorageHysteresis`、`FuelAdmission`、`EnergyTimings` 和 `grid/EnergyNetGlobal` 的换算函数。Java `engine/` 的 22 个文件搬了 18 个，`grid/` 的 3 个搬了 1 个的一部分。标 🟨 不标 🟩 的原因：**4 个 engine 文件没搬**（`DeferredEntries`、`BoundedContactIndex`、`StagedCharge`、`ConsumableGeneration`）、`grid/` 的另外两个半是世界胶水没搬；所有东西只在 `cargo test` 里跑过。细节、没搬的清单和基准数字见下面“电网引擎的纯算法部分（2.2 第四段）”。
+  - 🟨 **`energy/engine` + `grid` 的纯算法部分**（2026-12-05 第四段）：原来那 7 个来历不明的文件（2.2a 中途中止留下的）逐个对照 Java 读过，**没有发现行为错误**，全部接入、编译通过、测试通过；补了 `ConductorRegistry`、`NetworkCell`、`ProtectionRelay`、`TransformerAccounting`、`TransformerBatch`、`ShockAccumulator`、`JouleSavings`、`ReceiverContacts`、`StorageHysteresis`、`FuelAdmission`、`EnergyTimings` 和 `grid/EnergyNetGlobal` 的换算函数。Java `engine/` 的 22 个文件现在**全部有对应**（`DeferredEntries` 第五段搬，剩下 3 个和 `BoundedUnits` 第八段收尾搬）；`grid/` 的 3 个文件去向都定了（`grid/mod.rs`）：换算函数搬了，`GridEventHandler` 不用搬，转给引擎的查询和 `FECompatTile` 分别随工具 / 计量和外来 FE 做。仍标 🟨：所有东西只在 `cargo test` 里跑过，没有和 Java 版同场景的性能对比。细节、没搬的清单和基准数字见下面“电网引擎的纯算法部分（2.2 第四段）”。
   - 🟩 **`topology/`：`PlatformTopology`（改动队列）**（2026-12-05 第五段）：第一次 2.2c 留下的 `consts.rs`、`linked_map.rs` 对照 Java 核对后接入（常量都对；去掉了和 `engine/consts.rs` 重复的 `ALL_FACES` 和没用到的方向偏移表，加了两个常量；`linked_map.rs` 加了 `get_mut`、`take_in_order`）。`PlatformTopology.java`（1095 行）整个搬成纯 Rust：`platform_topology.rs` + `queue.rs` + `drain.rs`，世界的读数和观察者回调合成一个 trait `TopologyHost`。14 个测试，其中 4 个照搬 Java GameTest 的断言。**它不依赖 Horizon，也还没有接到 hook 上。** 细节见下面“引擎本体（2.2 第五段）”。
   - 🟩 **`CustomEUEnergyStorage` + `MachineItemHandler`**（2026-12-05 第二段）：EU 储能、FE 账本、机器物品栏规则，以及对外的 EU / FE / `ITEMS` capability 处理器。纯逻辑不依赖 host；和 Horizon 交互的部分用 `testing::FakeHost` 测。83 个测试。细节见下面“储能和物品栏（2.2 第二段）”。`EnergyPortAccess`（端口背后的状态怎么读写）的正式实现仍然没有，见下面“方块实体基类和电池”的“没做”。
   - 🟨 **引擎本体：`IndependentSiEnergy`（5333 行）**（2026-12-05 第五段）：**只搬了主干**，在 `src/core/runtime/energy/independent_si_energy/`：端点登记（`DeferredEntries` 晚一帧发布 → `WorldGrid::apply`）、每 tick 编排（START 补结算、END 发布并结算、改动附近的端点暂停）、一次结算（端口 → 最多 32 源 × 128 汇的窗口 → 路由表 → `FairShareDistributor` → 提交到 `NetworkCells`）、端点和引擎之间的对账接口。6 个测试，其中 2 个照搬 Java GameTest 的断言、1 个用的是 GameTest 里的守恒不变式。**没搬**：变压器和特殊导线（`Independent*BlockEntity`，即 `core/mixin` 的替代）、过压效果（熔线、绝缘、电击、爆炸）、保护继电器的驱动、外来 FE 方块、按需取燃料、FE 账本的额度、计量和告警、路由计划的跨 tick 续算 / 缓存 / 稳态重放。hook 监听顺序和 `block_changed` 的覆盖范围查清了（只读了 SDK 源码和文档）。清单和结论见下面“引擎本体（2.2 第五段）”。第六段改了三处：`GridWorld` 加了 `controls`（只看方块种类，Java 的 `controls(state)`）、加了 `drain_deltas` / `touches_chunk` 入口、**拓扑不变时一个 tick 不再分配内存**（有测试）。第七段把“没搬”里的**变压器、特殊导线、保护继电器的驱动**搬了（见下一条）；别的仍然没搬。
@@ -63,9 +63,9 @@
   - 做了（第八段）：`SmallBlastField`（`platform/energy/small_blast_field.rs`）。
   - 没做：`EnergyCompatibility`（外来 FE，随引擎剩下的部分）；`CoreCapabilityRegistration.registerFluidHandler`（流体，等有流体的机器）。
 
-### 阶段 3 开工需要的东西齐不齐（2026-12-05 第六段重新核对）
+### 阶段 3 开工需要的东西齐不齐（2026-12-05 第八段收尾重新核对）
 
-**仍然不齐，但 3.1 的线缆和储能方块现在可以开工了：胶水有了，剩下的是“第一个方块的注册流程”和“端点基类里的对账”，这两件正是 3.1 第一步要做的。变压器和特殊导线仍然没有。** 第六段之后变了的是“引擎接到 Horizon 的胶水”那一行（拆成两行）和“电网引擎本体的主干”那一行的说明；其余各行第六段没有碰。第七段只把“变压器、特殊导线、过压效果、外来 FE”那一行拆成了两行，别的没有重新核对。
+**仍然不齐，但 3.1 可以开工了。** 第八段收尾逐行核对过这张表（对照代码：`EnergyPortAccess` 仍只有测试替身、加工机仍不调 `hooks::publish` / `take_delta`）。阶段 2 自己的部分已经全部有了：引擎算法、引擎本体主干、胶水、变压器和特殊导线、过压效果、燃料记账。缺的都是 3.1 第一步本来就要做的：**第一个方块的注册流程、端点基类里的对账、对外能量端口的状态读写**，以及外来 FE。**所有代码都还没进过游戏。**
 
 | 阶段 3 要用的东西 | 状态 | 说明 |
 |---|---|---|
@@ -80,6 +80,7 @@
 | 引擎接到 Horizon 的胶水（`lib.rs` 的 12 个 hook、`GridWorld` 的 Horizon 实现、方块登记表、缺口 13 的写回、端点对账的入口 `hooks::take_delta / publish / forget / changed`） | 有，没进过游戏 | 第六段。逻辑有测试；调 Horizon 的那几十行只过了编译（“进游戏待验证清单”）。登记表是空的时胶水什么都不做 |
 | **端点接上胶水**（方块实体 tick 里的对账那几行、往登记表登记方块、线缆的面掩码） | **没有** | `MachineTable` 没改：加工机现在不向引擎报状态，所以收不到电网的电。对账的规则写在“引擎胶水”一节的“端点要守的规矩”。3.1 搬 `AbstractEnergyStorageBlockEntity` / `AbstractWireBlockEntity` 时一起做，要先读 Java 的 `ports()`（每种端点的面、包策略、额定输入怎么来） |
 | 变压器、特殊导线（方块实体那一半） | 有，没进过游戏，没注册 | 第七段。逻辑有测试；Part 只过了编译。3.1 要做的是它们的方块（外形、朝向、检测线的红石输出、界面、扳手）和注册 |
+| 燃料发电的整数记账（`ConsumableGeneration`）、`BoundedUnits` | 有 | 第八段收尾。纯函数，测试按 Java 源码手算。3.1 的燃料发电机要的 `StoredFuelGeneration` 还没搬，它用这两个 |
 | 过压效果（熔线、剥绝缘、电击、受电端爆炸） | 有，没进过游戏 | 第八段。引擎一半和世界一半的逻辑有测试；`effect_host.rs`（真正调 Horizon 的那层）只过了编译 |
 | **外来 FE** | **没有** | `EnergyCompatibility` 没搬 |
 | **对外能量端口的状态读写**（`EnergyPortAccess` 的实现）和注册 | **没有** | 余额放哪定了（第五段）：端口只读写方块实体的存档数据，不碰引擎的账。剩下的是实现和“服务器 tick 计数从哪取”（引擎现在自己数 tick，可以借用）。没有它，别的模组的线缆 / FE 管道接不上机器 |
@@ -382,10 +383,8 @@ Java 版的事实（读源码确认）：
 
 没搬的（按归属）：
 1. `engine/DeferredEntries`（引擎的端点观察队列，延迟一帧发布）。要 `LinkedHashMap`，等 `topology/linked_map.rs` 核对后一起做。规格：`Round11532GameTests.entryQueueDropsOverItsBounds` 的前半。
-2. `engine/BoundedContactIndex`（外来 FE 接触点的索引，带轮转维护）。和 `FECompatTile` 一起做。
-3. `engine/StagedCharge`（给物品充电的“先在副本上试”）。调用方是 `SolarItemCharging`，属于物品充电。
-4. `engine/ConsumableGeneration`（燃料 → 能量的整数记账）。调用方是半流质 / 水力发电机和 `StoredFuelGeneration`，还要 `core/api/util/BoundedUnits`。阶段 3.2。
-5. `grid/EnergyNetGlobal` 里转给引擎的方法（`addTile`、`getNodeStats`、`getConnections`、`sourceHasReachableSinks` 等）、`grid/FECompatTile`（每次调用查世界里的 capability，四层回退：`EUApi.SIDED` → `ILongEnergyStorage.BLOCK` → FE → `EnergyCompatibility`，AE2 那一层跳过）、`grid/GridEventHandler`（Horizon 没有模组事件总线，没有东西要搬）。都随引擎本体。
+2. ~~`engine/BoundedContactIndex`、`StagedCharge`、`ConsumableGeneration`、`core/api/util/BoundedUnits`~~：**2026-12-05 第八段收尾（Claude Code）搬了**，见下面“第八段收尾”。现在 Java `engine/` 的 22 个文件全部有对应。
+5. `grid/EnergyNetGlobal` 里转给引擎的方法（`addTile`、`getNodeStats`、`getConnections`、`sourceHasReachableSinks` 等）、`grid/FECompatTile`（每次调用查世界里的 capability，四层回退：`EUApi.SIDED` → `ILongEnergyStorage.BLOCK` → FE → `EnergyCompatibility`，AE2 那一层跳过）、`grid/GridEventHandler`（Horizon 没有模组事件总线，没有东西要搬）。都随引擎本体。（第八段收尾定了去向，写在 `src/core/runtime/energy/grid/mod.rs`：`addTile` / `removeTile` = 胶水的 `publish` / `forget`；`GridEventHandler` 不用搬；`getNodeStats` 等查询随 EU 表等工具和计量一起做；`FECompatTile` 随“外来 FE”一起做。）
 6. `IndependentEnergyMode` 的缓存和启动属性警告：换成了按值传的 `EnergyMode`；**谁在配置 reload 时算出它还没写**（启动属性那一级用什么代替也没定）。
 7. `CustomEuEnergyStorage` 和 `NetworkCells` 之间的镜像（Java `scexNetworkQuote` / `scexCommitNetwork`、`FeLedger.commitNativeOutput`）：第二段就列为“电网引擎”的部分，这次仍然没做，因为它取决于下面第 1 个决定。
 
@@ -721,3 +720,10 @@ Java 版的事实（读源码确认）：
   - **没做的**（中止时刚读完 Java 源码，还没写代码）：③ `BoundedContactIndex`、`StagedCharge`、`ConsumableGeneration`（及 `core/api/util/BoundedUnits`）和 `grid/*` 剩余部分；④ 阶段 2 全部条目的逐条核对、阶段 3 开工条件表的重新核对（表里只改了过压效果那一行）。
   - 空壳 `engine/conductor_graph.rs` 已由 Claude Code 删除，`engine/mod.rs` 的 `#[path]` 已去掉（测试仍 399 个通过）。
   - 下一步：先补 ③④，然后 3.1 第一步（锡线、BatBox、端点基类里的对账，进游戏走“进游戏待验证清单”，需要用户在场）。
+- 2026-12-05（Claude Code，第八段收尾）：补完第八段被中止的 ③④。分支 `port/stage-2-core`，接在提交 `1336d8e` 之后，没提交。`cargo fmt`、`cargo clippy --all-targets`（无警告）、`cargo test`（420 个通过 + 1 个 `#[ignore]`；这一段新增 21 个）、`cargo horizon-mod check` 都通过。
+  - 新增：`src/core/api/util/`（`mod.rs`、`bounded_units.rs`：`BoundedUnits`）、`engine/consumable_generation.rs`（`ConsumableGeneration`）、`engine/staged_charge.rs`（`StagedCharge`，适配器是 trait `Battery`）、`engine/bounded_contact_index.rs`（`BoundedContactIndex`，基于 `topology::linked_map`，登记身份用递增编号）。Java `engine/` 的 22 个文件现在全部有对应。修改：`src/core/api/mod.rs`、`engine/mod.rs`、`grid/mod.rs`（写清三个 Java 文件的去向）、`grid/energy_net_global.rs`（开头注释）、本文件。
+  - 测试期望值：这四个类在 Java 里没有 GameTest 直接测，期望值都按 Java 源码手算，注释写了对应的那一行；浮点只在 `friction` 里出现，用的是 float 下精确或容易手算的数。
+  - 和 Java 的差别（各文件开头写了）：`StagedCharge` 的 `copy` 按值返回，没有“副本不能是原物品”的错误；`BoundedContactIndex` 的回调拿不到 `&mut self`，没有防重入标志，回调 panic 不模拟“留在轮转里”；`multiplyDivide` 用 `i128` 代替 `BigInteger`。
+  - `grid/*` 的去向：`addTile` / `removeTile` = 胶水的 `publish` / `forget`；`GridEventHandler` 不用搬；`getNodeStats` 等查询只有 EU 表、检测器、能源终端、`PowerDiagnosis`、套装在用，而且要计量，随它们做；`FECompatTile` 是外来 FE 的一部分，随外来 FE 做。
+  - ④ 阶段 2 核对：“阶段 3 开工需要的东西齐不齐”逐行对照了代码，表头和说明更新，加了“燃料发电的整数记账”一行。2.1 🟩；2.2、2.3 仍 🟨（原因不变：没进过游戏；外来 FE、计量、`EnergyMode` 配置、加工机的升级等没搬）。
+  - 下一步：3.1 第一步：锡线、BatBox 的方块注册 + 端点基类里的对账 + `EnergyPortAccess` 实现，然后进游戏走“进游戏待验证清单”（需要用户在场）。燃料发电机要先搬 `StoredFuelGeneration`（用 `consumable_generation`）。
