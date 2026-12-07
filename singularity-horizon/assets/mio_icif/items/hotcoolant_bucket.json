@@ -1,0 +1,6 @@
+{
+  "model": {
+    "model": "mio_icif:item/hotcoolant_bucket",
+    "type": "minecraft:model"
+  }
+}

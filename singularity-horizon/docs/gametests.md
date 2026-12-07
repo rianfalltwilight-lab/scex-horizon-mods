@@ -1,0 +1,1746 @@
+# Java GameTest 行为规格索引（阶段 0.3）
+
+来源：`/Users/shadow22/code/Singularity-Iteration/src/addonExample/java/example/sicore/*GameTests.java`（Java 版 `mio_icif` 0.1.11.354）。
+用途：每个系统移植时的验收清单。Rust 测试的期望值以 Java 源码为准，本文件只是索引；写测试前请回到对应的 Java 方法核对完整断言。
+
+提取方法：只用 grep 抽取每个类的类注释、方法注释、`public static void x(GameTestHelper)` 签名和断言行，按注释和断言消息归纳，**没有逐个通读方法体**。因此：
+
+- 跨行断言里的数值可能没抽到，“期望”没写不代表 Java 里没有数值；写了的数值来自断言或注释原文。
+- 非 Round 命名的类和 Round19–Round1127 抽了全部断言行；之后的文件只抽了带数字比较的断言行，少数方法（主要在 Round1136、Round1138）只看到方法名和类注释，描述较粗。
+- 少数描述里的中文名称（机器、单元的叫法）是按英文注释意译的，以 Java 语言文件为准。
+
+条目格式：`类.方法` — 验证的行为。期望：关键数值。一行里写了“N 个测试”的是共用同一夹具的多个 `@GameTest` 方法。
+
+## 统计
+
+- `*GameTests.java` 文件：**428** 个（目录里另有 15 个非测试辅助类）。其中 420 个含 `@GameTest` 方法；4 个只用 `@GameTestGenerator`；4 个没有任何测试（世界构建/审计）。
+- `@GameTest` 方法总数：**1609**。
+- 另有 `@GameTestGenerator` 动态测试：`CompatEnergyGameTests` 8 个、`CompatManaGameTests` 2 个、`CompatUniversalCableGameTests` 8 个（都只在对应模组加载时存在），以及 `PerfBenchmarkGameTests` 的一组基准场景。这些不计入 1609。
+
+计数方法：按文件统计 `public static void x(GameTestHelper h)` 签名；其中 44 个文件另用 `@GameTest` 注解行核对过，全部一致；Round1128 之后的文件还确认了非 public 的同形方法都是辅助方法。没有对全部 428 个文件逐一用注解行核对，所以总数可能有个位数的误差。
+
+| # | 系统 | 测试数 |
+|---:|---|---:|
+| 1 | 能量网络与引擎 | 102 |
+| 2 | 线缆与变压器 | 49 |
+| 3 | 储能与充电 | 37 |
+| 4 | 发电机 | 95 |
+| 5 | 加工机器与配方 | 167 |
+| 6 | 流体与管道 | 23 |
+| 7 | 热力、蒸汽与冷却回路 | 17 |
+| 8 | 裂变反应堆 | 60 |
+| 9 | 聚变 | 35 |
+| 10 | 核爆、辐射与落尘 | 39 |
+| 11 | 多方块与建造器 | 38 |
+| 12 | 物流与交换（交易所、期货、悬赏） | 76 |
+| 13 | 作物 | 40 |
+| 14 | 工具与物品（含枪械、纳米弓） | 102 |
+| 15 | 武器库（Armory、僚机 Wingman） | 229 |
+| 16 | 盔甲、套装与飞行 | 142 |
+| 17 | 实体与世界 | 15 |
+| 18 | 菜单、GUI 与客户端表现 | 122 |
+| 19 | 配置、数据完整性与标签（含进度、网络包） | 47 |
+| 20 | 公共 API 与跨模组兼容（含 SlashBlade 联动） | 70 |
+| 21 | 性能、持久化与恢复 | 31 |
+| 22 | UU 物质、复制与扫描 | 73 |
+| | **合计** | **1609** |
+
+归类说明：一个测试只归一类，按它断言的主要对象归；跨系统的测试（例如“终端测到反应堆发电量”）归到被测功能所在的系统（能量）。GUI 一类里有大量只验证客户端特效纯规则、资源文件和语言键的测试，移植优先级低，但其中的菜单槽位坐标和同步数据属于“GUI 槽位一致”的验收范围。
+
+## 处理记录（按批，供核对）
+
+428 个文件分 15 批处理，每批的文件范围、测试数和各系统分布如下；上面的统计表是各批分布之和。Round 文件名里的数字对应 Java 版本号（例如 `Round111354` = 0.1.11.354），数字越大越新；同一行为前后有多个测试时以版本新的为准。
+
+- 批 1（84 个 `@GameTest` + 18 个动态）：AreaPreview、Armory、ArmoryService、BiogasSteamTowerBuilder（无测试，世界构建器）、BiogasTowerBuilder（无测试，世界构建器）、CableAlignment、ChargePriority、ChargingSmoothness、CommonConfig、CommonConfigFile、CommonTag、CompatEnergy（动态 8）、CompatMana（动态 2）、CompatUniversalCable（动态 8）、CoolantInjector、CoolantLoop、Core、CropAudit181、CropScanner182、CropWashing、DataIntegrity、ElectricHoe。分布：能量 3、线缆 7、储能 2、机器 1、流体 5、热力 2、反应堆 7、核爆 4、多方块 1、作物 15、工具 3、武器库 18、数据 10、API 5、UU 1。
+- 批 2（46 个）：CropAlignment、EnergyBoundary、EnergyEngineAudit、EnergyEngineRegression、EnergyMeter、EnergyRecovery、EnergyTerminal、EnergyValuesDump、EnergyWindow。分布：能量 29、线缆 2、作物 14、数据 1。
+- 批 3（79 个）：FabricatorStress、FairGrid、FermenterRecipe、FlightFxOverhaul、FluidPipe、GesuOutput、HeatComplexBuilder、HeatPort、IntegratedHeatTowerBuilder（无测试，世界构建器）、KineticGeneratorParts、LaserTower、Lathe、LiveCableColor、MachineApiRecipes、MachineConversion、MachineRecovery、MachineSound、NuclearEffects、NuclearFallout、NuclearFalloutRouting、NuclearSnowIce、NuclearTerrainSync。分布：能量 6、线缆 2、储能 1、发电机 2、机器 27、流体 3、热力 4、核爆 28、GUI 3、UU 3。
+- 批 4（73 个）：OilRigAndFabricator、PerfBenchmark（动态）、PlayerFeedback、PlayerReport、PowerUnitRecipe、PublicApi、ReactorAlignment、ReactorBlast、RecipeApiTypes、ResinCollector、RestartPersistence、ShaderFxPipeline、SteamRepressurizer、SuitApi、SuitUpAndBladeFx、UserReactorLoop、WingmanDeployFx、WorldRecoveryAudit（无测试）。分布：机器 8、UU 11、工具 10、流体 3、盔甲 2、数据 1、线缆 2、作物 1、GUI 6、API 8、反应堆 13、性能 1、热力 7。**至此非 Round 命名的 71 个文件全部处理完。**
+- 批 5（141 个）：Round19、20、21、22、24、25、27、28、29、30、32、33、34、35、36、180、183、184、185、186、190、191。分布：能量 10、线缆 3、储能 5、发电机 3、机器 17、热力 1、反应堆 2、物流 1、工具 12、武器库 5、盔甲 43、世界 3、GUI 21、数据 11、API 2、UU 2。
+- 批 6（149 个）：Round1100–1113、1116–1127（共 26 个文件）。分布：盔甲 21、API 2、武器库 19、线缆 4、储能 2、数据 2、反应堆 9、工具 1、UU 1、核爆 2、GUI 8、机器 9、作物 3、热力 1、性能 17、发电机 5、世界 1、能量 6、物流 33、多方块 3。
+- 批 7（145 个）：Round1128–1139、1141、1141Fix、1142、1142Exchange、1143Exchange、1144（共 18 个文件）。分布：物流 40、数据 5、机器 7、GUI 12、武器库 1、反应堆 18、工具 4、盔甲 1、世界 1、核爆 5、UU 2、API 2、多方块 20、能量 9、性能 3、作物 5、线缆 4、流体 4、热力 2。注意：Round1136 / 1138 靠后的几个测试只按方法名和类注释归纳，没看到断言。
+- 批 8（106 个）：Round1150–1154、1157–1159、11510–11519（共 18 个文件）。分布：能量 18、机器 16、盔甲 7、多方块 2、工具 4、武器库 1、作物 1、性能 1、流体 5、世界 1、物流 2、线缆 1、发电机 47。
+- 批 9（107 个）：Round11520–11522、11529–11547、11549–11559（共 33 个文件）。分布：发电机 3、反应堆 3、性能 4、线缆 17、能量 3、储能 1、机器 1、世界 7、武器库 66、GUI 2。
+- 批 10（88 个）：Round11560–11562、11564–11574、11576–11580、11583–11589、11592–11594、11597–11599（共 32 个文件）。分布：武器库 7、GUI 10、盔甲 15、反应堆 7、发电机 8、机器 4、数据 11、能量 4、API 3、聚变 17、世界 2。**至此 Round19–Round11599 全部处理完，剩下 Round1111xx–1113xx（约 211 个文件）。**
+- 批 11（90 个）：Round111100–111103、111105、111107–111117、111122、111124–111129、111131–111139、111148–111153（共 38 个文件）。分布：发电机 16、机器 31、GUI 18、聚变 18、盔甲 1、UU 3、线缆 1、反应堆 1、数据 1。
+- 批 12（98 个）：Round111154–111158、111160–111164、111166–111172、111174、111175、111179、111181、111182、111184、111187–111189、111191、111193–111199（共 34 个文件）。分布：发电机 10、储能 17、数据 4、工具 43、机器 8、作物 1、GUI 3、多方块 12。**至此 Round1111xx 处理完，剩下 Round1112xx（83 个文件）和 Round1113xx（53 个文件）。**
+- 批 13（104 个）：Round111200–111207、111209、111212–111227、111229–111239（共 36 个文件）。分布：工具 6、GUI 20、盔甲 2、储能 3、数据 1、能量 3、UU 10、武器库 40、API（含 SlashBlade 联动）19。
+- 批 14（163 个）：Round111240–111248、111251–111270、111276、111277、111279、111281、111283–111296（共 47 个文件）。分布：API（含 SlashBlade 联动）29、机器 38、GUI 14、UU 40、流体 3、发电机 1、储能 6、能量 11、线缆 6、盔甲 4、武器库 9、性能 2。**至此 Round1112xx 处理完，只剩 Round1113xx（53 个文件，其中 111350–111354 的内容已读过）。**
+- 批 15（136 个）：Round111300、111302–111342、111344–111354（共 53 个文件）。分布：性能 3、武器库 63、GUI 5、工具 19、盔甲 46。**全部 428 个文件处理完毕。**
+
+## 1. 能量网络与引擎（EnergyNet、电压、功率分配、计量）
+
+- `CoreGameTests.builtinGeneratorBatboxFurnacePipeline` — 发电机 → BatBox → 电炉整条链跑通；输入和燃料都被消耗。期望：煤 + 铁矿石 → 1 个铁锭。
+- `CoreGameTests.mixedInputSimulationPersistenceAndRemoval` — 同一能量组件的 EU/FE 双接口共享每 tick 输入额度；模拟不改余额；FE 零头存 NBT；方块实体移除后缓存端口失效。期望：模拟 EU 32 / FE 128；实收 16 EU + 64 FE → 存 32 EU（4 FE = 1 EU）；同 tick 再收 = 0，下一 tick 重置；NBT 键 `scex_energy_fraction` > 0；重载后 EU 32、FE 端口读数 129。
+- `CoreGameTests.sharedOutputBudgetAndChangingFaces` — 输出额度 EU/FE 共享；错误面拒绝输出；改面后旧缓存端口关闭。期望：128 EU 中取 16 EU + 64 FE 后剩 96；同 tick 再取 = 0；下一 tick 可模拟取 32。
+- `EnergyBoundaryGameTests.zeroPacketsDoNotFailForeignExportAndMultiPacketsResume` — 包数为 0 时不向外部 FE 导出，也不让电网进入失败状态；恢复多包后继续导出。期望：sink FE 0 → 1024 → 8192。
+- `EnergyBoundaryGameTests.automaticFeExportWaitsUntilFullPacketIsAvailable` — 自动 FE 导出要凑满一个整包才发。期望：源存 31 EU 时 sink 为 0；凑满后 sink 收 128 FE、源为 0。
+- `EnergyBoundaryGameTests.detectorPollsLatestTickInsteadOfLatchingOldPulses` — EU 检测器每 32 tick 轮询最新 tick，不锁存旧的孤立脉冲。期望：信号 0 →（持续传输）15 →（空闲）0。
+- `EnergyEngineAuditGameTests.characterizeBoostThroughputAndPacketAllocation` — 升压/降压回路的吞吐和包分配：40 tick 内守恒，单源每 tick 1 个低压包、四源每 tick 4 个包都不跳 tick；降压一批是 4 个独立的包送进同一 sink；变压器的小数能量跨重载保持。期望：40 tick 总量 = 期望 EU/t × 40；debit = credit + dissipated；小数余额 100.75。
+- `EnergyEngineAuditGameTests.characterizeHighTierSourceWithOneEuDemand` — 包大小由源决定而不是接收端余量：2048 EU 源照样炸掉只剩 1 EU 空间的 HV 储能。期望：扣款 ≤ 1 EU；接收端方块实体被毁。
+- `EnergyEngineRegressionGameTests.bothStepDownTiersFeedFourPacketsIntoOneStorage` — 两个电压等级的降压变压器每 tick 都给同一储能送 4 个低压包。期望：每 tick +2048 / +8192 EU。
+- `EnergyEngineRegressionGameTests.wiredBoostReusesTopologyWhileBalancesChange` — 有线的四源升压不跳 tick；能量报价/余额变化不让静态路由拓扑 generation 失效。期望：每 tick +2048 / +8192；`topologyGenerations` 不变。
+- `EnergyEngineRegressionGameTests.fullHighVoltagePacketsStillDestroyLowTierReceivers` — 2048 EU 整包仍然炸毁 MFE，源恰好扣一次。期望：源剩 100000 − 2048。
+- `EnergyEngineRegressionGameTests.positionFloodCompactsIntoChunksAndForgetsRemovedWires` — 大量位置变更被压缩成区块级队列，重建后的拓扑保留现存线缆、忘掉已移除的。期望：queued ≤ 32；发生过队列压缩；failure 为空。
+- `EnergyEngineRegressionGameTests.transformerOffThreadSaveAndReadMatchActiveCellBalance` — 变压器在非主线程保存和读取时与活动 cell 的余额一致（NBT `buffer`），非主线程报价抛 `IllegalStateException`。
+- `EnergyMeterGameTests.meterWordsSurviveRealContainerPacketEncoding` — EU 表数据经真实容器数据包编码后不丢 double 精度、带符号极值和计数。期望：samples 70001、mode 2。
+- `EnergyMeterGameTests.realMeterSamplesCompletedTicksAndIncludesIdleTime` — 真实 EU 表（菜单 `mio_icif:eu_meter`）每个服务器 tick 采 1 个样本并计入空闲时间；切模式立即清零并同步；节点移除后菜单关闭。期望：20 个样本；平均 16、最小 0、最大 32。
+- `EnergyTerminalGameTests.terminalDiscoversNetworkAndMeasuresFlow` — 能量管理终端经真实线缆发现网络并测流量。期望：设备 2 个（源和 sink）、导体 3 段、发电 > 0、用电 > 0。
+- `EnergyTerminalGameTests.remoteSwitchCutsEndpointFromGrid` — 终端的远程开关把端点从电网切断（sink 电量冻结），再打开后继续充电。
+- `EnergyRecoveryGameTests.independentCircuitKeepsRunningDuringRepeatedEdits` — 旁边反复改方块不会暂停或重复健康回路的输出。期望：每 tick sink = 32。
+- `EnergyRecoveryGameTests.badAddonIsQuarantinedThenRecoversWithoutStoppingOtherChunks` — 抛错的附属端点被隔离，不影响别的区块，修好后重新入网，引擎不停。期望：健康 sink 恒为 32；修复后 badSink 256；`isolatedFailures` 增加；引擎 failure 为空。
+- `EnergyRecoveryGameTests.distinctChunkOverflowRebuildsWithABoundedQueue` — 涉及的区块数超过队列上限时触发重建，队列有界，最终收敛且图包含全部位置。期望：rebuilds > 0；queued ≤ 3。
+- `EnergyRecoveryGameTests.rebuildDoesNotResurrectAChunkUnloadedDuringRecovery` — 恢复期间卸载的区块不会被重建复活（与上一条共用夹具）。
+- `EnergyRecoveryGameTests.fiveHundredSourcesResumeBoundedSearchAndKeepMakingProgress` — 500 个源：有界搜索跨 tick 续算并持续推进，大网络能量守恒（debit = credit + dissipated）。
+- `EnergyRecoveryGameTests.fiveHundredSourcesKeepFairnessWithMultipleLoads` — 500 个源、多个负载时保持公平。期望：每个源 served > 100；`budgetYields` 和 `plansResumed` 增加。
+- `EnergyWindowGameTests.windowRemaindersKeepTheirOriginalAllowance` — 包额度窗口：余量保留原额度，用完后进电不续期，不足一个包的初始量不外泄，策略变更不复用旧额度，`maximumTransfer` 不溢出。期望：报价 31；用尽后 0；`Long.MAX_VALUE` 保持。
+- `EnergyWindowGameTests.thirtyOneSources` / `thirtyTwoSources` / `thirtyThreeSources`（3 个测试）— N 个 32 EU 源并到一个 sink，边界 31/32/33。期望：sink 每 tick 收 N × 32 EU。
+- `EnergyWindowGameTests.oneHundredTwentySevenReceivers` / `oneHundredTwentyEightReceivers` / `oneHundredTwentyNineReceivers`（3 个测试）— N 个接收端，31 EU 缺口在各端点间移动、另有固定端点缺 1 EU，边界 127/128/129。期望：缺口全部补齐（missing 0），源耗尽为 0。
+- `EnergyWindowGameTests.inheritedSourceEmitsEightLowVoltagePackets` — 继承式源每 tick 发 8 个低压包，不合并成过压包。期望：sink 每 tick 256 EU。
+- `EnergyWindowGameTests.composedSourceChangesPolicyAndSharesFeLimit` — 组合式源运行中更换包策略，FE 输出共用同一限额。期望：`extractedFe` = 64。
+- `FairGridGameTests.seriesFurnacesGetEqualShares` — 公平分配（智能电网模式）：一个 BatBox 经一根锡线给距离 1/3/5 的三台电炉供电，各得三分之一。期望：最大最小差 ≤ 2 EU；10 tick 共 10 × 32 EU（误差 ≤ 3）。
+- `FairGridGameTests.idleFurnaceDoesNotAttenuateOthers` — 已满（空闲）的电炉不占份额，其余两台各得 16 EU/t。期望：两台差 ≤ 2；合计 10 × 32（误差 ≤ 3）。
+- `FairGridGameTests.loadsBeforeStorage` — 负载优先于储能：同一线上的 MFE 在电炉充满之前电量保持 0。
+- `FairGridGameTests.overvoltageStillDestroysLowTier` — 公平模式下 2048 EU 整包仍炸毁 512 EU 的 MFE。
+- `FairGridGameTests.stepDownPassesFourLowPacketsPerTick` — 公平模式降压：MFSU 经变压器给 MFE 每 tick 4 × 512 EU。期望：每 tick +2048。
+- `FairGridGameTests.stepUpRelaysWithoutPacketBursts` — 公平模式升压：一台 MFE（512 EU/t）经变压器稳定输出，不攒成 2048 的突发。期望：每 tick +512。
+- `Round22GameTests.energyTerminalSeesARowOfMachines` — 能量终端看到一排机器。期望：9 段线缆、4 个设备；发电机铭牌容量 > 0；用电需求 > 0。
+- `Round22GameTests.energyTerminalReportsNameplateCapacityAndDemand` — 终端快照报告铭牌容量和需求，比率是 0..1 的分数。
+- `Round25GameTests.everyEnergyBlockIsRecognisedByTheTerminal` — EU 引擎视为节点的每个方块实体都被终端/检测器的遍历器识别。期望：线缆种类 ≥ 14（含超导、检测器、分线器），变压器等级 ≥ 6（到 LuV→ZPMV），遗漏 0。
+- `Round25GameTests.globalModeCrossesTransformers` — 终端全局模式跨变压器扫描（源 - 线 - LV/MV 变压器 - 线 - 汇）。期望：本地范围 2 段线缆；全局范围 2 个子网、3 个设备、4 段线缆。
+- `Round25GameTests.meterReadsTheNetworkThroughACable` — EU 表对着裸线缆使用时保持打开并对网络采样。期望：样本数 > 20；最大值 > 0。
+- `Round27GameTests.probeBetweenTwoTransformersSeesBothSides` — 探针放在两个变压器之间的超导线上：SEGMENT 范围只看到两个变压器，SYSTEM 范围看到两侧的发电机和用电器。期望：3 个电压段、5 段线缆；新终端默认 GLOBAL 模式。
+- `Round27GameTests.probeBeforeAStorageBoxSeesThroughIt` — 探针放在储电箱前的线上：SEGMENT 止于变压器和 BatBox，SYSTEM 看穿 BatBox 找到后面的用电器和发电机；探针只属于 1 个段。
+- `Round27GameTests.meterReadsFlowIntoAStorageBox` — 接在给储电箱供电的线缆上的 EU 表读到流入的能量，菜单保持打开。
+- `Round27GameTests.scansAreCachedUntilTheTopologyChanges` — 未变化的网络重复扫描走缓存（返回同一对象）；放一段线缆后缓存失效并找到新的用电器。
+- `Round32GameTests.wirelessReceiverNodeSuppliesNeighbours` — 没有目标的无线节点是接收端，把收到的电送进相邻机器（旁边的 MFE 电量 > 0）。
+- `Round1112GameTests.maxMinShareMeetsSmallDemandsFirst` — 公平电网的 max-min 分配：小需求先全额满足，其余按同一水位平分；储能方块只在向机器转供时才在优先阶段按输出速率要电。期望：不均匀分配总和 100、最大最小差 ≤ 1；`stageDemand(0,0,120000000,-1,0)` = 120000000；转供中的储能阶段 0 要 32，不转供要 0，阶段 2 要 32。
+- `Round1112GameTests.storageFeedingMachinesIsNotStarvedByAHugeLoad` — 发电机同时喂分子重组仪（无输入上限、1.2 亿空间）和一个给电炉供电的 BatBox：BatBox 拿到它的输出速率，电炉不被饿死，重组仪也有电。
+- `Round1120GameTests.editRebuildsOnlyItsComponent` — 两条独立的源-线-汇线路：在 A 线旁放线缆只重建一个导体分量，B 线的图保留且每 tick 照常收电。期望：重建分量 ≤ 2；保留 ≥ 1；B 线断供 ≤ 1 tick。
+- `Round1120GameTests.steadyWindowIsReplayed` — 稳定窗口（源喂一个持续被抽空的 sink）的分配结果被重放而不是重算。期望：重放 ≥ 20 次；sink 收电 tick 数 ≥ 45。
+- `Round1122GameTests.criticalLoadIsServedFirst` — 负载优先级：32 EU/t 供两个各需 32 EU/t 的负载，同为普通时平分；设为关键的负载拿走全部、可推迟的得 0；对调优先级结果对调。
+- `Round1122GameTests.terminalListsBreakerAndPriority` — 能量管理终端列出断路器（闭合，state 0）、负载优先级（priority 0）和调度模式。期望：默认调度模式 0（merit order）。
+- `Round1138GameTests.wirelessNodeUsesTheConfiguredLimit` — 无线节点使用配置的上限。期望：默认 524288 EU（64 个 IV 包/tick，原来是 32768）。
+- `Round1138GameTests.energyConverterIsEv` — 能量转换器是 EV 等级：接受 2048 EU 的包而不爆炸（电压上限 2048）。
+- `Round1139GameTests.feRatioIsOneLosslessConstant` — FE 比率全模组统一为 4 FE/EU（双向），FE ↔ EU 来回转换无损。
+- `Round1139GameTests.energyConverterIsTheGridTieInterface` — 能量转换器这个 id 就是并网接口：已注册、对玩家可见、可合成。
+- `Round1144GameTests.probeAdaptersKeepNoCapabilityCaches` — 外部（FE）设备发现：探测用的适配器实时查 capability、不建缓存；保留下来的适配器才缓存并能送电。期望：探测 0 个缓存；保留的适配器送达 400 FE。
+- `Round1144GameTests.blockChangesNextToTheGridAreProbedAtOnce` — 在有 101 个锚点的电网旁新放一个外部电池，3 tick 内就收到 FE（方块变化立即探测，不等每 tick 8 个锚点的慢扫描）。
+- `Round1144GameTests.ledgerSharesOneInputBudget` — FE 账本：原生 EU 输入和 FE 输入共用一个每 tick 输入额度，原生零头向上取整成整 FE。期望：100 EU/t 的额度 = 400 FE；原生收 60 EU 后剩 160 FE；带零头时 159；整 EU 输入共用额度（剩 14 EU）；下一 tick 恢复 400。
+- `Round1144GameTests.nativeInputUsesTheFeBudgetOfTheTick` — 电网里：本 tick 已经原生收满额定 32 EU 的 sink 同 tick 不再收 FE；空闲时可收额定的 128 FE。
+- `Round1144GameTests.conductorIndexesKeepTheirRules` — 导体索引（改哈希后）：重复连接仍被拒；区块卸载/加载仍然隐藏和恢复导体。期望：卸载一个区块移除 2 个导体，剩 19 个。
+- `Round1150GameTests.catchUpGivesBackThePausedTick` — 电网“岛”机制：编辑让回路暂停一个 END，下一个 START 补结算，暂停不丢一个 tick 的传输（暂停的 tick 读 0，下一个读 64）。期望：编辑前源存 32、sink 每 tick 32；59 个 tick 合计 59 × 32 EU。
+- `Round1150GameTests.editOfAnotherIslandKeepsTheRoutingGeneration` — 两个回路，B 岛被编辑 4 次：路由 generation 不变（以前每次编辑新开 3 个），A 回路每 tick 照收 32 EU，B 回路不丢能量（50 × 32）。
+- `Round1150GameTests.pausedEndpointsMatchTheFullScan` — 一次编辑暂停的端点集合（`affectedEndpoints`）与 0.1.10.44 的全扫描结果一致（676 个位置 + 200 对变更）。期望：差异 0；≥ 100 个变更经岛到达端点。
+- `Round1150GameTests.topologyReadsTheEngineIndex` — 引擎拓扑不再自带注册表，快照就是引擎的导体索引。
+- `Round1151GameTests.feBatteryGetsItsFairShareWithSiStorage` — 别的模组的电池（FE）属于公平分配的储能类：与 MFSU 并列时分到 64 EU/t 发电机盈余的一半（max-min）。期望：40 tick 合计 ≈ 2560 EU（±128）。
+- `Round1151GameTests.loadsComeFirstInEveryWindow` — 外部方块的端口与 SI 端口混排进同一窗口：128 个负载 + 20 个外部电池由 32 EU/t 发电机供电，负载有空间时拿走全部，满了才轮到电池。期望：60 tick 内电池 0 FE、负载 ≈ 1920 EU（±64）。
+- `Round1151GameTests.foreignBatterySuppliesLoadsAfterGeneratorsUntilItsLowerEdge` — 满的外部电池按 merit order 在发电机之后给负载供电，直到放空（0.1.11.276 起不再停在 10%），之后保持空；引擎记的取走 FE 等于电池减少量。期望：电池停在 < 4 FE。
+- `Round1151GameTests.losslessFeDeliveryKeepsEveryJoule` — 无损模式：32 EU/t 发电机经 9 段锡线给外部电池，每 tick 128 FE，没有线损，引擎账目等于电池所得。期望：100 tick ≈ 12800 FE（±128）。
+- `Round1151GameTests.deadBandMeansNoRoundTrips` — 外部电池从 MFSU 充电，充满后保持，不回充 MFSU；MFSU 清空并加负载后电池给负载供电但仍不给 SI 储能充电（无来回倒电）。期望：电池 ≥ 90000 FE；MFSU 增量 0；FE ↔ EU 差 < 4 FE。
+- `Round1151GameTests.gridTieExportsWithinItsLimit` — 并网接口导出 128 EU/t：发电机盈余经接口送到正面的外部电池，每 tick 512 FE。期望：40 tick ≈ 20480 FE。
+- `Round1151GameTests.gridTieImportsWithinItsLimit` — 并网接口导入 32 EU/t：正面满的外部电池给 MFSU 供电，4 FE/EU，无损。期望：40 tick ≈ 1280 EU。
+- `Round1151GameTests.gridTieBidirectionalSharesOneBudgetAndKeepsItsBand` — 双向模式带 10% 区间（90000–110000 EU）：SI 输入和正面推入的 FE 共用一个输入额度（合计 32 EU/t）；缓冲低于区间时从外部电池取到下沿为止，高于区间时向外放到上沿为止，区间内正面不动。期望：缓冲恰好停在 90000 / 110000。
+- `Round1151GameTests.energyConverterMigratesToTheGridTie` — 0.1.11.0 的能量转换器加载成并网接口：Mode true（FE → EU）变成导入，FE 缓冲按整 EU 并入 EU 缓冲，设置存档保留。期望：1000 EU + 4003 FE → 2000 EU；模式 BIDIRECTIONAL、band 25 存读档不变。
+- `Round1151GameTests.newForeignBlockIsServedWithinThreeTicks` — 新放在带电线缆旁的外部电池 3 tick 内收到 FE。
+- `Round1151GameTests.jouleViewKeepsTheFractionThroughAMock` — SI 机器的焦耳视图（给 Mekanism 用，这里用 mock）保留小数部分不丢。
+- `Round1153GameTests.wirelessNodeNeverFeedsItself` — 链接到自己位置的无线节点不会凭空增加能量（保持 ≤ 1000 EU）。
+- `Round1153GameTests.gridTieWritesOffAStaleUncertainOutput` — 并网接口存档里遗留的“不确定输出”锁存（100）在首个 tick 被核销为 0，不再永久卡住。
+- `Round1153GameTests.meterReadingsNeedAMeter` — 读取电网读数需要手持 EU 表（或套装的电网遥测单元）。
+- `Round11532GameTests.entryQueueDropsOverItsBounds` — 电网条目队列超出上限时丢弃新条目并计数（不让整个世界失败），移除和更新仍然发布。期望：发布 2、丢弃 2；一次移除后腾出位置。
+- `Round11532GameTests.throwingOverloadHandlerIsolatesItsChunk` — 过载处理器抛异常的 LV 机器：引擎只隔离那个区块（不重建整个维度），机器存活；处理器修好后下次过载照常摧毁它。
+- `Round11532GameTests.errorRebuildsBackOff` — 紧接着的第二次错误重建要等待（退避），等待期间该世界不结算。期望：重建计数先 1 后 2。
+- `Round11583GameTests.receiverPacketsFollowTheAttachedCable` — 无线接收节点按所接的线缆决定包大小：什么都没接 32 EU（LV）；EV 线 2048；IV 线 8192；超导线用节点的最大包（LuV 32768），不再被限制在 2048 EU/t。
+- `Round11599GameTests.terminalMeasuresTheNuclearReactor` — 能量管理终端能测到核反应堆的发电量（> 0）。
+- `Round11599GameTests.terminalMeasuresANuclearReactorCabledAtAChamber` — 线缆接在反应仓上（常见建法）时终端也能测到反应堆的发电量。
+- `Round11599GameTests.terminalMeasuresTheFusionPowerPort` — 终端能测到聚变堆电力输出端口的发电量。
+- `Round111216GameTests.theBlockStateShowsTheModeAndTheLimit` — 并网接口的方块状态有 `mode`（export / import / bidirectional）和 `limit`（0..3 对应 32 / 128 / 512 / 2048 EU/t），跟随接口设置。
+- `Round111216GameTests.aStateThatDoesNotMatchFollowsTheInterface` — 方块状态与接口不一致时（蓝图、命令放置）以接口为准纠正。
+- `Round111216GameTests.aSavedFlagReadsAsTheDefaultLook` — 旧存档里的 `mode=true/false` 标志读成默认外观。
+- `Round111276GameTests.aCriticalBatteryChargesBeforeADeferrableLoad` — 优先级先于种类：设为关键的储电箱先于可推迟的负载充电；两者都是普通时仍是负载优先。
+- `Round111276GameTests.storageGetsItsShareBeforeALoadsBuffer` — 储电箱先拿到自己的额定份额，负载才去填满它的缓冲：两个 32 EU/t 源 + 负载（额定 32、缓冲 1024）+ BatBox（额定 32）都是普通时各得 32 EU/t。期望：60 tick 内 BatBox ≥ 32 × 50 EU。
+- `Round111277GameTests.aLoneMachineIsNotConnected` — “为什么没电”诊断（第一次读只是开始测量，一秒后给结论）：孤立的机器 → 未连接。
+- `Round111277GameTests.aCableWithoutSourcesHasNoSource` — 有线缆但没有电源 → 无电源。
+- `Round111277GameTests.aGeneratorThatMakesNothingIsIdle` — 有发电机但不发电 → 电源空闲。
+- `Round111277GameTests.enoughPowerIsOkAndAFullStoreIsFull` — 电力充足 → 正常；储能已满 → 已满。
+- `Round111277GameTests.sharedPowerIsShortAndALowerPriorityIsOutranked` — 一个 32 EU/t 源供两个各需 32 的负载：都普通时都是“不足”；一个关键一个可推迟时，后者得不到电并被告知“被更高优先级抢先”。
+- `Round111277GameTests.aSwitchedOffMachineSaysSo` — 被（远程）关掉的机器 → 已关闭。
+- `Round111284GameTests.aProbeCountsTheTicksTheNetworkDidNotReach` — 负载探针统计“结算提前中止且没有窗口到达它”的 tick 数。期望：记录 20 tick，其中 12 个未到达、4 个有窗口。
+- `Round111284GameTests.capCountersCanBeRead` — 结算上限计数器可按维度读取（过去一分钟被截断的次数在 0..1200）。
+- `Round111285GameTests.dustThatCannotMoveCountsAsSpent` — 源的余量小于公平轮能移动的最小步长（2⁻²⁴ EU；比例线损下为两步）时算作已用尽，不再遍历接收窗口；1 整 EU 永远不算用尽。
+
+## 2. 线缆与变压器
+
+- `CoreGameTests.addonFeedsBuiltinCableAndTransformer` — 附属模组的能量源经内置线缆 + 变压器送到 sink，且不凭空造能。期望：sink > 0；source + sink ≤ 256。
+- `CableAlignmentGameTests.shockUsesPathMaximaAndSumsDistinctPaths` — 触电伤害按路径最大值、不同路径求和（对齐 IC2）；不足 1 EU 不致伤；上次的暴露不会在下次结算重放。期望：伤害 3，回调 1 次。
+- `CableAlignmentGameTests.materialLayersSurviveReloadAndStripOneAtATime` — 各线缆的绝缘吸收值正确；绝缘层数和颜色重载后保留；剥皮一次去一层（`block_iron_cable_N` → … → `block_iron_cable`），剥到裸线颜色清空。
+- `CableAlignmentGameTests.colorsDisconnectReconnectAndBlackRemainsWildcard` — 异色线缆不导通，改成同色或黑色（通配）后恢复。期望：异色时 sink = 0；同色/通配时 sink 持续收到 32 EU。
+- `CableAlignmentGameTests.adjacentBareWiresShockOnceAndIdleWiresStop` — 两段相邻裸线对同一生物只结算一次触电；空载的线不再电击。期望：牛掉 1 点血。
+- `CableAlignmentGameTests.wetWireDoesNotElectrifyDistantWater` — 水里的线缆不会让远处的水带电（远处生物满血）。
+- `CableAlignmentGameTests.coloredCableDropRestoresColorThroughBlockItemPlacement` — 染色线缆破坏后只掉 1 个物品，重新放下后颜色（蓝）恢复。
+- `EnergyBoundaryGameTests.poweredSplitterStopsFlowAndResumesWhenSignalRemoved` — 分线器线缆收到红石信号时断开，信号撤掉后恢复。期望：导通时 sink = 32，断开时 0。
+- `EnergyEngineRegressionGameTests.cableEffectsUseActualPacketAndPreserveRealFuseProtection` — 线缆熔毁按实际包大小判定，并起保险丝作用：512 EU 包打进几乎满的 BatBox 仍熔掉锡线，接收端不炸。期望：源只扣 1 EU（100000 − 1）。
+- `LiveCableColorGameTests.dyeDisconnectsPoweredInsulatedCableAndReconnects` — 给通电中的绝缘线缆（`block_tin_cable_1`）染色：异色立即断开，同色/黑色恢复；染料恰好消耗 1 个；颜色写进更新标签。期望：通时 sink = 32，断时 0；NBT `CableColor` = 染料 id；方块状态连接属性（如 `east`）随之变化。
+- `LiveCableColorGameTests.dyeDisconnectsPoweredGlassCableAndReconnects` — 同上，对象是玻璃纤维线缆（`block_glass_cable`）。
+- `PlayerFeedbackGameTests.extrudedCablesStackWithCraftedAndBrokenOnes` — 金属成型机挤出的裸中压线缆（铜锭 → `wiring/cable/block_cable_o`）与合成的、放置后再破坏的是同一种物品堆，没有多余数据组件。
+- `PlayerFeedbackGameTests.brokenBareCablesDropPlainItems` — 裸线缆被生存玩家徒手、用扳手破坏或被扳手拆卸时都掉 1 个不带数据的普通物品；旧版本带 `{id, energy}` 方块实体数据的线缆物品在加载时被清理。
+- `Round28GameTests.wrenchPickUpKeepsTheTransformerMode` — 扳手拆下的变压器（`IndependentTransformerBlockEntity`）重新放置后保留升/降压模式。期望：`savedMode` = 2。
+- `Round32GameTests.cableEmbeddedInReinforcedStoneStillConducts` — 线缆穿过铁脚手架、喷建筑泡沫并凝固后变成内含线缆的强化石（casing 属性 scaffold → 嵌入），仍然导电。期望：喷 1 次泡沫 1 格；爆炸抗性 ≥ 1000。
+- `Round32GameTests.superconductingCableHasNoCeiling` — 超导线缆没有上限。期望：击穿能量和额定功率都是 `Long.MAX_VALUE`。
+- `Round1103GameTests.cableOutlineFollowsTheModel` — 线缆的轮廓/碰撞形状跟随各绝缘等级模型的粗细（核心盒从 8 − r 到 8 + r 像素）。
+- `Round1122GameTests.breakerTripsReclosesAndLocksOut` — 断路器线缆：32 EU/t 流过额定 8 EU/t 的断路器会跳闸，3 秒后重合，重合 3 次后锁死直到复位；断开期间不通电。期望：跳闸计数 4；复位后状态 CLOSED 并导电。
+- `Round1122GameTests.fuseBlowsOnceAndIsRestored` — 额定 8 EU/t 的保险丝熔断一次后保持断开（与红石无关），复位后恢复（CLOSED）。
+- `Round1122GameTests.voltageElementSparesTheStorageBehindIt` — 带电压元件（额定 128 EU）的断路器在 MFE（512 EU 包）喂 BatBox 时因过压跳闸，BatBox 保住；没有电压元件的线路上 BatBox 爆炸。
+- `Round1139GameTests.cablesTakeNoFeButMachinesDo` — SI 线缆的任何面都没有 FE capability；只会推 FE 的外部方块要经 SI 机器或并网接口接入，SI 机器仍接受推来的 FE。期望：MFSU 背面收 4000 FE = 1000 EU。
+- `Round1139GameTests.siCablesFeedForeignMachinesButNotForeignCables` — SI 线缆给别的模组的机器（电池）送 FE，但不连接也不供给别的模组的线缆，两张网不会来回倒 FE。
+- `Round1144GameTests.bareCableDeliveriesUseThePathProfile` — 裸锡线上：路径附近没有生物时投递直接按路径档案结算（不逐格访问）；同区域但远离线缆的牛不受伤。期望：sink 每 tick 30–32 EU；≥ 30 次投递走路径档案。
+- `Round1144GameTests.aReplacedCableIsReadAgain` — 路径档案里的导体信息随方块失效：牛旁边的绝缘线换成裸线后，下一次投递读到裸线并电到牛；sink 仍每 tick 收 32 EU。
+- `Round1154GameTests.cablesAreTinCopperGoldIron` — 线缆材质从低压到超高压依次是锡、铜、金、铁（同 IC2；0.1.11.96 恢复了这个顺序）。
+- `Round11529GameTests.rubberCounterparts` — 橡胶对玻璃纤维线无效（以前会变成分线器线缆）；锡线仍可上绝缘；特殊线缆没有绝缘对应物。
+- `Round11529GameTests.sixPixelOutlines` — 玻璃纤维线和超导线的轮廓是 6 像素粗（5/16 到 11/16，`getShapeRadius` = 3）。
+- `Round11529GameTests.foamDrivesWaterOut` — 给含水的线缆喷泡沫会把水挤掉；带脚手架的线缆保留脚手架。
+- `Round11529GameTests.dyeCutterAndRubberRules` — 超导线不能染色；剪线钳和橡胶够不到泡沫里的线缆。
+- `Round11529GameTests.casingPartsOnce` — 每个线缆方块状态文件里每种外壳只画一次。期望：外壳部件 5、墙 2、脚手架 1。
+- `Round11530GameTests.cableTooltips` — 线缆 tooltip 写明最大包、默认无线损，以及何时会电人。
+- `Round11530GameTests.cableReadsItsOwnFlow` — 带电的线缆能从引擎的逐导体采样里读到自己的流量和包电压；`/mio_icif grid` 的电网健康度把它计入。期望：`energyIn` > 0、电压在 (0, 32]；导体 ≥ 3、端点 ≥ 2、空闲区块 0。
+- `Round11531GameTests.overvoltageIgnoresReceiverRoom` — 过压按源发出的包判定而不是接收端余量：MFE 经锡线进只剩 1 EU 空间的 BatBox，线照样熔断并掉 1 个对应物品。
+- `Round11531GameTests.meltLeavesScaffold` — 熔断的线缆留下它所在的脚手架。
+- `Round11531GameTests.meltLeavesWall` — 熔断的线缆留下它所在的凝固泡沫墙。
+- `Round11531GameTests.tieBreakPrefersLessPhysicalLoss` — 无损模式（各路径成本都为 0）下，有效损耗相同的两条路径中由物理损耗更小的承载：3 格玻璃纤维绕路（每格 0.025）胜过直连的锡线（每格 0.2）。
+- `Round11533GameTests.casingIsOneProperty` — 线缆外壳是一个属性 `casing`（10 个值）。期望：普通线缆共 1280 个方块状态（以前 2048）。
+- `Round11533GameTests.oldStateTagsConvert` — 旧存档的四个布尔属性的每种组合经 `NbtUtils` 读入时映射到对应的 `casing` 值。
+- `Round11533GameTests.oldChunkConverts` — 含旧线缆状态的已存区块经 `ChunkSerializer.read` 加载后带有正确的 casing。
+- `Round11534GameTests.defaultsAndOldSaves` — 保护线缆（断路器/保险丝）默认不设额定电流、额定电压自动取线路的包上限；旧存档的旧默认值按同样方式加载，已配置的保持。期望：自动电压 32（33 超限、32 不超）；配置过的旧断路器额定电流 2000、电压元件关闭，往返不变。
+- `Round11534GameTests.overvoltageOpensBeforeTheCommit` — MFE → 玻璃纤维 → 断路器 → 锡线 → LV 机器：断路器跟随锡线（32 EU），在提交前就为 512 EU 的包断开，机器什么都收不到。期望：线路电压 32；sink 始终 0。
+- `Round11534GameTests.cableEditDoesNotCutTheLine` — 在工作中的线路旁放线缆不会让它断电 40 tick。期望：20 tick 里至少 18 tick 有电。
+- `Round111152GameTests.specialCableShapesFollowTheirModels` — EU 检测器、分线器和断路器线缆的轮廓与碰撞箱跟随模型（8 像素核心 + 6 像素臂）；保险丝线缆全程 6 像素。
+- `Round111279GameTests.aNewConfigDefaultsToProportionalLoss` — 新生成的配置文件默认使用比例线损（注意：大多数 GameTest 批次显式选择无线损）。
+- `Round111279GameTests.proportionalLossIsPaidByTheSource` — 比例线损由源承担：12 段锡线的损耗 12 × 0.2 / 32 = 7.5%，负载得到 32 / 1.075 ≈ 29.8 EU/t（28.5–31.0）。
+- `Round111281GameTests.pooledSourcesEachPayTheirOwnLoss` — 比例线损下同类电源汇合供电，各自承担自己路径的损耗：两个 32 EU/t 源分别距负载 2 段和 10 段锡线，负载得到 32 / (1 + 2 × 0.00625) + 32 / (1 + 10 × 0.00625) ≈ 61.7 EU/t（59.5–63.5），两个源都把产出用完。
+- `Round111283GameTests.aGlassLineNeedsNoProfileAndItsMeterStillReads` — “安静岛”（全是能承载该包、带电也不伤人的普通线缆）上的投递不需要路径档案，线缆上的表仍读到 32 EU/t。
+- `Round111283GameTests.aBareTinLineIsStillPowered` — 会电人的裸锡线仍然处于 powered 状态。
+- `Round111283GameTests.onlyCablesThatShockShowPower` — 只有会电人的线缆才显示带电状态。
+
+## 3. 储能与充电（BatBox/MFE/MFSU/GESU/TESU、电池物品、充电）
+
+- `ChargePriorityGameTests.chargePadSkipsItemsWithAllocationOff` — 充电板跳过能量分配设为 OFF 的物品，其余照充；优先级存在物品堆上。期望：靴子 > 0，头盔 = 0。
+- `ChargingSmoothnessGameTests.chargePadChargesSmoothlyWithoutLoss` — 充电板给玩家身上电池充电，电量逐 tick 单调不回退且无损。期望：电池增量 == 充电板支出。
+- `GesuOutputGameTests.formedGesuDischargesThroughOutputPort` — 成形的 GESU（十字结构）能通过输出端口放电，不只是充电，且不造能。期望：约 95 tick 内向 EESU 放出 ≥ 8192 × 20 EU；GESU 减少量 ≥ 对方收到量。
+- `Round25GameTests.storageOutputsWhileChargingItems` — 满电的 MFSU 给充电槽里的电池充电时仍向电网输出。
+- `Round29GameTests.gesuChargeAndDischargeSlotsWork` — GESU 核心有充电/放电 2 个槽：充电槽给锂电池充电（核心支出 ≥ 电池所得），放电槽把电池的电喂给核心。
+- `Round29GameTests.terminalWalkerTreatsGesuAsOneStore` — 终端遍历器把 GESU 当成一个储能：输入/输出端口是 `IStorageMember`，分类为 STORAGE、算电压缓冲，`storageOwner` 都指向核心。
+- `Round30GameTests.chargingItemDoesNotStopStorageOutput` — 充电槽里放着物品不妨碍储电箱对外送电。期望：带充电物品的 MFSU 送出量 ≥ 对照 MFSU 的一半。
+- `Round35GameTests.batteryRightClickTogglesAutoCharge` — 右键电池切换自动充电模式：开启时给背包里的工具充电，关闭时不给；右键本身不放电。
+- `Round1103GameTests.emptyCrystalsStackChargedOnesDoNot` — 空的能量水晶 / 兰波顿水晶 / 超级兰波顿水晶可堆叠到 16；带电的不堆叠、也不互相合并；放完电的与空的可堆叠；存读档保留。期望：空的最大堆叠 16；充 1000 EU 后为 1；10 + 6 个空水晶只占 1 格。
+- `Round1103GameTests.aStackIsNeverChargedAsOne` — 一叠空水晶不会被当成一个来充电（`addEnergy`、物品 API、`setEnergy` 对一叠都无效）；充电槽只从一叠里取 1 个。期望：放入 4 个剩 3 个，槽内 1 个被充电且堆叠上限变 1。
+- `Round11535GameTests.chargingBatteryChargesTheDetector` — 充电电池（RE）给背包里空的地磁探测器充电；探测器不是能量源（机器不会抽它的电）。
+- `Round111157GameTests.tesuFormsStoresAndRelays` — TESU（太级储电罐，7×7×13 多方块，`data/mio_icif/multiblock/tesu.json`）由控制器成形并绑定端口槽里的端口；输入端口把收到的电交给控制器，输出端口从控制器补满自己的两包缓冲。期望：输入 2、输出 2；容量 227000000000 EU（189 个电芯）；输出端口缓冲 2 × 8192，包 8192。
+- `Round111157GameTests.tesuTurnsWithItsController` — TESU 结构随控制器朝向旋转。
+- `Round111157GameTests.tesuBreaksOnABlockInsideAndNamesIt` — 内部必须为空的位置有方块时 TESU 失效，界面数据指出那个位置。
+- `Round111157GameTests.outputPortStepsThroughItsVoltages` — 输出端口的电压可在 IV 到 MAX 之间循环切换。
+- `Round111158GameTests.wirelessPortFillsUpgradedMachines` — TESU 无线输出端口每 tick 给 ±16 格内装了无线升级的机器充电（直接从控制器取电），没装升级的机器不充。
+- `Round111158GameTests.relaysCarryTheFieldStepByStep` — 中继器逐级延伸无线场：连接器只能把中继连到目标的立方范围内，成环和自连被拒，只被中继覆盖的机器通过链路充电。
+- `Round111166GameTests.anOldElectrodeLoadsAsCasing` — TESU 顶部电极已移除，它的 id 是外壳的别名：存档里的电极（方块或物品）加载为外壳，旧 TESU 保持成形。期望：3 个电极 → 3 个外壳。
+- `Round111166GameTests.theCapIsAllCasing` — TESU 顶盖全是外壳。期望：顶层 49 个方块。
+- `Round111167GameTests.aPlacedRelayStandsThreeBlocksTall` — TESU 中继器是三格高的塔：放置需要上方两格空，只消耗 1 个物品；没空间时不放置。
+- `Round111167GameTests.anOldRelayGrowsItsColumn` — 旧版的单格中继器在首次 tick 时长出上面的柱体（有空间的话），没空间就保持底座。
+- `Round111167GameTests.breakingTheHeadTakesThePylon` — 破坏塔顶会带走整座塔：生存玩家得到 1 个中继器，创造模式不掉落。
+- `Round111167GameTests.aClickOnTheShaftLinksTheRelay` — 用连接器点击塔身等于点击底座的中继器。
+- `Round111167GameTests.aPoweredPylonLights` — 连到成形 TESU 的无线端口后塔会亮：底座和两段柱体都是 powered 状态。
+- `Round111168GameTests.theTesuIsAFullBox` — TESU 是 7×7×13 的长方体。期望：13 层、每层 49 个；电芯 189、外壳 331、玻璃 108。
+- `Round111168GameTests.anEmptyCornerBreaksTheTesu` — 角上缺方块（旧的圆柱形建法）会让 TESU 失效并在界面上指出，补上外壳后重新成形。
+- `Round111188GameTests.wirelessPortNotesTheStreamToItsMachine` — TESU 无线端口给机器充电时记录这对关系（客户端据此画粒子流）。
+- `Round111191GameTests.outputPortTakesAnyOutput` — TESU 输出端口的输出以 EU/t 设定：任意值到一个 MAX 包，电压取能容纳它的最低档，缓冲为两个包；界面按键可设某电压的整包、×10、/10 和开关；旧存档（只存电压）保持该电压的整包。期望：LuV 键 32768；/10 → 3276；×10 → 32760；输入 777 生效；`parseRate("2.5M")` = 2500000；旧存档 524288。
+- `Round111204GameTests.wirelessUpgradeChargesTheMachinesItSkipped` — 之前装了无线升级却收不到 TESU 无线场的机器现在能充电：UU 物质制造机、炼油厂、区块加载器；电来自控制器。
+- `Round111206GameTests.gesuInductionPortChargesPlayers` — GESU 的无线感应端口（核心某个面上的模块）给附近玩家的电池充电，GESU 为此付电。
+- `Round111206GameTests.tesuInductionPortChargesPlayersAndPlainMachines` — TESU 的感应端口是无线端口（控制器计数 1），既给玩家电池充电，也给没装无线升级的电炉充电。
+- `Round111268GameTests.oneTierJoinsOnAnyFace` — 相邻的同等级储电箱组成一个“电池组”（任意面，含上方的充电板）；别的等级不加入；组内输出面对着组内另一个箱子时算内部。期望：4 个 BatBox 一组；CESU 不加入；EESU 两个一组（等级码 5，LESU 4）。
+- `Round111268GameTests.theBankSpreadsAndReadsAsOne` — 没有负载时能量按容量精确均摊；红石阈值读整组；拆掉一个只带走它的份额。期望：4 个各 75000（共 300000 / 1200000）；拆后其余合计 900000 不变。
+- `Round111268GameTests.aChargeSlotDrawsOnTheBank` — 组内一个空箱子的充电槽里的电池由其他箱子的电充。
+- `Round111268GameTests.oneFaceSendsForTheBank` — 4 个箱子的组只接一根线缆时，每 tick 为每个箱子各发一个包。
+- `Round111268GameTests.twoFacesShareTheBank` — 电池组的包数是共享的：4 个箱子的组接两根线缆每 tick 总共 4 个包，不是 8 个。
+- `Round111268GameTests.aBankDoesNotChargeItself` — 从组内一个箱子接到同组另一个箱子的线缆不传任何电。
+
+## 4. 发电机
+
+- `KineticGeneratorPartsGameTests.kineticGeneratorsTakeTheirParts` — 除电力动能发生机外，各动能发生机的合成配方都需要对应的车削铁坯零件（自定义原料 `mio_icif:lathe_state`），未车削的坯料不行；旧的无零件配方 `shapeless_209_manual_kinetic_generator` 已移除；其他配方不需要车床零件。
+- `KineticGeneratorPartsGameTests.electricKineticGeneratorDrivesTheLathe` — 电力动能发生机（3 个电机）对着车床给它的 KU 缓冲充能，GUI 数据同步正确。期望：显示 KU/t 在 (0, 300]；3 个电机上限 300 KU/t；GUI 容量 ≥ 40000；客户端能量和 KU/t 与服务端一致。
+- `Round19GameTests.photonSolarChargesBatteryInItsOnlySlot` — 光子太阳能发电机唯一的槽是充电槽，从自身缓冲给电池充电。
+- `Round21GameTests.solarGeneratorEjectsItemsFromRemovedDischargeSlot` — 发电机只保留充电槽；旧存档里已移除的放电槽（槽 1）里的物品被弹出成掉落物。
+- `Round184GameTests.generatorOutputCoversEveryEuGenerator` — `GeneratorOutput` 配置的每一项都对应一个已注册的 EU 发电机方块实体。期望：共 28 个。
+- `Round1109GameTests.stirlingTakesHeatAtFrontAndBack` — 斯特林发电机从正面（铜板）和背面收热，其他面不收。期望：正面收 100 HU；背面收 50 HU。
+- `Round1111GameTests.creativeGeneratorParsesTheOutput` — 创造发电机界面的输出值解析。期望：`8192` → 8192；`1,048,576` → 1048576；`2.5M` → 2500000；`1T` → 10¹²；`2T`、`abc`、`-5` → −1。
+- `Round1111GameTests.creativeGeneratorFeedsWithoutOverload` — 创造发电机 100000 EU/t 经锡线（保险 33 EU）进 LV 机器：线不熔、机器不炸、电能到达，输出设置保留。
+- `Round1111GameTests.creativeGeneratorIsForCreativePlayers` — 只有创造模式玩家（或管理员）能用创造发电机；输出钳到 10¹² EU/t；方块不可破坏（挖掘速度 < 0）。
+- `Round1119GameTests.fluidGeneratorsShowTheirFuel` — 流体加热机和两种半流体发电机的菜单数据报告罐里实际的燃料（不再固定显示沼气）。
+- `Round1159GameTests.windFacingFactor` — 风力机朝向系数：正对或背对风 100%，侧对 70%，竖直转子恒 70%。
+- `Round1159GameTests.windWakeDeficit` — Jensen 尾流模型：紧贴转子后方风速亏损 2/3，三个直径之后约 0.317。
+- `Round1159GameTests.windPowerCurve` — 功率曲线（碳转子 20..110 MCU，效率 1）：切入以下为 0，区间内线性，超过切出时有风暴保护则顺桨为 0、没有则继续。期望：10 MCU → 0；50 MCU → 500 KU/t；120 MCU 有保护 0、无保护 1200。
+- `Round1159GameTests.windTurbineInFrontIsAWake` — 前后两台风机：后面那台处在前面那台的尾流里（风被削弱而不是被挡住）。期望：尾流系数在 (0.3, 0.9)；不算遮挡。
+- `Round1159GameTests.windGeneratorUsesTheWindField` — 风力发电机使用维度的风场，基础风速与动能风机和风速计一致。
+- `Round11510GameTests.thermalWarmUpKeepsTheEnergyOfALump` — 火力发电机冷启动：200 tick 后到满温，前 10 秒产出少于热炉的 60%，但每个燃料 tick 的 EU 不变（一块燃料的总能量不变）。期望：烧掉 1 块；EU = 燃烧 tick × 额定 EU/t（±2）。
+- `Round11510GameTests.thermalDamperBanksTheFire` — 储能满时风门关闭、燃料暂停（不烧燃料），炉温降到保温水平；低于 85% 时重新点火。期望：保温热度在 [0.35, 0.5)。
+- `Round11510GameTests.thermalComparatorReadsTheFuelLeft` — 比较器读剩余燃料：没燃料 0，1 块 1，一整组煤 15。
+- `Round11510GameTests.thermalOldSaveLoadsHot` — 0.1.11.10 之前带燃烧中燃料的存档加载为热炉（热度 1.0），剩余燃烧时间保留（500 tick）。
+- `Round11511GameTests.dropGeneratorRanksEpicAboveRare` — 掉落物发电机里史诗物品比稀有物品值钱（以前的 5000 / 10000 反了）。
+- `Round11511GameTests.quantumGeneratorGenerates` — 量子发电机自己就发电（以前开关打不开）。
+- `Round11511GameTests.advancedStirlingJoinsTheNetwork` — 高级斯特林发电机是独立能量网络的端点。
+- `Round11511GameTests.geomagneticWorksBelowZero` — 地磁发电机在 Y < 0 也工作（磁场从世界底部算起）；空闲时报告输出 0 而不是额定的 30720。
+- `Round11511GameTests.fullDropGeneratorLeavesItems` — 储能满的掉落物发电机不吞周围的物品（8 个物品保留）。
+- `Round11511GameTests.generatorRemoveItemWritesTheSlot` — 发电机的 `removeItem` 经槽位写回而不是原地改物品堆。期望：3 个取 1 个，剩 2 个，旧堆对象不变。
+- `Round11512GameTests.turbinesBeatTheBasicGeneratorOnAnyKu` — 不管 KU 来自蒸汽、斯特林还是电动，涡轮发电机的转换率都高于基础动能发电机（basic < turbo < twin < 1）。
+- `Round11512GameTests.dieselGeneratorFuelValue` — 柴油发电机满载燃料值。期望：`EU_PER_MB` = 240（0.1.11.77 起；之前是 160）。
+- `Round11512GameTests.advancedSemifluidBurnsEveryFuel` — 高级半流体发电机烧所有半流体燃料，按基础发电机数值的 1.25 倍；接受原油。
+- `Round11512GameTests.quantumAndRtgValues` — 期望：量子发电机 `DEFAULT_PRODUCTION` = 8192 EU/t（IV）；量子太阳能板 `NIGHT_POWER` = 0（0.1.11.101 起，原为 1024）；两种能量模式共用一张 RTG 表。
+- `Round11512GameTests.steamTurbineTakesSuperheatedSteam` — 蒸汽轮机接受过热蒸汽。期望：排入空气时每 10 mB 10 EU。
+- `Round11512GameTests.dropGeneratorCountsBurnTime` — 掉落物发电机按燃烧时间计值。期望：煤 200；圆石 0（不可燃，只会冷却炉膛）。
+- `Round11513GameTests.generatorsGiveComparatorSignals` — 每种发电机都有比较器输出。期望：空 0；储能半满 8；燃料发电机半满 8。
+- `Round11513GameTests.dispatchClassesFromOneTable` — 调度类别来自一张表：燃料发电机可调度，太阳能必须运行（must-run）。
+- `Round11513GameTests.ratedOutputs` — 能量终端读的额定输出：没有靶丸的 RTG 和未完成的地磁发电机为 0；光子太阳能板为峰值 384 EU/t（0.1.11.102 起，原为 512）。
+- `Round11513GameTests.advancedWorldFuelGeneratorsExtendTheBasicOnes` — 高级掉落物发电机和高级经验发电机是基础类的子类，各用自己的数值。期望：高级掉落物储能 100000；高级经验 320 EU/t。
+- `Round11513GameTests.waterGeneratorTakesPipedWater` — 水力发电机可由管道灌水（不只收水桶），不收岩浆。期望：收 1500 mB 水。
+- `Round11514GameTests.solarPhysicsValues` — 太阳能辐照模型。期望：太阳高度角 日出 0°、正午 90°、午夜 −90°；正午晴空约 952.7 W/m²，10° 时不到三分之一；雨 ×0.718，雷暴 ×0.37；电池 45 °C 时 ×0.92；辐照 ≥ 700 W/m² 即满输出（削顶）。
+- `Round11514GameTests.solarPanelsShareOneImplementation` — 8 种太阳能板共用一个实现，各自保留额定输出、夜间核心和充电槽。
+- `Round11514GameTests.coveredPanelGetsDiffuseLightOnly` — 上方有遮盖的太阳能板只得到散射光（最多晴空的 15%）。
+- `Round11515GameTests.engineEfficiencyCurves` — 内燃机（半流体、高级半流体、柴油发电机）效率曲线。期望：满载 100%，80% 负载 105%，20% 负载 < 80%；冷机（20 °C）80%，热机（80 °C）100%。
+- `Round11515GameTests.engineFollowsTheLoad` — 发动机负载跟随电网：从接近满的储能里每 tick 取 30 EU 时，120 EU/t 的发动机稳定在约 25% 负载（0.2–0.32），储能保持在 950000 附近（±20000）。
+- `Round11515GameTests.engineStopsWhenFull` — 储能满时发动机停机，不耗燃料。
+- `Round11515GameTests.dieselGeneratorRunsAsAnEngine` — 柴油发电机加柴油、空储能时运转并预热（冷却液 > 20.5 °C），产出最多为燃料值的 105%。
+- `Round11516GameTests.steamTableValues` — 蒸汽焓模型（`SteamPhysics`）。期望：10 bar 饱和温度 ≈ 177.8 °C；蒸汽排空 0.5 EU/mB，冷凝 0.75–0.85；过热蒸汽排空 0.95–1.1，冷凝再高 20% 以上；排汽干度 0.88–1。
+- `Round11516GameTests.condenserRaisesTurbineOutput` — 蒸汽轮机单独运行每 10 mB 蒸汽 5 EU；旁边有冷凝器时 8 EU，乏汽进入冷凝器而不排空。
+- `Round11516GameTests.condenserRaisesKineticTurbine` — 蒸汽动能发生机排空时 2 KU/mB（过热 4）；有冷凝器接乏汽时约 1.6 倍（过热约 1.3 倍）。
+- `Round11517GameTests.stirlingCarnotFactor` — 斯特林发动机的卡诺系数（`StirlingPhysics`）。期望：设计点 100%；沙漠（冷端更热）< 0.99，雪地 1.0–1.1；额定热流下加热端 650 °C，四分之一热流 500–560 °C；水冷冷端 ≤ 23 °C；冷机下限 0.4。
+- `Round11517GameTests.stirlingWarmsUp` — 新的斯特林发电机是冷的：比率 0.2 EU/HU（0.5 的 0.4 倍）；额定热流下加热端升温，一分钟后 600–700 °C、比率 0.47–0.55；设计比率 0.5。
+- `Round11517GameTests.stirlingCountsEveryTick` — 每 tick 喂 200 HU 时加热端看到的热流约 200 HU/t（180–220）。
+- `Round11517GameTests.stirlingKineticFlywheel` — 斯特林动能发生机的飞轮按储量比例每 tick 给一次 KU，转速随储量平方根变化。期望：半满时给 1000，同 tick 再取 0；满时 1600–1700 rpm。
+- `Round11518GameTests.tideAndRiver` — 水力物理（`WaterPhysics`）：一个潮汐周期的平均功率等于河流在平均月相下的功率；大潮 1.3、小潮 0.7；雨 +30%、雷暴 +60%。期望：直径 7 的转子在河流里平均 200。
+- `Round11518GameTests.stillWaterTurnsNothing` — 静水平面里直径 7 的转子：整个转盘都是水，但河流以外的静水不产 KU（0 KU/t）。
+- `Round11518GameTests.fallingWaterMoves` — 下落的水（瀑布）在任何生物群系都算流动（速度 1.0），静水为 0。
+- `Round11518GameTests.waterGeneratorNeedsMovingWater` — 水力发电机正面是静水时不发电（以前任何水都给 2 EU/t）。
+- `Round11519GameTests.geothermalLavaAround` — 地热发电机周围的岩浆（`GeoPhysics`）。期望：深度系数 Y 64 为 1、Y 0 为 1.5、Y −64 为 2；贴面的岩浆源 1 EU/t、贴角的 0.5，乘以深度系数，上限 12 EU/t。
+- `Round11519GameTests.incineratorEfficiency` — 焚化炉炉膛效率（`IncineratorPhysics`）。期望：300 °C 以下 0，575 °C 一半，850 °C 全额；燃烧 30 秒后炉温 900–1000 °C。
+- `Round11519GameTests.incineratorQuench` — 冷炉膛一个燃料 tick 不产电，热炉膛全额（20 EU）；不可燃的圆石让炉温降 25 °C 并留下 2 份灰。
+- `Round11520GameTests.geomagneticDisturbance` — 地磁扰动（`GeomagPhysics`）：日变化 Sq 正午 0.55、午夜 0.08；磁暴由种子决定（同种子相同）；最大 1.5；长期平均约 0.27（0.24–0.31）。
+- `Round11520GameTests.rtgColdSide` — RTG 冷端系数（`RtgPhysics`）：空气 1（或 0.9）；旁边有水 1.15；旁边有冰 1.25；贴着岩浆再 ×0.6（0.75）。
+- `Round11520GameTests.rtgIceCooled` — 6 个靶丸、旁边有冰的 RTG。期望：32 × 1.25 = 40 EU/t。
+- `Round11577GameTests.dieselGeneratorHasAFluidCapability` — 柴油发电机每个面都有流体 capability，只收柴油（不收水）。期望：收 1000 mB 进燃料罐。
+- `Round11580GameTests.placingAndClaimingSetTheOwner` — 清洁能源统计：放置清洁发电机的玩家成为主人；无主的由第一个右键的玩家认领，第二个玩家抢不走。
+- `Round11580GameTests.onlyCleanEnergyCounts` — 只有清洁发电机计入（普通发电机不算）；动能发电机只有前面是风力或水力动能发生机时才算（手摇不算）；不足 1 EU 的零头会累计。期望：风车 + 发电机 → 1000；带半 EU 累计后 1001；风力动能源再 +100 → 1101。
+- `Round11580GameTests.crossingTheTargetGrantsTheAmbassador` — 累计跨过 2147483647 EU 授予“清洁能源大使”进度，登录时已超过也授予；总量存档保留。
+- `Round11584GameTests.kineticGeneratorPagesGiveBothPacketTiers` — 三种动能发电机按输出决定包大小（`getSourceTier`）：基础型 MV，超过 128 EU/t 为 HV；涡轮型 HV，超过 512 EU/t 为 EV；双涡轮型 EV，超过 2048 EU/t 为 IV；指南页给出的两档电压和切换点与方块实体一致。
+- `Round11585GameTests.turboGivesTheFullRateOnlyToWindAndWater` — 涡轮动能发电机只对前面的风力/水力动能发生机给全额转换率（0.85 EU/KU），其他来源 0.35。
+- `Round11585GameTests.twinTurboGivesTheFullRateOnlyToWindAndWater` — 双涡轮动能发电机同理：风/水 1.2 EU/KU，其他 0.45。
+- `Round11587GameTests.waterKineticGeneratorTakesRotorsFromAutomation` — 水力动能发生机和风力的一样可由自动化放入转子；不收木棍，也不收木转子（不适用于水）。
+- `Round111100GameTests.standardProfileIsTheOldModel` — 每块太阳能板通过“太阳能档案”读天空；标准档案与 0.1.11.99 的模型完全一致。期望：露天系数 1、有遮盖 0.15；标准档案夜间不受天气影响；每 tick 1 个包。
+- `Round111100GameTests.routePanelsUseTheStandardProfile` — 基础太阳能板使用标准档案，每 tick 1 个包。
+- `Round111100GameTests.profileSwitches` — 档案的各开关按文档工作。期望：只收直射光时遮盖为 0；天气系数取晴空指数的立方；电池温度 = 气温 + 45 K（800 W/m² 时 18 → 63 °C）；热损在削顶之后计（950 W/m² × 0.8 → 0.8）；永不超过额定；2 个包；恒温电池保持 25 °C；遮盖时 60% 散射；夜间雨 ×0.5、雷暴 ×0.25；350 W/m² 即满输出。
+- `Round111101GameTests.routeAPanels` — 路线 A（聚光型）四块板：直射阳光下 12 / 96 / 768 / 7168 EU/t，夜间 0；档案是只收直射光、削顶 850 W/m²。
+- `Round111101GameTests.coveredConcentratorMakesNothing` — 聚光型板有遮盖时完全没有光（辐照 0、输出 0）。
+- `Round111101GameTests.cloudsTakeTheDirectBeam` — 云让聚光型板只剩晴空指数的立方：雨约 37%，雷暴约 5%（0.04–0.06）。
+- `Round111101GameTests.heatAndCooling` — 沙漠正午（950 W/m²，气温 42 °C）：无冷却的高级板损失约 28%，带冷却的各级更少，量子板不损失。
+- `Round111101GameTests.ultimateHybridSendsTwoHvPackets` — 终极混合板每 tick 经 HV 线缆发 2 个 512 EU 包，HV 线不熔。期望：40 tick 送达量在 (40 × 512 + 512, 40 × 1024 + 2048]。
+- `Round111102GameTests.routeBPanels` — 路线 B（光子共振）三块板：白天 48 / 384 / 3072 EU/t，露天夜间为其 15 / 25 / 35%；每 tick 1 个包。
+- `Round111102GameTests.weakLightCloudsAndHeat` — 光子共振板在弱光下就满输出（600 / 450 / 350 W/m²），遮盖时保留 30 / 45 / 60% 天空光，受云影响小（雨 ×0.847，雷暴 ×0.61），几乎不怕热（每开尔文 0.2%，65 °C 时 0.92，最低 0.85）。
+- `Round111102GameTests.nightSkyWeather` — 光子共振板夜间输出：晴 1，雨 ×0.5，雷暴 ×0.25。
+- `Round111102GameTests.coveredPanelKeepsMoreSkyLight` — 屋顶下的终极光子共振板保留它所见天空光的 60%（基础板 15%）。
+- `Round111103GameTests.quantumGeneratorJoinsBothRoutes` — 量子发电机只有 1 个配方：量子太阳能板 + 终极光子共振板 + 物质制造机 + 量子核心。
+- `Round111103GameTests.routeAHasOneRecipePerPanel` — 路线 A 每块板只有 1 个配方，都由下一级的板制成（捷径配方已删除）。
+- `Round111103GameTests.photonResonanceIsHv` — 光子共振板是 HV。期望：tier 3；线缆额定 512；包 512 EU。
+- `Round111105GameTests.solarRouteBalance` — 两条太阳能路线的平衡（用板自己的 `evaluate` 对一整天每 10 tick 采样，结果写入 `solar_balance.json`）：与设计草案相差 10% 以内；路线 A 赢晴天和沙漠（平原晴天高出 15% 以上），路线 B 赢雨天、雷暴和夜晚（只有 B 夜间发电）；长期看 B 在 A 的 75%–100% 之间。
+- `Round111154GameTests.solarPanelsKeepTheCellsTheirModelsReachInto` — 新模型的太阳能板让光和邻居的面透过，并占用模型伸入的格子（AIR 格里不能有东西，CABLE 格里只能有线缆）。
+- `Round111154GameTests.solarPanelFitsOnlyWhereItsCellsAreFree` — 太阳能板只能放在它需要的格子都空着的地方。
+- `Round111154GameTests.playersCannotBuildIntoAPanelsCells` — 玩家不能在太阳能板占用的格子里放方块。
+- `Round111154GameTests.panelsTieOnlyThroughTheirJoiningFaces` — 同种太阳能板只通过连接面并排并网。
+- `Round111154GameTests.gridSharesItsStorageAndSplitsWhenBroken` — 并网的板共享储能：能量在组内均摊（差 ≤ 64），界面显示整组；拆开后分成各自的组。期望：3 块板、容量 600000 EU；总量不丢（≥ 60000）。
+- `Round111154GameTests.oneCableCarriesTheWholeRow` — 一排 4 块高级板通过一根线缆送出 4 块板的电（每 tick 4 个 LV 包，≥ 100 EU/t）；单块板每 tick 1 个包（≤ 40 EU/t）。
+- `Round111155GameTests.oneCableTakesAWholeBasicArray` — 基础太阳能发电机四面都能并网，3×4 阵列是一个组（12 块）；组内每块板可容纳整组容量（24 EU），角上一根线缆能取走全部 12 块的储能和产出。
+- `Round111155GameTests.aGridStopsWhenTheGridIsFull` — 是整组满了才停止发电，而不是单块板满。期望：3 块板的组容量 96000 EU，满后恰好 96000，均摊差 ≤ 1。
+- `Round111156GameTests.survivalPlayerKeepsBlocksRefusedByAPanel` — 生存玩家往太阳能板占用的格子里放方块被拒时方块不被消耗（放置前就拒绝，其他途径的放置被撤销）；翼板下面放线缆照常放置并消耗。
+- `Round111169GameTests.openGeneratorsDoNotHideTheirNeighbours` — 水力和风力发电机用镂空模型，不再遮挡邻居的面；碰撞箱仍是整方块。
+- `Round111267GameTests.theMenuCarriesTheGridMap` — 太阳能板界面从上方显示所在的并网组：菜单携带组的地图（北朝上，含本板位置）、并网方式（基础板四面并网 = 3）和全组总产出；单独一块只显示 1 格。
+
+## 5. 加工机器与配方
+
+- `AreaPreviewGameTests.rangedMachinesReportTheirWorkVolume` — 有作用范围的机器从服务端状态报告工作体积。期望：塔的扫描盒 33×33×33 且包含自身；采矿机是从世界最低高度到机器 Y 的一列；掉落物发电机收集范围 7×7×7。
+- `FermenterRecipeGameTests.biomassRecipeIsDataDriven` — 发酵机走数据驱动配方 `mio_icif:fermenter`，随包的 `fermenter/biomass_to_biogas` 保持 IC2 数值；水没有配方。期望：输入 20 mB + 4000 HU → 400 mB 沼气；副产物 `resource/item_fertilizer`（每 500 mB 1 个）。
+- `FermenterRecipeGameTests.jsonFormatTakesTagsAndDefaults` — 发酵配方 JSON 接受流体标签输入，可选字段有默认值。期望：无副产物时 `getByproductInterval` 默认 500。
+- `FermenterRecipeGameTests.fermenterFollowsTheRecipe` — 发酵机按配方运行：不收水、收生物质。期望：跑一次后生物质 1000 → 980 mB，沼气 400 mB；第 500 mB 时出 1 个肥料。
+- `LatheGameTests.toolAndBlanksMatchIc2` — 车刀和车削坯料对齐 IC2（ItemLathingTool / ItemLatheDefault）。期望：车刀硬度 3、50 次、堆叠 1、可放工具箱；铁坯宽 5 硬度 2，木坯宽 3 硬度 0；木出木棍（10%）、铁出小撮铁粉（50%）；新铁坯状态 [5,5,5,5,5]，状态钳在 [1, 宽度]。
+- `LatheGameTests.blanksShowTheirState` — 坯料显示自己的状态：物品模型 `builtin/entity`、切过后显示剩余材料条、tooltip 给阶段（blank / turned / finished）和轮廓图。期望：铁坯 20 刀中切 1 刀后条宽 12，车完为 0；木坯共 10 刀。
+- `LatheGameTests.namedShapesInTooltips` — 车到配方轮廓的坯料是具名零件：tooltip 给名称和用途；还能车成具名轮廓的铁坯提示 Shift 列表；木坯没有具名形状。
+- `LatheGameTests.cutsLikeIc2` — 车削对齐 IC2 `TileEntityLathe.process`：每刀 1000 KU + 1 点车刀耐久，厚度不低于 1，没 KU 不切。期望：切一刀后该位置 5 → 4、KU 剩 1500；两刀后 500；再三刀后 KU 7000、车刀损耗 5。
+- `LatheGameTests.automationOnlyExtractsOutput` — 自动化可以放入车刀和坯料，只能取出产物槽。期望：从槽 2 取出 3 个。
+- `LatheGameTests.kineticBufferLikeIc2` — 车床动能缓冲对齐 IC2：500 KU 以上为工作状态，每 tick 1% 整数衰减，缓冲 10000，任意面输入，不能抽出。期望：收 3000 → 存 3000；还能收 7000；`extractKinetic` = 0。
+- `LatheGameTests.recipesMatchIc2` — 合成配方对齐 IC2：车床 `C C|SMS|PPP`，车刀 `S  | I |  I`。
+- `MachineConversionGameTests.everyModFluidHasAProducer` — 模组的每种流体都有来源：某个配方产出它（流体或单元），或某台机器在 `MachineConversions.all()` 里声明。
+- `MachineConversionGameTests.conversionsNameTheirMachines` — 每条机器转换都属于一个已注册的 `mio_icif` 机器物品，且有产物。
+- `MachineConversionGameTests.steamGeneratorConversionsFollowTheBoiler` — 蒸汽发生器的转换跟锅炉代码一致（IC2 锅炉）。期望：1 mB 水 → 100 mB 蒸汽；0 bar 时 100 HU/mB，220 bar 时 200 HU/mB；产物是 steam 和 superheatedsteam。
+- `MachineConversionGameTests.compressorMakesCompressedAirCells` — 压缩机把空单元压成压缩空气单元（`cell/item_cell_air`，内含 air 流体）。
+- `MachineApiRecipesGameTests.electricFurnacesSmeltApiRecipes` — 电炉和感应炉都执行 API 注册的电炉配方并存经验。期望：腐肉 → 皮革，经验 > 0。
+- `MachineApiRecipesGameTests.recyclerGivesTheRecipeOutputWithItsChance` — 回收机按 API 回收配方的产物和概率出货，非法概率注册被拒。期望：毒马铃薯 → 2 个马铃薯。
+- `MachineApiRecipesGameTests.electrolyzerTakesApiInputs` — 电解机接受 API 注册的输入。期望：海带 → 干海带；化学能 200。
+- `MachineApiRecipesGameTests.massFabricatorTakesApiAmplifiers` — 质量制造机接受 API 注册的增幅物，credit 为 0 的注册被拒。期望：下界之星 credit 700000；废料 5000；JSON 配方 credit 9000。
+- `MachineApiRecipesGameTests.latheShapesCanBeRegistered` — 车床轮廓可注册：重复轮廓、超出材料宽度（木 > 3）、非坯料物品都被拒；车到 2-3-2-3-2 的坯料识别为注册的轮廓及其用途物品。
+- `MachineApiRecipesGameTests.recipesWithoutAMachineMeaningRefuse` — 对机器没有意义的旧配方注册方法（lathe / mass fabricator / scanner / replicator recipe）一律返回 false。
+- `MachineRecoveryGameTests.particleAggregationGeneratorKeepsEnergyWhenWrenched` — 扳手拆机器掉落机器本身并保留电量；机器带 `c:machine` 标签，扳手带 `c:tools/wrench`；普通破坏的掉落不带方块实体数据。期望：掉 1 个；`BLOCK_ENTITY_DATA` 里 `energy` = 1234。
+- `LaserTowerGameTests.groundTowerHitsFiveTargetsPerVolley` — 激光防御塔每轮齐射最多 5 个敌对目标，按目标收费，不打玩家。期望：容量 250000 EU；7 个敌对里命中 5 个；每目标 1250 EU（共 6250）。
+- `LaserTowerGameTests.skyPatrolHitsTenTargetsPerVolley` — 空中巡逻站每轮最多 10 个目标，扫描范围可调。期望：容量 500000 EU；范围设为 8 / 4；12 个里命中 10 个；每目标 2500 EU。
+- `LaserTowerGameTests.towerRespectsAdjustedRangeAndEnergy` — 扫描范围钳到 1..最大值，电量只够几发就打几发，范围外的目标忽略。期望：钳到 1 / 32；1250 EU 只打 1 个，打完电量 0。
+- `LaserTowerGameTests.whitelistAttacksOnlyListedEntities` — 白名单模式只攻击列出的实体（牛被打，蜘蛛不打）。
+- `LaserTowerGameTests.blacklistSparesListedHostilesAndRecordsStats` — 黑名单模式放过列出的敌对生物并记录统计。期望：NBT `HitsByType` 按实体类型计数；`Energy` = 命中数 × 1250；`Volleys` ≥ 1。
+- `LaserTowerGameTests.towerUpgradeBayAcceptsOverclockerAndTransformer` — 塔的升级槽只收超频和变压器升级，升级随塔保存。期望：5 槽（电池 + 4 升级，槽 1..4）；2 个超频每目标 ceil(1250 × 1.6²) = 3200 EU，仍每轮 5 个；变压器升级输入等级 +1、可接受的包变大。
+- `OilRigAndFabricatorGameTests.strikeChanceTakesOreFromTheTag` — 石油钻机的出油概率按 `c:ores` 标签判断矿石，不按名字里带 “ore”。期望：矿石 0.8、普通方块 0.2、黑曜石 0.95、沙子 0.1；SI 锡矿和深层钻石矿都算矿石。
+- `PlayerFeedbackGameTests.transformerUpgradeNamesTheSafetyKey` — 取出变压器升级需要手持安全钥匙，tooltip 有 `item.mio_icif.upgrade.transformer.safety` 一行。
+- `ResinCollectorGameTests.clickingEveryResinFaceAlignsTheBackAndCollectsOne` — 树脂采集器点在橡胶木的任一出胶面放置时背面对准该面，一个湿点恰好采 1 个树脂，干点不重复采，不破坏可再生的出胶点。
+- `ResinCollectorGameTests.wrongFaceDrySpotAndOrdinaryLogsCannotBeCollected` — 朝向不对、干的出胶点、没有出胶点的原木、普通木头都采不到；只从背面采，不从正面采。
+- `ResinCollectorGameTests.automaticCollectionResumesAfterFullStorageAndNaturalRegrowth` — 存满 64 时不消耗湿点；腾出空位后自动采集；树脂自然再生（`tryRegrowResin`）后自动再采 1 个，干点轮询不复制。
+- `ResinCollectorGameTests.extraSlotRejectsOtherItemsSimulatesAndSurvivesSaveLoad` — 采集器只有 1 个 EXTRA 类型槽（上限 64），六个面都有物品 capability，只收树脂，模拟不改库存，存读档保留。期望：存 20 → 读档仍 20；取 5 剩 15。
+- `ResinCollectorGameTests.menuShiftClickFiltersResinAndClosesWhenBlockIsRemoved` — 菜单共 37 槽；Shift 点击只移树脂（泥土不进）；方块移除后菜单失效。期望：移入 12 个、移出 12 个不丢。
+- `ResinCollectorGameTests.axeTagRecipeAndRemovalDropsAreRegistered` — 采集器可用斧挖（`mineable/axe`）；配方是 7 个台阶 + 木龙头（不接受堆肥桶）；破坏时掉内容物和 1 个采集器。期望：掉 9 个树脂 + 1 个方块。
+- `Round20GameTests.nanoBlastFurnaceCraftsPlacesAndRuns` — 电力纳米高炉有合成配方，能放置，放入铁锭后产出高级铁。
+- `Round21GameTests.electricFurnaceXpGoesStraightToThePlayer` — 电炉经验直接加给取出产物的玩家，不生成经验球。期望：2 个仙人掌 → 存 ≥ 2.0 经验 → 玩家 +2。
+- `Round24GameTests.processingMachineLampFollowsItsState` — 加工机器的状态灯随状态变化并由服务端跟踪：空且没电 OFF；有料没电 NO_POWER（琥珀）；有电有料 RUNNING（绿）。
+- `Round24GameTests.starvedMachineIsRedAndIdleGeneratorAmber` — 有电没料的压缩机 BLOCKED（红）；没燃料的地热发电机 NO_POWER（琥珀待机）；缓冲满的发电机 BLOCKED（输出受阻）。
+- `Round25GameTests.inductionFurnaceOverclockerSpeedsItUp` — 2 个超频升级让感应炉升温和冶炼更快。期望：产量 > 无升级的 1.3 倍。
+- `Round28GameTests.minerFiltersSurviveSaveLoadAndClientUpdates` — 高级采矿机的过滤器（幽灵物品）和白名单模式在存读档和客户端更新后保留。
+- `Round28GameTests.wrenchPickUpKeepsTheAdvancedMinersSettingsAndContents` — 扳手拆下高级采矿机保留完整设置和物品栏（升级不另外掉落），去掉与世界绑定的运行时状态（`tipPos`、`progress`），放置后恢复过滤器、白名单/精准采集模式、扫描器、升级和电量。期望：升级 2 个；电量 4321。
+- `Round28GameTests.wrenchPickUpKeepsModesOfOtherMachines` — 扳手拆装保留其他机器的模式，方块状态跟随。期望：金属成型机模式 CUTTING；MFSU 电量 1234567、红石模式 3。
+- `Round29GameTests.repeatedRecipeLookupsAreStable` — 重复的配方查找有缓存，前后两次结果一致。
+- `Round30GameTests.cannerAcceptsAnyEdibleItem` — 装罐机接受任何带食物组件的物品（包括别的模组的食物），不接受非食物和已装好的罐头。
+- `Round32GameTests.molecularTransformerIsUncappedAndParallel` — 分子重组仪没有输入上限（任何电压等级、任何数量），缓冲够时每 tick 处理多个物品。期望：`getSinkTier` = `Integer.MAX_VALUE`；`getMaxReceive` = `Long.MAX_VALUE`；一次产出 10 个青金石块。
+- `Round36GameTests.upgradeEffectDoesNotRecurse` — 默认的升级效果调用外层物品方法，不再自递归。期望：额外容量 1234；自动弹出为真；输出槽数和等级提升与物品一致。
+- `Round191GameTests.machineContentsAreRemainders` — 带内容物的机器物品在合成中有“合成剩余物”：只有一叠就原样返还，多叠装进“回收零件箱”（`normal/item_recovered_parts`），空机器没有剩余物。期望：3 个超频升级原样返回；两叠 → 零件箱内 2 叠。
+- `Round191GameTests.tierUpRecipeReturnsPlugins` — 粉碎机升级配方通过 `getRemainingItems` 把旧机器里的升级还回来。
+- `Round191GameTests.recoveredPartsUnpack` — 回收零件箱在玩家物品栏里自动拆包。期望：得到 2 个超频 + 1 个弹出升级，箱子消失。
+- `Round191GameTests.heatHoldHeatsAnIdleFurnace` — 感应炉“保温”开启时空闲也升温（否则空闲降温）。期望：热度 ≥ 30。
+- `Round191GameTests.thermalRetentionKeepsHeat` — 装热量保持单元的空闲感应炉基本保住热度。期望：无单元的掉热量 > 有单元的 3 倍。
+- `Round1106GameTests.storageComesBeforeMachines` — 弹出升级的路由：先送存储再送机器。期望：`neighbourKind` 箱子 = 0（存储）、机器 = 2（加工）、石头 = 1（其他）。
+- `Round1106GameTests.noPingPongBetweenMachines` — 两台互相弹出的机器之间物品不会来回乒乓。
+- `Round1106GameTests.throttleRoundsAndSaves` — 超频节流：按百分比折算生效的超频数量（3 个 × 50% → 2 个），值被钳制并存档。期望：上限 100；NBT `scex_oc_throttle` = 40，重载后 40。
+- `Round1111GameTests.cannerEjectsIntoTheLeftTankOfTheNextCanner` — 装罐机向下一台装罐机弹出流体时进它的输入（左）罐，而不是输出罐。
+- `Round1113GameTests.salvageSkipsRecipesWithANullResult` — 机器被爆炸破坏时的回收掉落：跳过别的模组里结果为 null（或原料出错）的配方，仍能找到图样扫描仪真实配方里的机壳（GitHub issue #18）。
+- `Round1118GameTests.teleporterSendsParticleState` — 传送机的更新标签和更新包携带粒子状态（active、cooldown），更新包不带别的。
+- `Round1118GameTests.clientCopyTakesOnlyTheParticleState` — 客户端副本只从包里取粒子状态，目标和物品保持不变；冷却由客户端自己倒数到 0。期望：传送后冷却 > 0；副本物品仍是 7 个红石。
+- `Round1119GameTests.wrenchHarvestsMachines` — 需要正确工具的 SI 机器：空手挖不掉落，扳手可以，掉的是机器本身（FTB Ultimine 连锁也如此）；其他方块规则不变。
+- `Round1124GameTests.fermenterTakesHeatOnlyWhenARunCanStart` — 发酵机按 IC2 1.12.2 的方式取热：只有能开始一轮（≥ 20 mB 生物质且沼气罐有空位）才收热，所有路径合计每 tick 最多 100 HU；GUI 热量条是本轮的热量。期望：空机 / 19 mB 生物质 / 沼气罐没空位时收 0；给 150 收 100，同 tick 再给收 0；`getRunHeat` 100 / `getRunHeatRequired` 4000。
+- `Round1129GameTests.blockCutterCutsEveryWood` — 方块切割机把每种原版木头（原木、菌柄、去皮原木、竹块）和橡胶木切成对应的木板。期望：每个原木 6 块木板，竹块 3 块。
+- `Round1136GameTests.minerTakesTheLaserAndRetractsItsPipes` — 采矿机的钻头槽接受采矿镭射枪；钻头槽为空时把采矿管从最低处开始逐根收回管道槽。期望：4 根管全部收回。
+- `Round1138GameTests.machineStaysLitForAMomentAfterItStops` — 机器停止后灯再亮 `LIT_OFF_DELAY`（20）tick，避免缺料/缺电时闪烁。
+- `Round1138GameTests.redstoneStopsAndStartsAMachineAtOnce` — 红石信号在机器的下一个 tick 就让它停下，撤掉后下一个 tick 启动（红石输入由邻居更新跟踪）。
+- `Round1138GameTests.silentRedstoneChangeIsReadAgainWithinASecond` — 没有触发邻居更新的红石变化（某些模组会这样）也会在 20 tick 内被重新读到。
+- `Round1138GameTests.recipeFitCheckAgreesWithThePreparedPlan` — `RecipeSlots.fits`（canWork，不复制）与 `prepare(...).isPresent()` 在随机物品栏上结论一致。期望：4000 个随机用例里能放下的 > 40 个。
+- `Round1141FixGameTests.refineryCyclesFollowTheirRecipes` — 炼油厂的周期时间和 EU/t 取自配方（`processingtime`、`energypertick`）。期望：热水配方 4 tick / 0 EU/t，没电也能跑（15 tick 内 ≥ 2 mB）；生物质配方 6 tick / 5 EU/t，没电时产出 0。
+- `Round1152GameTests.decisionFactorsAreClamped` — 工作周期升级 API（`IWorkCycleUpgrade`）：`CycleDecision` 的时长/能耗系数钳在 0.25..4，非有限值按 1。
+- `Round1152GameTests.durationFactorDoublesTheCycle` — `proceed(2, 1)` 让粉碎机周期翻倍，EU/t 不变；没有升级的粉碎机保持原值。期望：粉碎机基准 300 tick、2 EU/t（石头 → 沙砾）；带升级 600 tick；实测完成时间 295–305 和约 2 倍。
+- `Round1152GameTests.energyFactorScalesTheEuPerTick` — 能耗系数乘到周期的 EU/t 上，上下文报告的是未乘系数的基准值。期望：系数 3 → 6 EU/t、300 tick；上下文 `baseTicks` 300、`baseEnergyPerTick` 2。
+- `Round1152GameTests.holdKeepsTheMachineAtZero` — `hold()` 让机器停在进度 0，不耗电也不休眠；改回 `proceed()` 后恢复工作。期望：保持期间电量 600 不变。
+- `Round1152GameTests.bonusOutputsFillFreeSpaceOnly` — 额外产物只在输出槽有空位时放入，放不下就丢弃且机器继续。期望：有空位时沙砾 2 个；输出满时保持 64。
+- `Round1152GameTests.contextNamesTheRecipe` — 周期上下文带有当前配方的 id。
+- `Round1152GameTests.workEventsArePosted` — 机器工作开始事件会发布，取消它等于 hold；每次产出后发布完成事件。期望：运行的机器开始 ≥ 1、完成 ≥ 1；被取消的机器进度 0、开始事件 ≥ 90 次、完成 0。
+- `Round1153GameTests.transformerEndsItsWorkCycles` — 不经 `finishWork()` 结束操作的机器（分子重组仪）现在也正确结束工作周期。
+- `Round1153GameTests.forcedStopEndsTheCycle` — 强制停止会结束当前周期，下次运行开新周期（不沿用旧系数）。期望：停止前系数 2 / 600 tick；之后系数 1 / 300 tick。
+- `Round1153GameTests.forcedStartRespectsAHold` — hold 期间的强制启动仍然遵守 hold（进度 0，周期未开）。
+- `Round1153GameTests.heldMachineSleepsWhenTheInputGoes` — hold 之后输入被取走的机器回到空闲休眠。
+- `Round1154GameTests.bufferEjectsWhatThePullingSideFilled` — 物品缓冲器的升级作用于全部槽位：第二个升级槽里的弹出升级也清空左半边（抽入升级填的那边）。
+- `Round1158GameTests.polymerizerWarmsUp` — 粒子聚合器冷启动只吸取配方 1536 EU/t 的 15%，边工作边预热。期望：冷启动 220–240 EU/t；工作 40 tick 后预热度在 (0.1, 0.5)。
+- `Round1158GameTests.polymerizerRunsAChain` — 链式聚合：一个铁锭直接变成所选最终产物（纳米活金属），中间不出铌钛合金。期望：消耗 1 个铁锭。
+- `Round1158GameTests.polymerizerIrradiatesUnlessShielded` — 制造中子板时辐射旁边的猪；周围 6 个铅块可屏蔽。期望：无铅时辐射半径 6，屏蔽后 0。
+- `Round1158GameTests.polymerizerRecipesCarryTheirProcess` — 聚合器配方带“工艺”字段：中子板会辐射，密度是游戏设定（`densityTo` > 1e14）。
+- `Round11535GameTests.minerShowsItsRealPower` — 高级采矿机显示实际功耗：工作时 > 1 EU/t，超频越多越高（每个超频每周期多挖 5 格、每格 512 EU）。
+- `Round11577GameTests.refineryFluidEjectorFillsTheDieselGenerator` — 带流体弹出升级的炼油厂把输出罐里的柴油送进相邻的柴油发电机。
+- `Round11577GameTests.refineryShiftClickSendsCellsWhereTheyWork` — 炼油厂的单元槽按用途分类型：Shift 点击把空单元送到右上的“待灌装”槽（4 个），不会进左下的“已倒空容器”槽。
+- `Round11577GameTests.refineryAutomationUsesTheRightCellSlots` — 自动化把空单元放进“待灌装”槽（8 个），从“已倒空容器”槽取出倒空的容器。
+- `Round11577GameTests.refineryItemEjectorPushesTheEmptiedContainer` — 物品弹出升级只推出倒空的容器，不动等待灌装的空单元（保留 3 个）。
+- `Round111107GameTests.materialTableLoads` — 材料表（来自数据包的 Bond 功指数）已加载，物品和标签都能解析；没有条目的物品用默认值。期望：默认功指数 12.7（赤铁矿）。
+- `Round111107GameTests.processCostArithmetic` — 加工成本算术：能量和功率决定时间 = ceil(能量 / 功率)；固定时间和功耗给出 tick × 功率。期望：600 EU @ 2 EU/t → 300 tick；601 EU → 301 tick。
+- `Round111107GameTests.maceratorsKeepTheirCost` — 粉碎机 600 EU @ 2 EU/t（300 tick）；高级（旋风）粉碎机无输入时 480 EU @ 12 EU/t（40 tick，0.1.11.109 起）。
+- `Round111108GameTests.maceratorTimesByMaterial` — 粉碎机每次操作的能量随输入的 Bond 功指数变化，功率固定 2 EU/t，缓冲不随输入变。期望：铁矿石和石头 600 EU（300 tick）；粘土 335；圆石 680；沙砾 1191；缓冲 1800（600 + 最难的一次 1200）。
+- `Round111108GameTests.recipeTimeOverrides` — 配方自带时间时以配方为准（按机器的 2 EU/t），否则由材料决定。期望：配方时间 100 → 200 EU；两个沙砾按功指数 2381 EU。
+- `Round111108GameTests.materialTableSync` — 材料表同步到客户端后内容一致。期望：条目 ≥ 18。
+- `Round111109GameTests.closedCircuitCost` — 旋风粉碎机是闭路磨：每次操作耗粉碎机能量的 80%，功率 12 EU/t，缓冲不随输入变。期望：铁矿石 480 EU / 40 tick；沙砾 952 EU / 80 tick；缓冲 750 + 960 = 1710。
+- `Round111109GameTests.rotorSpinUpRunAndCoast` — 转子工作时每秒加速 10%（200 tick 到满速，100 tick 到一半），无料时每秒减速 5%；未到满速时只按该比例的 tick 工作，所以每次操作的能量不变。期望：满速时每 40 tick 一个铁矿石、每个 480 EU（400 tick 内 9–11 次）；断料 100 tick 后转速约 0.75。
+- `Round111109GameTests.holdSpeedAndSave` — “保持转速”以 1 EU/t 让空闲转子不减速；转子状态存档。期望：100 tick 耗约 100 EU；NBT `cyclone_speed` = 0.6、`cyclone_hold` = true；不保持时降到约 0.5。
+- `Round111110GameTests.maceratorStatusCodes` — 加工状态码：运行 0、无输入 1、无配方 2、输出满 3、没电 4、被红石关闭 5。
+- `Round111110GameTests.maceratorMenusFeedTheScreen` — 两种粉碎机的菜单从服务端发送状态、每次操作的能量和功指数，槽位按 248×204 的界面排布；保持转速按钮可切换并同步。期望：粉碎机数据 状态 4 / 1191 EU / Wi 252；旋风粉碎机 状态 4 / 480 EU / Wi 127。
+- `Round111111GameTests.exactOverclockTimes` — 所有加工机器的超频按精确公式：n 个超频使一次操作耗时 基准 × 0.7ⁿ（向上取整）。期望：2 个超频时回收机 45 → 23 tick，高级压缩机 75 → 37 tick，方块切割机 900 → 441 tick。
+- `Round111111GameTests.recyclerRunsAtTheExactSpeed` — 带 2 个超频的回收机约 230 tick 完成 10 次操作（9–11 次）。
+- `Round111112GameTests.compressorsRunTheRecipes` — 压缩机按配方写的时间和功率运行：雪球 100 t × 5 EU/t；铁板 → 致密板 400 t × 20 EU/t；没写数值的配方（煤球）用默认 300 t × 2 EU/t；高级压缩机用蓄能器在四分之一时间内做同样的功。期望：压缩机缓冲 600 + 18000；蓄能器 20000。
+- `Round111112GameTests.accumulatorGatesTheStroke` — 高级压缩机的一次冲压要等蓄能器攒够全部能量：存 4000 EU（致密板需 8000）时只充能等待（状态 6），够了以后 100 tick 冲压一次。期望：压力 6.4 MPa，需要 12.8 MPa。
+- `Round111113GameTests.electricFurnaceHeatsUp` — 电炉有炉温：每 tick 升 10 °C，食物从 250 °C 起、矿石从 1000 °C 起才开始加工。期望：加热 50 tick 后 400–600 °C，粗铁未开始（状态 7）而生牛肉已开始；约 210 tick 后出 1 个铁锭。
+- `Round111113GameTests.electricFurnaceCools` — 电炉按牛顿冷却定律降温（时间常数 600 tick）。期望：1000 °C 静置 600 tick 后约 380 °C。
+- `Round111113GameTests.inductionHeatsHoldsAndStops` — 感应炉用最多 64 EU/t 把熔体加热到 1600 °C，满温时只补损耗（约 8 EU/t），远程停止后加热器功耗为 0。期望：从 20 °C 加热 100 tick 到 230–300 °C。
+- `Round111113GameTests.inductionSmeltsAtFullSpeed` — 1600 °C 时感应炉每条通道每 12 tick 冶炼 1 个。期望：60 tick 铁、铜各 5 个（4–6）。
+- `Round111114GameTests.washerRecoversItsWater` — 洗矿机一次洗矿流过配方的水量（粉碎矿石 1000 mB）但回收 80%，净耗 200 mB，逐 tick 抽取。期望：405 tick 完成 1 次；水从 8000 剩约 7800 mB。
+- `Round111114GameTests.washerWaitsForWater` — 只有 100 mB（半次的量）时洗到一半（进度约 200 / 400）就等水，状态 8（缺水）。
+- `Round111114GameTests.centrifugeHeatsToTheRecipe` — 热力离心机只在有活干时加热，达到配方的最低热量就开始（圆石 100 HU，不再是固定的 5000）；空机保持冷态；转子每秒加速 10%。期望：40 tick 后热量 ≥ 100 且在工作；满速时相对离心力约 16097。
+- `Round111115GameTests.metalFormersRunTheRecipeTime` — 两种金属成型机按配方时间运行，高级型用五分之一时间、50 EU/t。期望：轧铁锭 200 t @ 10 EU/t，高级 40 t @ 50 EU/t；铁板 → 外壳 300 t，高级 60 t。
+- `Round111115GameTests.cutterRunsRecipesAndWearsTheBlade` — 方块切割机按配方时间和功率运行，刀片每刀磨损 (材料硬度 ÷ 刀片硬度)²。期望：原木 100 t × 2 EU/t；铜块 150 t × 16 EU/t；铁刀切原木每刀磨损 0.25，4 刀损耗 1 点。
+- `Round111115GameTests.wornBladeBreaks` — 只剩 1 点耐久的铁刀在磨穿的那一刀后断掉，之后状态 9（没有刀片），剩余原木不动（7 个）。
+- `Round111116GameTests.extractorRunsTheRecipe` — 提取机按配方自己的时间和功率运行。期望：沙砾 → 燧石 150 t × 12 EU/t（约 152 tick 出 1 个）；树脂（没写数值）默认 300 t × 2 EU/t。
+- `Round111116GameTests.recyclerCountsTheYield` — 回收机的产出是累计计数而不是随机：12 个圆石恰好出 1 个废料，并留下下一个的一半进度（`yieldCarry` 0.5）。
+- `Round111116GameTests.cannerReportsItsStatus` — 装罐机报告停机原因：空机状态 1（无输入）；有罐没电状态 4。
+- `Round111117GameTests.washerRunsTheRecipe` — 洗矿机按配方自己的时间和功率：粉碎铌矿 200 t × 10 EU/t；粉碎铁矿保持默认 400 t × 16 EU/t。
+- `Round111117GameTests.metalFormerLengthFollowsTheRecipe` — 基础金属成型机的操作时长跟随配方：铁板 → 外壳 300 t，带 2 个超频为 ⌈300 × 0.49⌉ = 147 tick。
+- `Round111117GameTests.cutterTimesMetalBlocksByHardness` — 方块切割机切金属块耗时 150 t × 硬度，16 EU/t。期望：铁块 750 t；黑曜石 1200 t。
+- `Round111163GameTests.sideInputLeavesThroughAHopperBelow` — 物品缓冲器的面规则对齐 IC2：顶面和底面可访问全部 48 个内容槽，所以从侧面送入的物品能被下方的漏斗取出。期望：5 个圆石到漏斗。
+- `Round111163GameTests.topInputLeavesThroughASide` — 从顶面放入的物品在右半边空了之后可以从侧面取出（7 个铁锭）。
+- `Round111163GameTests.aSideEmptiesItsOwnHalfFirst` — 侧面先从自己的（右）半边取，右半边空了才取左半边。期望：先得 4 个铜锭，再得 3 个金锭。
+- `Round111163GameTests.aSideFillsOnlyTheRightHalf` — 侧面只填右半边：右半边（24 组）满了就拒收，顶面还能再收 24 组进左半边。
+- `Round111164GameTests.aComparatorReadsTheItemBuffer` — 比较器读物品缓冲器（同原版容器，升级槽不计）：空 0；有任何物品 1；48 槽半满 8；全满 15。
+- `Round111174GameTests.noPowerOnlyWhenTheEnergyIsShort` — 有输入有配方但尚未运行时：没电才报“电力不足”，有电则报运行（即将开始）。
+- `Round111174GameTests.theMetalFormerGoesOnAfterEachItem` — 金属成型机在出第一个成品的那个 tick 仍处于工作状态（不会停一拍）。
+- `Round111179GameTests.refinedIronBladeCutsTheIronBlock` — 精炼铁刀片可装进方块切割机（IC2 的中档刀片，硬度 5），能切铁块，铁刀片（硬度 2）不能。期望：耐久 256；每刀磨损 1.0；铁刀片状态 9。
+- `Round111251GameTests.theMinerGoesRoundLeavesOutAndComesBack` — 采矿机遇到挖不了的东西会绕行或跳过，之后再回来（铁钻 + OD 扫描器 11×11）：领地保护的矿和水边的矿被跳过，黑曜石后的矿改沿 Z 到达；障碍消失后补挖。期望：跳过 2 个（重载后仍是 2）→ 0；更新标签 `scex_range` = 5。
+- `Round111251GameTests.theMinerSaysWhatIsInItsShaft` — 竖井遇到的每种情况都有名字：没有管道、方块太硬、水、领地；断掉的钻头尖能重新找到。
+- `Round111251GameTests.theAdvancedMinerWaitsForRoomAndLeavesOut` — 高级采矿机输出没空间时等待，挖不了的跳过。
+- `Round111251GameTests.theAdvancedMinerDropsWithoutAContainer` — 旁边没有能接收的容器（MFE 不算）时，战利品掉在地上。
+- `Round111251GameTests.aRouteKeepsItsOrder` — 路线先沿 Z 走，中途存读档后保持；旧版本存的路线先沿 X。
+- `Round111252GameTests.theIronDrillMakesOneStepASecond` / `theDiamondDrillMakesTwoStepsASecond` / `theIridiumDrillMakesFourStepsASecond`（3 个测试）— 采矿机速度取决于钻头：铁钻每秒 1 步，钻石钻 2 步，铱钻 4 步（5 秒内的步数误差 ≤ 1）。
+- `Round111252GameTests.miningGoesBeforeChargingAndLittlePowerOnlySlowsIt` — 采矿先于给工具充电拿电；电力不足只会减速不会停。期望：48 EU/t 下 10 秒 18–21 步、速度 40–60%，全速需要 94–99 EU/t；钻头只拿到它用掉的（≤ 80 EU）。
+- `Round111252GameTests.theAdvancedMinerScansAndThenMinesABlockATick` — 高级采矿机先扫描，然后每 tick 挖 1 个方块、每个 256 EU；3 个超频每 tick 4 个；扫描器只为扫描付费；扫描结果重载后保留。期望：2 秒 40 个（超频后 160 个）；耗电 = 256 × 方块数。
+- `Round111252GameTests.theAdvancedMinerSlowsDownWithLittlePower` — 每 tick 9 个方块需要 2304 EU/t，只有 512 EU/t 时每 tick 2 个并显示 SLOWED（20–25%）。
+- `Round111252GameTests.anOldAdvancedMinerKeepsMiningEverything` — 新机器默认只挖矿石；本版本之前存档的机器继续挖所有方块，从原来的深度（2）接着干。
+- `Round111252GameTests.aPickedUpMinerForgetsItsPlace` — 采矿机“跳过的方块”属于它所在的位置，不随物品带走。
+- `Round111253GameTests.theScanCountsTheOresAndAChoiceLeavesThem` — 扫描按种类统计矿石（石头和深板岩的算一种），计数随开采减少；可逐种勾选不挖；重载保留列表、图像和选择。期望：16 个同步读数；NBT `scex_ores_off` 1 项、`scex_fill_holes` true。
+- `Round111253GameTests.holesAreFilledFromTheContainer` — 打开“填洞”后用容器里的圆石填上挖出的洞；不能放置的地方圆石退回；没有圆石时继续采矿。期望：填 5 个、剩 4 个洞。
+- `Round111253GameTests.theMinerShowsItsLayer` — 采矿机发送正在挖的那一层和该层剩余矿石数（没有管道时 −1；剩 2 → 0）。
+- `Round111254GameTests.theServerTellsWhatTheMinerDoes` — 更新标签告诉客户端钻头、是否工作、钻尖位置和矿石数；这些不进存档。
+- `Round111255GameTests.theRulesOfTheRange` — 采矿机范围规则（纯规则）。
+- `Round111255GameTests.oldMachinesKeepTheirRange` — 新机器取最大范围，更好的扫描器范围更大；旧机器保持原范围直到拖动滑块。
+- `Round111255GameTests.aLargerRangeGoesBackToTheLayersAbove` — 范围小时远处的矿留下；调大后采矿机回到上面的层补挖；范围外的不动。
+- `Round111255GameTests.aSmallerRangeStopsTheRoute` — 范围调小后，通往范围外矿石的路线中止，矿石保留。
+- `Round111255GameTests.aFarOreTakesTwoSteps` — 远处的矿（18 格隧道）耗两倍能量，多用一步时间。
+- `Round111255GameTests.theAdvancedMinerScansTheNewRange` — 高级采矿机在范围变化后自动重新扫描并开采新增部分；范围调小则放弃其余。
+- `Round111256GameTests.theServerSendsFewBlocks` — 高级采矿机特效的网络量有界：每 tick 最多发 8 个已挖和 64 个已发现的方块，单包 < 1 KB；附近没人时什么都不发；编解码往返一致。
+- `Round111256GameTests.theMachineTellsWhatItDoes` — 机器的动作发给客户端而不进存档；不播放原版破坏效果的开采仍然给战利品。
+- `Round111286GameTests.fractionalSpeedIsCarried` — 超频并行：超过每 tick 1 次操作后，机器每 tick 执行精确的操作数（小数部分累计，最多 64）。期望：回收机 40 tick 的总数 = 速率 × 40（±1）。
+- `Round111286GameTests.eachOperationPaysItsShare` — 每次并行操作各付各的：一个 tick 做 64 次就耗 64 倍单次能量。
+- `Round111286GameTests.blockedOperationsAreDropped` — 输出满时这一批中止，做不了的操作不会攒到以后。
+- `Round111286GameTests.recyclerBatchCountsTheYield` — 回收机一 tick 处理 64 个圆石恰好出 8 个废料（与逐个处理相同），进位为 0。
+- `Round111286GameTests.coldFurnaceHeatsBeforeItRunsParallel` — 带 32 个超频的电炉先逐 tick 加热，热了以后才每 tick 冶炼 64 个。
+- `Round111286GameTests.ejectorKeepsUpWithParallel` — 1 个弹出升级跟得上并行的粉碎机：20 tick 后箱子里 ≥ 15 × 64 个沙砾。
+- `Round111286GameTests.fedMaceratorRuns64EveryTick` — 带 32 个超频、每 tick 补料清料的粉碎机每个 tick 都做 64 次，不跳 tick。
+- `Round111287GameTests.energyOfAnOperationStopsRisingPastOneTick` — 超过每 tick 1 次后，单次操作的能量不再上涨（等于“一 tick 长的操作”的能量）；超过每 tick 64 次后再加超频没有变化。期望：20 / 28 / 40 个超频单次能量相同；显示功耗 = 64 × 单次能量。
+- `Round111294GameTests.bufferStopsGrowingPastOneTick` — 超频机器的能量缓冲在超过每 tick 1 次后不再增长（64 和 192 个超频的缓冲基本相同，≤ 64 次操作的能量 + 2000000）。
+- `Round111294GameTests.shrunkBufferKeepsItsEnergy` — 缓冲变小后的旧存档：已有的能量保留，降到新容量以下之前不再进电。
+- `Round111295GameTests.metalFormerBatchMatchesOneAtATime` — 金属成型机一 tick 结算整批并行操作，结果与逐个处理相同。期望：64 个铁板，耗 64 × 单次能量。
+- `Round111295GameTests.overclockedCutterBreaksTheBladeOnTheRightCut` — 只剩 2 点耐久的铁刀片在超频的一个 tick 里切 8 根原木（每刀 0.25）并在第 8 刀断掉（剩 56 根）。
+- `Round111295GameTests.overclockedWasherWashesAsOftenAsItsWaterAllows` — 水只够洗 5 次时，超频洗矿机洗 5 次（矿剩 59），保留余水并等水（状态 8）。
+
+## 6. 流体与管道
+
+- `CoreGameTests.builtinTankVerticalGroupSharesFluid` — 竖直叠放的两个储罐组成一组、共享流体。期望：一次灌入 40000 mB；连通数 2；组容量 64000；下罐 ≤ 32000、上罐 > 0；整组可抽回 40000，抽完为 0。
+- `CoreGameTests.fluidAutomationComponentBudgetAndPersistence` — 流体弹出升级按额度搬运，未结清额度写入 NBT。期望：1 个流体弹出升级每次搬 50 mB（IC2 额度）；源罐 5000 → 4950；NBT 键 `scex_fluid_output_pending`、`scex_fluid_input_pending`。
+- `CoreGameTests.fluidPortGroupAndSidedRouting` — 多罐组按流体类型路由，分面视图只进不出。期望：2 罐各 4000 mB；1500 mB 水只进水罐，岩浆罐为 0；只进视图 drain 为空、容量仍 4000。
+- `CoolantLoopGameTests.fluidUpgradeStacksKeepTheirOwnDirectionsAndRates` — 流体升级每叠有自己的方向和速率，互不串面；抽取按“每叠、每面”额度；流体守恒。期望：`IMachineUpgradeStats.fluidTransferPerStack(n)` 符合表；抽取合计 550 mB；源 + 目标 = 10000。
+- `CoolantLoopGameTests.everyAdjacentExchangerReceivesItsOwnUpgradeBudget` — 每个相邻换热器各拿到自己的升级额度。期望：每个目标 50 mB；源剩 700。
+- `FluidPipeGameTests.allEightVariantsPlaceReloadDropAndRespectAggregateRate` — 8 种流体管道变体：物品堆叠 64、放置保留尺寸、端口只在连接面开、容量和速率按表、不混流体、重载不丢流体、掉落和选取方块保留尺寸/材质、合成配方产量对齐 IC2；多面同时输出不超过总速率且稳定达到额定速率，流体守恒。
+- `FluidPipeGameTests.pipeBalancingAndLegacyStorageRemainCompatible` — 相连管道液量均衡；旧管道方块实体 id 和容量不变、旧存档流体不丢；断开后两端端口关闭、旧 handler 失效。期望：旧管道容量 1000 mB；方块实体 id `mio_icif:pipe_water`；旧存档 700 mB；均衡后两段各 200 mB。
+- `FluidPipeGameTests.passivePortsAndSpillThresholdMatchIc2` — 被动管道没有泵不会自己抽液；溢出阈值对齐 IC2。期望：恰好 1000 mB 不在世界里生成水源，超过 1000 mB 才溢出成水源。
+- `PlayerReportGameTests.fluidRegulatorEmptiesAirCellsOnce` — 流体调节器把压缩空气单元倒成空气 + 空单元，只在输出槽有位置时进行，不凭空造空气。期望：2 个单元 → 2000 mB 空气 + 2 个空单元。
+- `PlayerReportGameTests.fluidRegulatorEmptiesUniversalAirCells` — 装空气的通用单元同样倒空。期望：1000 mB；输出 1 个空的通用单元。
+- `PlayerReportGameTests.drainedStaticCellsBecomeEmptyCells` — 每种固定流体单元都能经流体 capability 抽空并变成空单元。期望：每个抽出 1000 mB。
+- `Round1141FixGameTests.emptyCellIngredientsRefuseAFilledCell` — 配方里要“空单元”的原料只接受真正空的单元，不接受装了冷却液或水的“空单元物品”。期望：这类合成原料 ≥ 26 处。
+- `Round1141FixGameTests.aCoolantCellIsNoEmptyCellInTheGrid` — 冷却液单元 + 水桶合成不出东西；空单元 + 水桶仍合成水单元。
+- `Round1141FixGameTests.onlyAFullCellLeavesAnEmptyCell` — 满的冷却液单元在合成格里留下空单元；已抽空（标记为空）的不留，避免复制单元。
+- `Round1141FixGameTests.addonCannerRecipesTakeOnlyEmptyCells` — 附属模组注册的装罐机配方也只把真正空的单元当罐子用。
+- `Round1153GameTests.pumpClosesAnUncertainRemoval` — 泵存档里遗留的“不确定移除”状态会被关闭，泵不再跨重载永久停转。
+- `Round1157GameTests.pumpSurveysAPool` — 泵勘测池子：3×3 的 9 个岩浆源数出 9 桶（取走一桶后 8），岩浆不自补，比较器读满。期望：计数 8–9；比较器 ≥ 14。
+- `Round1157GameTests.pumpSeesInfiniteWater` — 9 个水源在取走后会自补：池子判定为无限，比较器读 15。
+- `Round1157GameTests.pumpKeepsALevel` — 保留量设为 6 桶（共 9 桶岩浆）时泵抽到剩 6 就停。期望：剩 6 个岩浆源；比较器 = 6/9 × 15 = 10。
+- `Round1157GameTests.pumpDischargesIntoABasin` — 排放模式：管道送来的 3 桶岩浆被倒进空池（先低后近），泵接受管道供液。期望：目标偏移 −1（泵下一层）；收 3000 mB；倒出 3 个岩浆源；罐空。
+- `Round111266GameTests.aRowSharesItsTanks` — 并排的太阳能蒸馏器组成一组、共享水和蒸馏水（叠放的不加入）：管道对任一台灌/抽作用于整组，每秒均衡水位；输入口不收蒸馏水。期望：3 台的组灌入 25000 mB，均衡后每台约 8333；抽出 1500 mB 蒸馏水。
+- `Round111266GameTests.containersUseTheGroupAndBreakingSplitsIt` — 桶在任一台上灌装取用整组的蒸馏水，水桶在组有空间时倒入；拆掉一台后分成各自的组（单台容量 10000）。
+- `Round111266GameTests.theScreenGetsTheGroup` — 界面拿到整组的完整数值（7 台共 70000 mB，超过 short 范围）、组大小 7 和俯视图。
+
+## 7. 热力、蒸汽与冷却回路
+
+- `CoolantLoopGameTests.builtinExchangersReturnCoolantAtRatedHeatOutput` — 内置换热器组成的真实冷却剂回路按额定热输出运转，不缺液、不丢冷却剂、热冷却剂不堆积。期望：回路总量恒为 400 mB；两台各回收热量 ≥ 59000；冷罐 ≥ 380 mB。
+- `CoolantLoopGameTests.closedCoolantLoopDoesNotStarveParallelExchangers` — 闭合冷却回路里并联的换热器不会互相饿死。期望：总量 400 mB 守恒；两台各回收 600000 热；结束时冷罐 400、热罐空。
+- `HeatPortGameTests.heatAdaptersAcceptBothCoreInterfaces` — 热量适配器同时支持两种核心热接口（有/没有限额 getter），不脱离所属热量，已是平台 capability 的对象原样返回。期望：模拟取 40 不变（存 100）；实取 40 → 存 60；之后存 20 时读数 20、`getMaxExtract` 100。
+- `HeatPortGameTests.cachedExchangerHeatPortTracksRefillsAndConductorRemoval` — 换热器缓存的热端口（capability `HEAT_STORAGE_BLOCK`）只在正确的面暴露，跟随补充，另查一次不会复制热量，导热体移除后带宽归零。期望：取 100 → 0；补充后又可取 100；移除后 `getMaxExtract` = 0。
+- `HeatPortGameTests.boilerCountsUnusedHeatExactlyOnce` — 锅炉对没用掉的 HU 只计一次，并从热缓冲扣除。期望：实际值与期望差 < 0.001；热缓冲归 0。
+- `HeatComplexBuilderGameTests.closedLoopProducesPowerWithoutReplenishment` — 整套热力综合体（模板 `loop`，超时 6100 tick）闭环运行不需要补水补冷却剂。期望：冷却剂恒为 10000 mB；反应堆堆温 ≤ 32；发电 > 500000 EU / 1000 tick；各锅炉水量 > 8000 mB。
+- `SteamRepressurizerGameTests.consumesWholeHeatBatchAndAlwaysOutputsOrdinarySteam` — 蒸汽再加压机整批消耗热量，产物始终是普通蒸汽。期望：两个罐各 10000 mB；一批后输入 9000、输出 1000、热 0；之后输出 1020。
+- `SteamRepressurizerGameTests.blocksOnInsufficientOutputSpaceAndPreservesRemainders` — 输出空间不够时阻塞且不报告工作，余量保留。期望：输入 19 / 输出 9985 / 热 3 → 腾出空间后 输入 9 / 输出 10000 / 热 2。
+- `SteamRepressurizerGameTests.allSixFacesDrawOnDemandAndRespectSourceOrientation` — 六个面都按需取热（罐空时不取），且尊重热源朝向。期望：取走 100 HU 产 1000 mB；朝向不对的热源保持 100。
+- `SteamRepressurizerGameTests.fluidPortIsInputOnlyOutputOnlyAndDoesNotAutoEject` — 流体端口：输入罐只进不出（不收水），输出罐只出，没有泵不自动弹出，输出罐不接受过热蒸汽。期望：输出 96 mB 留在罐内，可抽出 96。
+- `SteamRepressurizerGameTests.oldSaveBalancesAndItemsSurviveAndMigrationRunsOnce` — 旧存档的热量、流体和物品保留，旧产物迁移为普通蒸汽且只迁移一次；新机器不再收单元/升级，旧物品可取回；菜单 36 槽、8 个同步数据。期望：热 12352；输出 15000 mB；重载后热仍 12352。
+- `SteamRepressurizerGameTests.realElectricHeatSourceProcessesContinuously` — 接真实电热源时连续处理。期望：100 HU/t；每个采样间隔产 1000；输入罐 = 10000 − 已产量。
+- `SteamRepressurizerGameTests.configurableConversionRatesAreActuallyUsed` — 配置的转换比率确实生效。期望：改比率后输出 20 mB、热 0。
+- `Round19GameTests.steamRepressurizerIsCraftable` — 蒸汽再加压机有合成配方。
+- `Round1106GameTests.heatExchangerTakesHotCoolantBuckets` — 换热器接受桶装的热冷却液。
+- `Round1142GameTests.heatMachinesOpenOnlyTheirFaces` — 11 台热机器只在声明的面收/放热：高炉和发酵机只在正面收热；加热机只在正面放热；蒸汽发生器、再加压机、斯特林动能发生机除正面外都收；高级斯特林发电机和感应炉每个面都收。
+- `Round1142GameTests.aGeneratorBehindABlastFurnaceDoesNotHeatIt` — 固体加热机对着高炉背面找不到接收者，对着正面才行。
+
+## 8. 裂变反应堆
+
+- `CoolantInjectorGameTests.rshRefillsCondensatorsOverEightyFivePercent` — 红石冷却剂注入器（RSH）只给热量超过 85% 的冷凝器回填，每个耗 1 个红石块 + 1000 EU；RSH 不收青金石块。期望：90% 的冷凝器热量 → 0；另两个冷凝器保持 17000 和 95000 不变；剩 1 块冷却剂；剩 47000 EU。
+- `CoolantInjectorGameTests.lzhRefillsLapisCondensatorsThroughAChamber` — 青金石注入器（LZH）隔着反应仓也能回填青金石冷凝器。期望：热量 → 0；剩 2 块。
+- `CoolantInjectorGameTests.lzhFrontAgainstAChamberRefillsBetweenFeeds` — 反应堆进料倍率 16 时，注入器在同一次操作的各次进料之间回填。期望：燃料棒用掉 16 次；操作后冷凝器热量在 (0, 85000)；剩 9 块青金石。
+- `CoolantInjectorGameTests.aSideAgainstTheReactorWorks` — 注入器侧面贴反应堆也工作。期望：热量 → 0；剩 1 块。
+- `CoolantInjectorGameTests.energyFacesAndUpgradesFollowIc2` — 能量面、容量、槽位、可用升级对齐 IC2。期望：朝反应堆的面不接线，其余面可接；容量 48000 EU；13 槽；槽 9 收抽入升级、拒超频升级。
+- `CoolantInjectorGameTests.injectorsSavedBeforeKeepTheirCoolant` — 旧存档（53 个冷却剂槽 + 电池槽）的注入器载入后冷却剂不丢：9 槽放满，其余进“储备”且优先消耗。期望：槽内 576、储备 192；回填一次后储备 191、槽内仍 576。
+- `CoolantInjectorGameTests.breakingDropsTheReserve` — 破坏注入器时储备也掉落。期望：掉 640 个红石块。
+- `ReactorAlignmentGameTests.builtinReactorDistributesHeatInIc2Order` — 内置反应堆按 IC2 顺序把燃料热量分给相邻元件，余数给最后一个。期望：左 1、上 1、下 2；燃料剩 19999；输出 5 EU/t，堆温 0。
+- `ReactorAlignmentGameTests.builtinMoxUsesPostThermalHeatAndPlating` — MOX 按结算后的堆温比例增益，隔板提高最大堆温。期望：堆温 5004 / 最大 12000；输出 13 EU/t；MOX 剩 9999。
+- `ReactorAlignmentGameTests.coolantCannotConvertIntoLeftoverHotWater` / `waterCannotConvertIntoLeftoverHotCoolant`（2 个测试）— 流体反应堆的热罐里残留不匹配的热流体时不转换：冷却液不消耗，热量回到堆体，燃料照常消耗；排空残留后按正确流体和速率恢复。期望：冷罐 2000 不变、热罐 10 mB 不变、堆温 20、燃料 19999；恢复后堆温 0，冷罐减少量 = 热罐增加量。
+- `ReactorAlignmentGameTests.loadedCondensatorRecipeUsesOneFillerPerSlot` — 冷凝器修复配方每个填料槽只算一份（堆叠不多算），预览不改原料，不混用填料，不允许多个冷凝器。期望：LZH 用 1 槽红石 +5000（95000 → 90000），2 槽 +10000，青金石每槽 +40000（→ 55000）；RSH 红石 +10000，RSH 拒青金石。
+- `ReactorBlastGameTests.activeSingleDualQuadAndMoxFuelFollowTheBackupCellWeights` — 反应堆爆炸规模按有效燃料棒数（单/双/四联、MOX）计。期望：半径 = 8 + 4 × 燃料棒数；枯竭燃料不加成（半径 8）。
+- `ReactorBlastGameTests.multiplierCapAndTwoPlatingFactorsActuallyScaleTheBlast` — 倍率、上限和隔板系数影响爆炸。期望：1 棒 × 2 倍 → 半径 48；装满 → 872；上限 45 时 16 倍 → 90；带隔板 → 22、热效应系数 0.95；倍率 0 或上限 0 → disabled。
+- `ReactorBlastGameTests.realOverheatedCycleUsesConfiguredScaleAndAdmitsOneBlast` — 真实过热周期按配置的规模登记恰好一次爆炸，反应堆方块消失，燃料不散落，不重复提交。期望：`powerMillis` 24000；半径 48；辐射区 +1。
+- `ReactorBlastGameTests.fullQueueRetainsTheReactorAndOvershootSurvivesSaveReload` — 爆炸队列满时反应堆和燃料保留、事故锁存为 PENDING，状态跨存读档（含旧格式迁移）保留，重试时按已锁定的强度只爆一次。期望：`powerMillis` 6000；半径 12。
+- `ReactorBlastGameTests.disabledNuclearTerrainKeepsTheOrdinaryLocalMachineAccident` — 关闭核爆地形破坏时反应堆事故退化为普通本地机器事故（效果 LOCAL_MACHINE）：反应堆没了，周围方块完好，不产生落尘。
+- `ReactorBlastGameTests.zeroCoefficientDefersAlreadyArmedAccidentsWithoutConsumingThem` — 系数为 0 时已锁存的事故被推迟而不是被消耗（仍 PENDING，无核效果）。
+- `ReactorBlastGameTests.reactorEllipsoidDoesNotDamageEntitiesOutsideItsVerticalRange` — 反应堆爆炸是压扁的椭球：垂直范围外的实体不受伤，范围内的被清除。
+- `UserReactorLoopGameTests.nineExchangersWithFourFourOneBoilersSustainUserLayout` — 玩家实际布局：真实流体反应堆 + 9 个独立端口 + 9 台液体换热器 + 3 台 221 bar 锅炉（4/4/1 分配）持续运行，不注入冷却液。期望：冷却液总量恒 2000 mB；堆温 ≤ 32；三台锅炉蒸汽 > 600000 / > 600000 / > 10000。
+- `Round19GameTests.reactorFeedRateScalesOutputLinearlyAndHeatSuperLinearly` — 反应堆进料倍率：EU 和燃料消耗线性放大，热量超线性放大，倍率钳制并持久化。期望：上限 16×；1× 时 5 EU/t、4 HU、燃料剩 19999；4× 时 20 EU/t、燃料剩 19996、热量 ≈ 公式值（±1）；NBT `FeedRate` = 4，重载后恢复。
+- `Round20GameTests.generatorReactorTakesNoCoolant` — 发电模式的反应堆没有冷却液罐（液冷已移除），带冷却液罐的旧存档仍能加载（堆温 0）。
+- `Round1104GameTests.reactorRecipes` — 铱中子反射板、含钚的 RTG 燃料靶丸等反应堆配方存在且正确。
+- `Round1104GameTests.heatNeverMeltsReactorParts` — 反应堆高温环境效应不会改变（熔毁）反应堆自己的部件方块。
+- `Round1105GameTests.reactorItemsHaveRecipes` — 反应堆相关物品都有合成配方。
+- `Round1105GameTests.containmentBoxKeepsItems` — 辐射收容箱：不堆叠，菜单 18 + 36 槽，放入的物品保存在物品数据里。
+- `Round1112GameTests.analyzerNamesTheMainCause` — 事故分析器对典型事故给出主因。
+- `Round1112GameTests.incidentLogAndBlackboxItem` — 事故连同黑匣子数据和原因一起存档；掉落的黑匣子物品带事故 id 并能保留。期望：事故 `Type` = local、`Samples` 3 条、`Layout` 54 格、坐标正确；黑匣子掉 1 个。
+- `Round1112GameTests.meltdownWithExplosionsOffIsLogged` — 关闭反应堆爆炸时，过热的反应堆不爆炸，但“被遏制的熔毁”恰好记录 1 次。
+- `Round1116GameTests.injectorReserveIsReturned` — 扳手拆下的冷却剂注入器当合成材料用时返还它的冷却剂储备（`rci_reserve`）。期望：返还 40 个红石块。
+- `Round1119GameTests.reactorLayoutsGiveModelNumbers` — JEI 内置反应堆布局给出的结论和 EU 与反应堆模型一致（误差 < 0.01），完整模拟能看到指南 100 秒模拟看不到的后期熔毁。期望：首次元件熔毁在第 199 周期，堆熔毁在第 280 周期。
+- `Round1136GameTests.finishedLithiumCellStaysAsTritiumAndTheReactorKeepsRunning` — 锂单元在堆里增殖完成后变成氚单元并留在原槽，反应堆不停。期望：燃料 19999 → 19998（连续两个周期都提交）。
+- `Round1136GameTests.finishedIsotopeRodStaysAsReEnrichedUraniumAndTheReactorKeepsRunning` — 同位素棒增殖完成后变成再浓缩铀并留在原槽（0.1.10.38 起），反应堆继续运行。
+- `Round1136GameTests.protonTritiumAndLithiumFollowTheirProfiles` — 燃料档案：EU 系数 3、热系数 1.5 的档案给出 3 倍 EU、1.5 倍热；氚中子源给相邻燃料棒多一个脉冲、每周期衰变 1、产 1 HU；锂单元每脉冲增殖 1 + 堆温/3000、每吸收一个脉冲产 1 HU、不加 EU。期望：单铀棒 5 EU/t、4 HU；质子档案 15 EU/t、6 HU；带中子源 10 EU/t、13 HU；旧的十参数档案系数为 1。
+- `Round1136GameTests.steamVentsTurnTheirHeatIntoSteamWithinWaterAndRoom` — 蒸汽散热片在有水且有空间的范围内把散掉的热变成蒸汽。
+- `Round1136GameTests.steamReactorTakesSteamChambersAndFeedsATurbine` — 蒸汽反应堆接受蒸汽反应仓并给涡轮机供汽。
+- `Round1137GameTests.decayedTritiumRodLeavesAnEmptyFuelRodAndTheReactorKeepsRunning` — 氚棒衰变完（10000 次）后变成空燃料棒留在槽里，反应堆继续运行并发电。期望：燃料 19999 → 19998；EU > 0。
+- `Round1137GameTests.reactorTransformationsComeFromTheReactorTablesAndAreReadable` — JEI “核燃料增殖与衰变”类别的条目来自反应堆的表：每种燃料棒烧尽变成枯竭棒，两种增殖体和氚棒变成各自产物，反应堆能读每个输入输出。期望：烧尽条目 10 个（铀、MOX、质子各 3 种规格 + 八联质子棒）。
+- `Round1137GameTests.steamLayoutsAreSimulatedAsSteamReactors` — 蒸汽反应堆布局按蒸汽堆模拟且不产 EU。期望：双联棒 + 4 个高级蒸汽散热片 960 mB/s；四联棒 + 4 个超频蒸汽散热片 3840 mB/s；电力布局蒸汽 0、约 20 EU/t。
+- `Round1138GameTests.depletedQuadRodStaysInAReactorWalledInByChambers` — 六面都是反应仓的反应堆里，烧尽的四联棒留在原槽（以前会被扔在反应堆自己的位置里而丢失）。期望：6 个仓 → 9 列。
+- `Round1138GameTests.reactorChamberIsAFluidPortOfItsReactor` — 反应仓是所属反应堆的流体端口：泵进仓里的水到达反应堆的液冷。
+- `Round1138GameTests.reactorDeliversMoreThan8192EuPerTick` — 产出 20000 EU/t 的反应堆每 tick 发多个 IV 包（最多 64 个），对能接收的 sink 每 tick 送出超过 8192 EU。期望：`getPacketCount` = 64。
+- `Round1138GameTests.reactorReloadsAFastRateAndFreesAHeldReactor` — 存档里高于 8192 EU/t 的速率能正常加载（20000 保留），旧存档里因此被永久挂起的反应堆被释放。
+- `Round1138GameTests.protonRodEuRisesWithHullHeatLikeMox` — 质子棒类似 MOX，EU 随堆温上升：冷态是铀的 6 倍（每脉冲 30 EU），半热时再 ×3。
+- `Round1138GameTests.protonShardsMakeProtonRodsAndTheOctupleCostsAbout144Plutonium` — 质子碎片合成质子棒；八联质子棒总成本约 144 个钚。
+- `Round1138GameTests.octupleCasingTakesFullQuadRodsAndFeedsTheTransformer` — 八联燃料外壳接受满的四联棒，并能作为分子重组仪的原料。
+- `Round1138GameTests.octupleRodRunsAsTwoQuadsAndStaysWhenSpent` — 八联棒在堆里按两根四联棒运行，烧尽后留在槽里。
+- `Round1139GameTests.moxReactorOfTheReportRunsOnlyWithRedstoneAndSaysWhy` — 玩家反馈的布局：6 个仓的反应堆里 36 根四联 MOX 棒 + 18 个元件换热器，堆温 5567。没有红石信号时不发电并报告状态 1（关）；仓旁放红石块后运行（状态 0）。期望：9 列；约 12391 EU/t（12380–12400）。
+- `Round1139GameTests.moxInFluidModeMakesHotCoolantAndDoublesItsHeat` — 流体模式不产 EU：MOX 在堆温超过最大值一半时产热翻倍，散出的热变成热冷却液；发电模式下同一根棒产 EU 且不翻倍。
+- `Round11521GameTests.scramStopsTheFuelUntilReset` — 反应堆 SCRAM（手动急停）从下一周期起停止燃料并报告状态；复位后恢复。期望：运行 5 EU/t → 急停 0、状态码 5 → 复位后 5。
+- `Round11521GameTests.setpointTripsAndHoldsAboveIt` — 堆温达到设定值的周期会触发急停；堆温降到设定值以下前拒绝复位；设定值和急停状态存档。期望：NBT `scex_scram_setpoint` = 50、`scex_scram_tripped` = true。
+- `Round11521GameTests.controlRoomRecordsTheCycle` — 控制室记录上一周期：单根铀棒产 4 HU 全进堆体，记录最新一项是当前堆温（千分比），EU 为 5。
+- `Round11576GameTests.importExportAndFill` — 反应堆配置卡：导入把反应堆布局写到卡上；导出让它成为另一个反应堆的指引（随反应堆存档）；填充按物品 id 从玩家身上为每个空的指引槽取一个匹配部件（用过的部件也算并保留数据），不动已占用的槽，并报告缺什么；Shift 导出清除指引；卡槽是菜单最后一个槽，关界面时卡片归还。期望：NBT `scex_layout_guide` 4 项；放入 2 个散热片（其中一个带 37 热量保持原样）。
+- `Round11576GameTests.savedGuideFillsAfterLoad` — 存档后的指引在重新加载后仍可用来填充。
+- `Round11576GameTests.steamReactorScreenHasTheCard` — 蒸汽反应堆界面同样有配置卡槽，Shift 点击能取出卡。
+- `Round11576GameTests.sneakUseClearsTheCard` — 潜行使用清空配置卡。
+- `Round11588GameTests.reactorStaysIvUpToTheIvCeiling` — 核反应堆输出不超过 524288 EU/t（64 个 IV 包）时保持 IV 等级（tier 5），IV 线缆照常承载。
+- `Round11588GameTests.reactorMeltsAnIvCableAboveTheIvCeiling` — 输出超过 524288 EU/t 时包变成 LuV（32768 EU，tier 6），IV 线缆会熔断。
+- `Round11588GameTests.reactorSendsUpToItsCapacityPerTick` — 核反应堆每 tick 最多送出自身容量 1000000 EU。
+- `Round111152GameTests.hopperFeedsTheReactorThroughAChamber` — 漏斗可以通过反应仓给核反应堆送料（反应仓和检修舱口转交反应堆的 54 个槽，同 IC2）。期望：反应堆里多 1 个元件。
+
+## 9. 聚变
+
+- `Round11589GameTests.fusionBlocksHaveTheirResources` — 聚变堆（托卡马克）的每个方块都注册了物品、三种语言的名称、方块状态、方块/物品模型和贴图；控制器和端口有朝向，并随结构旋转。
+- `Round11592GameTests.plasmaStartsIgnitesAndBurns` — 等离子体纯模型：启动、点火、燃烧（输入：成形、运行、进料、加热器、回旋加热器、能量、氘、氚、排气、未过热）。
+- `Round11592GameTests.plasmaEndsGentlyOrDisrupts` — 等离子体平稳熄灭或发生破裂的条件。
+- `Round11592GameTests.bestBlanketReachesTwiceMekanismAndStrongerOnesGoPast` — 包层（用裂变堆的周期算法 + 等离子体中子）：基准最佳布局恰好 39200000 EU/t（Mekanism 聚变堆 19.6M FE/t 的 2 倍）；0.1.11.98 起去掉输出上限，更强的布局可以超过。
+- `Round11592GameTests.lithiumBreedsMoreTritiumThanThePlasmaBurns` — 5 个锂单元增殖的氚略多于等离子体消耗的（增殖量在消耗量的 1–1.2 倍之间）。
+- `Round11592GameTests.powerPortVoltageAndStructureTurns` — 电力输出端口的电压等级，以及结构随控制器朝向旋转。
+- `Round11592GameTests.tokamakFormsTurnsAndBreaks` — 托卡马克在世界里成形、可按控制器朝向建造、缺一块就失效。
+- `Round11592GameTests.disruptionSparesTheFirstWallOnlyWithCoolant` — 破裂缓解消耗 1 个冷却单元（0.1.11.94 起，原来是冰）则第一壁的第一列保住；没有则损毁。
+- `Round11593GameTests.fusionPortRecipesUseTheCryostatAndTheNewParts` — 聚变端口配方：每种端口（含电子回旋加热器和中性束注入器）中间是低温恒温器外壳；破裂缓解端口用反应堆冷却剂注入器，低温端口用 60k 冷却单元，排气端口用泵，电子回旋加热器四角各一个线圈。
+- `Round11594GameTests.deuteriumRodIsANeutronSourceThatEndsAsAnEmptyRod` — 氘燃料棒在裂变堆里是中子源，在聚变堆里是燃料，用完变成空燃料棒。
+- `Round11594GameTests.deuteriumComesFromHotWaterThroughTheCentrifugeAndTheCanner` — 氘的产线：热水单元 → 热力离心机 → 不稳定热水单元 → 装罐机（配空燃料棒）。
+- `Round11594GameTests.controllerBurnsDeuteriumRodsAndMitigatesWithCoolantCells` — 控制器消耗氘燃料棒，并用冷却单元做破裂缓解（60k 最佳，冰不再可用）。
+- `Round11594GameTests.meltdownFollowsTheConfig` — 聚变堆熔毁跟随配置：默认爆炸是裂变堆功率上限的 50 倍，倍率 0 时没有，关闭核爆地形破坏时只是本地事故。
+- `Round11594GameTests.structureHasTheMiddleCryoPortAndClosedCornerCoils` — 结构细节：低温端口在中间的管道层，角部线圈在 y = ±2 处闭合，每个线圈方块朝向沿线圈方向。
+- `Round11597GameTests.portsTakeOnlyTheirOwnItems` — 燃料注入端口和破裂缓解端口有自己的槽和界面：管道/漏斗只能把氘、氚燃料棒放进燃料端口、冷却单元放进缓解端口，只能取出空燃料棒。
+- `Round11597GameTests.formedControllerTakesFromThePortsAndGivesTheEmptyRodsBack` — 成形的控制器在自己的槽空时从端口取 1 根燃料棒或 1 个冷却单元，并把空燃料棒还给燃料端口。
+- `Round11598GameTests.fusionOutputHasNoCap` — 聚变堆输出不再封顶（39.2M EU/t 只是参考值和满功率进度的门槛），电力端口最高到 UIV。
+- `Round111133GameTests.reactivityAndScaling` — 等离子体零维功率平衡：Bosch-Hale D-T 反应率；聚变功率与密度平方成正比。
+- `Round111133GameTests.referenceBurnMeetsLawson` — 基准燃烧：16 档进料、15 keV、9800000 EU/t，满足劳森判据。
+- `Round111133GameTests.densityDecidesIgnition` — 密度决定能否点火：低密度无法点火，只能以有限 Q 值被驱动燃烧；一个加热器点不着满密度等离子体，但能点着较稀的，然后升到满密度。
+- `Round111133GameTests.balanceReadoutsSynced` — 功率平衡读数同步到界面。期望：菜单同步值 ≥ 40 个。
+- `Round111134GameTests.limitFormulas` — 运行极限公式：Martin L-H 阈值、Greenwald 密度极限、Troyon β 极限，以及接近极限时的破裂风险。
+- `Round111134GameTests.referenceBurnHasElmsAndHolds` — 基准燃烧处于 H 模并带 ELM，16 档时不破裂，平均功率不变。
+- `Round111134GameTests.heatersAndLimits` — 只有一个加热器时卡在 L 模；20 档进料超出极限会破裂并给出原因。
+- `Round111134GameTests.limitReadouts` — 极限读数和文本同步。期望：菜单同步值 ≥ 45；`MAX_FEED` = 20、`REFERENCE_FEED` = 16。
+- `Round111135GameTests.hybridBlanketFeedsASteamPlant` — 混合包层给蒸汽电厂供热：热量来自 α 份额、中子、锂-6（4.8 / 14.1）和裂变，其中 35% 是输出。期望：示范包层热功率 118400000 EU/t、输出 41440000 EU/t、能量倍增 M ≈ 13.9、每个中子约 1 次裂变。
+- `Round111135GameTests.plantReadouts` — 电厂读数和文本同步。期望：菜单同步值 ≥ 50。
+- `Round111136GameTests.burnFractionAndExhaust` — 燃料循环：燃耗份额 3%，排气把其余的送回（没有排气端口则不回收）。
+- `Round111136GameTests.lithiumBreedsOnePerNeutron` — 锂每个聚变中子增殖 1 单位（第 1 列 5 个锂单元刚好自持，每周期报告增殖的氚）；同位素棒仍是 40。
+- `Round111136GameTests.heavyWaterAndTexts` — 重水取代不稳定热水；燃料读数和文本同步。期望：菜单同步值 ≥ 52。
+- `Round111137GameTests.neonPelletMitigatesInProportion` — 破裂缓解用碎裂弹丸注入（冷冻氖弹丸）；破裂热量与等离子体热能成正比（弱等离子体不损伤第一壁）。
+- `Round111137GameTests.meltdownIsNotNuclearByDefault` — 聚变堆熔毁默认是磁体储能释放 + 污染，而不是核爆（旧的核爆在配置开关后面，默认关）。
+- `Round111138GameTests.fusionConsoleLayout` — 聚变控制台菜单布局（界面 344×252）。期望：54 + 5 + 36 槽；包层网格起点 (8, 18)；燃料和缓解槽 y = 131；玩家物品栏 (91, 170)；快捷栏 y = 228；所有槽都在边框内。
+- `Round111139GameTests.viewportStandsInForBlanketAndVessel` — 诊断观察窗可以替代包层模块或真空室壁（示范结构用 16 个仍成形），但不能替代线圈；控制台在更新标签里把等离子体状态发给客户端。
+- `Round111152GameTests.hopperFeedsTheFusionConsoleFuelOnly` — 漏斗能给聚变控制台的燃料槽送氘燃料棒；氖弹丸被拒（它走缓解端口）。
+
+## 10. 核爆、辐射与落尘
+
+- `CommonConfigGameTests.nuclearBombScaleRetainsLegacyCapsAndRejectsInvalidValues` — 核弹威力系数缩放并保留旧上限，非法系数被拒。期望：`NuclearBlastProfile.calculate(1024,1)` → power 1024 / radius 61；系数 2 → 2048 / 102；系数 0.5 → radius 41；系数 0 → disabled；(1000000,16) → power 1000000 / radius 2000。
+- `CommonConfigGameTests.actualBombAdmissionUsesOnlyItsOwnCoefficient` — 实际核弹只读核弹系数、不读反应堆系数；引爆后方块消失并登记 1 个爆炸任务。期望：power = 1024 × 系数。
+- `CommonConfigGameTests.disabledPlacedAndPrimedBombsDoNotDestroyNearbyTerrain` — 关闭核爆后，放置的和已点燃的核弹都不破坏周围方块、不产生落尘区。
+- `CommonConfigGameTests.globalDisablePausesAndResumesPressureAndFalloutCursors` — 全局关闭时冲击波和落尘的游标暂停，重新开启后继续完成。
+- `NuclearEffectsGameTests.cloudsStayFiniteThroughTheirEntireLifetimeAndRespectDensityCap` — 核爆云模拟：粒子数封顶在 `NuclearCloudSimulation.MAX_PARCELS`，整个生命周期坐标有限，结束时淡出到 alpha 0；密度 0 不分配粒子。
+- `NuclearEffectsGameTests.flashPrecedesTheShockAndTheFarthestListenerReceivesItBeforeExpiry` — 闪光先于冲击波，最远的听者在云结束前收到声音。期望：`flash(0)` = 1、`flash(60)` = 0；`shockRadius(20)` = 45；`shockRadius(LIFETIME − 60)` > 4096；`shake(−1)` = 0、`shake(0)` = 1。
+- `NuclearEffectsGameTests.shieldedSolidBlocksSurviveButFalloutRemovesVegetation` — 暴露的黑曜石不再是绝对屏障（被毁）；基岩不毁且挡住冲击（后面的砖保留）；落尘范围内的植被被清除。
+- `NuclearEffectsGameTests.shieldingIsReadBeforeTerrainAndControlsEntityImpulse` — 实体伤害先按遮挡判定再改地形：暴露的实体被清除，有遮挡的存活。
+- `NuclearEffectsGameTests.negativeCoordinatesUseFloorInsteadOfTruncation` — 负坐标爆心用 floor 而不是截断。
+- `NuclearEffectsGameTests.blastStopsAtUnloadedChunksWithoutLoadingThem` — 爆炸扫描到未加载区块即停，不强制加载。
+- `NuclearEffectsGameTests.zeroPowerDoesNoTerrainWorkAndSurfaceBoundsAreValidated` — 威力为 0 不动地形；落尘坐标溢出被拒。
+- `NuclearEffectsGameTests.laterRaysStillPayForTheWallRemovedByEarlierRays` — 后到的射线仍要为先前射线移除的墙付抗性，弱冲击只打掉第一层，不会连穿两层。
+- `NuclearEffectsGameTests.farUnloadedFalloutRegionsAreSkippedByChunkRatherThanCubicScan` — 半径 2000 的爆炸在未加载区域按区块跳过，不做立方扫描。期望：步数 < 200000。
+- `NuclearEffectsGameTests.primedNukeInAirAdmitsTerrainWorkBeforeDiscard` — 空中点燃的核弹先成功登记地形任务再移除实体。期望：活动爆炸数 +1。
+- `NuclearEffectsGameTests.fullQueueKeepsPrimedPayloadAndRetriesInsteadOfLosingIt` — 爆炸队列满时点燃的核弹保留并重试，不丢弹。期望：实体未移除、引信重置为 20；物品数 1。
+- `NuclearFalloutGameTests.highYieldAndNegativeCoordinatesUseCircularGeometry` — 落尘区域是圆形（含负坐标）：轴向边界为半径 × 1.5，方形的角不算，区块相交判定与实际列一致。
+- `NuclearFalloutGameTests.allConvertibleColumnsAcrossChunkEdgesFormACircle` — 跨区块边界的可转换地表列组成一个圆：圈内土壤被转换、植被清除，圈外保持草方块和矮草。
+- `NuclearFalloutGameTests.leavesFlowersAndWaterloggedPlantsAreRemovedWithoutDestroyingSolidCover` — 落尘清除树叶、花、含水植物和双格植物，不破坏实心遮盖（砖），含水植物移除后水保留，不产生掉落物。
+- `NuclearFalloutGameTests.radiationCannotReachUnprocessedColumnsOrExceedTheReactorVerticalShape` — 辐射区只覆盖已处理完的列；反应堆落尘的垂直范围不使用核弹那种更高的球形。期望：处理完的中心列强度 = 1；上方 3 格不在辐射区。
+- `NuclearFalloutGameTests.missingChunksResumeAfterSaveReloadAndDoNotReplayCompletedColumns` — 未加载区块的落尘足迹跨存档保留，区块加载后继续，已完成的列不重放；不强制加载区块。
+- `NuclearFalloutGameTests.deferredFalloutRetainsProgressWhenTheSharedQueueIsFull` — 共享队列满时被拒的清理不丢待处理列，之后重试完成。
+- `NuclearFalloutGameTests.radiationExpiryDoesNotDiscardPendingTerrainConversion` — 辐射剂量过期不丢弃待完成的地形转换，地形恢复时也不复活过期的辐射区（强度 0）。
+- `NuclearFalloutGameTests.localFogCannotReachCleanGroundDozensOfBlocksAway` — 落尘雾只在本地列生效。期望：`FalloutVisualRange.intensity(0, 1.5, 0)` > 0.8；`(3,0,0)`、`(64,0,0)`、`(0,16,0)`、NaN 均为 0。
+- `NuclearFalloutRoutingGameTests.unavailableFrontChunksCannotStarveFarForwardAndSidewaysExploration` — 前方不可用的区块不会饿死更远和侧向的探索；重试队列不强制加载地形。期望：探索到的区块完成全部 256 列。
+- `NuclearFalloutRoutingGameTests.maximumChargeHandsOffFalloutWithoutScanningTheEntireChunkRectangle` — 最大装药移交落尘时不扫描整个半径 3000 的区块矩形，不强制加载爆心。期望：8 组工业 TNT + 钚的当量 = 104192；步数 < 25000。
+- `NuclearSnowIceGameTests.allSnowAndIceTypesMeltAndUncoverConvertibleGround` — 各种雪和冰都融化（雪 → 空气，冰 → 水）并露出下面可转换的地面，不产生掉落物；非冰冻遮盖下方的冰层也处理。
+- `NuclearSnowIceGameTests.meltingFollowsTheCircularAndVerticalBoundary` — 融化遵守圆形和垂直边界（圈外保留浮冰和雪，上方 5 格的蓝冰不化）。
+- `NuclearSnowIceGameTests.pressureKeepsItsMeltWaterAndNetherHeatEvaporatesIt` — 冲击波不抹掉刚融化的水；下界（ultraWarm）里融化结果是空气而不是水。
+- `NuclearSnowIceGameTests.snowAndIceInMissingChunksResumeAfterSavedFootprintReload` — 未加载区块里的雪和冰在足迹存档重载、区块加载后继续融化并转换地面。
+- `NuclearTerrainSyncGameTests.completedFalloutActuallyUpdatesAClientWatchingNonTickingChunks` — 落尘完成后，观看非 ticking（FULL）区块的客户端确实收到方块更新（`ClientboundSectionBlocksUpdatePacket`），包括融化的冰雪。期望：区块 256 列完成。
+- `NuclearTerrainSyncGameTests.pressureDamageAlsoUpdatesNonTickingVisibleTerrain` — 冲击波破坏同样同步到非 ticking 的可见区块。
+- `NuclearTerrainSyncGameTests.terrainPacketsAreBatchedBoundedAndCarryTheFinalState` — 地形更新包按 section 合并、每次 flush 有上限、携带最终状态。期望：20 个待发 section；一次 flush 发 16 个包，剩 4 个；再 flush 后全部为最终状态。
+- `Round1105GameTests.leadShieldsRadiation` — 铅块屏蔽辐射。期望：无遮挡透过 1.0；1 个铅块 0.1；2 个铅块 0.0；铅 + 黑曜石 0.05。
+- `Round1110GameTests.nuclearWearerGetsRadiation` — 穿戴/携带核物品的生物会受到辐射，不靠逐实体 tick 钩子实现。
+- `Round1136GameTests.nuclearBlastTurnsDeepslateOresIntoIridiumOre` — 核爆区域通过落尘流程把爆炸范围内（此处半径 3）的深层矿石变成深层铱矿石，范围外的矿石不变。
+- `Round1137GameTests.nuclearTransmutationTurnsTwoInTenThousandOres` — 核爆把 0.02% 的深层矿石嬗变成铱矿：判定是爆炸与位置的固定哈希（区块重载后续算结果相同）；概率 1 全变、0 全不变；新爆炸取配置值。期望：1000000 个位置命中 140–260 个；默认概率 0.0002。
+- `Round1141FixGameTests.radiationDamagePushesNobody` — 辐射伤害没有攻击者，带 `minecraft:no_knockback` 标签，不把目标往随机方向推。
+- `Round1141FixGameTests.hazmatBlocksRadioactiveBlocks` — 放射性深板岩方块（辐射等级 3）让旁边的猪得辐射病、虚弱和凋零；穿全套防化服的玩家不受影响。
+- `Round1141FixGameTests.leadShieldsABlastZoneInTheOpen` — 露天的爆炸辐射区（半径 6）里：没遮挡的猪得辐射病；铅墙后和铅屋顶下的猪、穿防化服的玩家不得（取“到爆心连线”和“屋顶线”中较不通透者）。期望：露天透过 1.0；铅墙 0.1；铅顶 0.1。
+
+## 11. 多方块与建造器
+
+- `CoreGameTests.multiblockBuilderLifecycleCallbacks` — 多方块 builder 成形、`onFormed`/`onBroken` 回调、`IMultiblockStructure.find` 按成员方块查到结构、`invalidate` 拆除后查不到。
+- `Round1119GameTests.blueprintsResolve` — 每个内置结构蓝图的方块都能解析，并且有控制器。
+- `Round1119GameTests.blueprintsFormTheirStructures` — 每个多方块蓝图按图建造（每个位置取第一个允许的方块）都能通过其控制器的校验：JEI 和指南里的图与结构检查一致。
+- `Round1119GameTests.reactorAndHeatPlacements` — 反应堆蓝图给出 9 列；带热源的蓝图里热源朝向机器的热端口。
+- `Round1137GameTests.steamReactorPlanBuildsAWorkingReactor` — “蒸汽反应堆”结构图（反应堆为控制器 + 5 个蒸汽反应仓 + 1 台贴着反应堆的涡轮机）按图建出来能工作。期望：反应堆 3 + 5 = 8 列。
+- `Round1139GameTests.steamTunnelFormsAndTurnsSteamIntoEuAndWater` — 蒸汽隧道（IC2 Classic 的大型蒸汽轮机，5×3×3）按 JEI 结构图建成后成形；蒸汽经流体端口进入变成 EU 和水，电力端口作为电源输出。期望：4096 mB 蒸汽一 tick 产 2048 EU（4 步，每步 1024 mB → 512 EU）和 40 mB 水（每 100 mB 1 mB）。
+- `Round1139GameTests.steamTunnelBreaksAtOnceAndRefusesPortsOnEdges` — 拆掉一块外壳隧道立即停并指出缺什么；端口放在棱上被拒；结构补全后重新成形。
+- `Round1139GameTests.steamTunnelPowerPortFeedsTheGrid` — 电力端口旁（隧道外）的 MFSU 被运行中的隧道充电（HV 包）。期望：16000 mB 蒸汽后 MFSU > 2048 EU。
+- `Round1139GameTests.steamTunnelShellBlocksJoinTheirNeighbours` — 外壳方块（外壳和端口）与相邻外壳方块连接（方块状态驱动连接纹理），不与其他方块连接，移除后断开；用 `setBlock` 放置的在下一 tick 连接。
+- `Round1139GameTests.formedSteamTunnelShowsOneFanOnItsFront` — 成形后正面显示一个大风扇：控制器是轮毂（`formed=true`），周围 8 块外壳各显示对应的一片；结构破坏或移除控制器风扇立即消失。
+- `Round1139GameTests.runningSteamTunnelSpinsItsFan` — 运行时控制器为活动状态、8 片风扇旋转；蒸汽用完 2 秒后停转。
+- `Round1139GameTests.steamTunnelBufferFollowsIc2Classic` — IC2 Classic 的缓冲规则：10000 EU 缓冲还放得下一步（512 EU）就运行，并把蒸汽允许的步数全做完。期望：9000 EU + 4096 mB → 11048 EU（和 40 mB 水）；9600 EU 时等待，蒸汽保持 1024 mB。
+- `Round1139GameTests.steamTunnelFluidPortTakesFluidUpgrades` — 流体端口打开流体反应堆端口的菜单，槽里只收流体弹出/流体抽入升级；装抽入升级后从相邻储罐抽蒸汽。
+- `Round1141GameTests.threeIronRotorsRaiseEveryStep` — 蒸汽涡轮转子给每步（1024 mB 蒸汽）加各自等级的 EU：青铜 +32、铁 +64、精炼铁 +80、钛 +96、铱 +128、下界合金 +160。期望：3 个铁转子每步 704 EU；4096 mB → 2816 EU。
+- `Round1141GameTests.mixedRotorTiersAddUp` — 不同等级的转子叠加。期望：青铜 + 钛 + 下界合金 = 512 + 32 + 96 + 160 = 800 EU/步；4096 mB → 3200 EU。
+- `Round1141GameTests.otherBlocksInsideStopTheTunnel` — 隧道内部有别的方块就停并指出；换成转子后重新成形。期望：铁 + 下界合金转子每步 736 EU。
+- `Round1141GameTests.removingARotorLowersTheBonusAtOnce` — 移除转子立即降低加成。期望：704 → 640 → 没有转子 512 EU/步。
+- `Round1141GameTests.onePowerPortCarriesTheFullOutput` — 3 个下界合金转子（每步 992 EU，3968 EU/t）时，一个电力端口每 tick 发 8 个 HV 包、4096 EU。
+- `Round1141GameTests.fullSteamFeedGivesTheFullOutput` — 每 tick 喂 4096 mB 蒸汽 + 3 个下界合金转子：平均 3968 EU/t，用汽 4096 mB/t，不等待（`waitReason` 0）。
+- `Round1141GameTests.aTunnelWithoutSteamSaysSo` — 没蒸汽时等待原因为 1（蒸汽）。
+- `Round1141GameTests.aTunnelWithAFullBufferSaysSo` — 缓冲和电力端口都满时等待原因为 2（缓冲）。
+- `Round1141GameTests.rotorsFaceAllSixDirections` — 转子朝向放置它的玩家，六个方向都可以；竖直朝上的转子轮廓是竖直的，在隧道里同样计数（铁转子 576 EU/步）。
+- `Round1141GameTests.rotorRecipesDoNotClashWithKineticRotors` — 四片叶片绕轴摆成 X 形是蒸汽转子唯一的配方；同样零件摆成十字形是动能转子的配方，不再冲突。
+- `Round1141GameTests.everyRotorTierHasRecipesAndAssets` — 每个等级的转子都有合成配方（下界合金：由铱转子锻造）、方块状态、方块/物品模型和贴图。
+- `Round1153GameTests.builderChargesWhatABlockHolds` — 蓝图建造器按方块实际包含的数量收材料。期望：4 根蜡烛收 4、3 个海泡菜 3、4 个海龟蛋 4、4 片粉红花簇 4、6 层雪 6；普通方块 1。
+- `Round1153GameTests.builderRebuildsOnceAfterABurst` — 连续点击旋转时，蓝图建造器的方案在短暂停顿后只重建一次。
+- `Round111182GameTests.uploadedBlueprintIsKeptAndLoaded` — 从玩家电脑上传蓝图（蓝图建造器的上传按钮）：分片按顺序到达，校验哈希后读成蓝图，存进玩家的上传文件夹并由建造器加载；同一文件不重复发送；非法文件名、超大文件、乱序分片、不是蓝图的文件都被拒且不留存。
+- `Round111184GameTests.builderPlanPartsMatchThePlan` — 蓝图建造器发给客户端的方块全息图方案：没有方案时发 1 个空分片；加载方案后版本号递增，各分片里的方块（相对最低角的位置 + 方块状态 id）与方案完全一致。
+- `Round111184GameTests.farPlanIsReady` — 距离限制已取消：偏移 100 格之外（旧上限 64）的蓝图是“就绪”（status 1）而不是“太远”，方块位置按偏移计算（offset 101）。
+- `Round111187GameTests.infiniteInterfaceGivesWithoutEnd` — 无限军械库材料接口无限提供任何材料（不消耗、没有界面、没有物品 handler），但不提供空气。期望：每次取 12 个橡木板，无组件。
+- `Round111187GameTests.builderBuildsFromTheInfiniteInterface` — 附近只有无限接口的建造器能建完蓝图（status 2 → 4），没有剩余材料需要送回。
+- `Round111187GameTests.aBlueprintHasNoBlockLimit` — 蓝图没有方块数上限：1030 × 1 × 1020 = 1050600 个方块（旧上限 1048576）的 litematic 能完整读入。
+- `Round111187GameTests.hologramPartsKeepFarPositions` — 全息图分片能保持相距上万格的位置（13000 格宽的方案分 2 片，每个方块位置和状态正确）。
+- `Round111188GameTests.builtFluidPipesKeepTheirJoins` — 建造器建出的青铜流体管道保持图纸上的连接（端口是开的），方块实体 tick 之后仍保持。
+- `Round111188GameTests.turnedBlueprintsTurnOwnBlocks` — 旋转或镜像的蓝图也会旋转本模组的机器和管道；原版方块照旧旋转。
+- `Round111188GameTests.multiblockStructuresBecomeBlueprints` — 每个多方块结构都可以变成蓝图供建造器使用。期望：结构 ≥ 11 种；托卡马克里电力端口 1、低温端口 1、NBI 端口 2、控制器 1；TESU 输入/输出端口各 4、电芯 189；蒸汽隧道方案 42 个方块。
+- `Round111189GameTests.blocksInTheWayAreTakenOut` — 蓝图建造器会移除挡路的方块并建上图纸的方块；带方块实体的方块（箱子）保留并计为“受阻”。期望：完成（status 4）；cleared 1；obstructed ≥ 1。
+- `Round111189GameTests.theCheckBuildsWhatWentMissing` — 建完最后一块后再检查一遍，把期间丢失的方块补上；建完后再次启动也会再检查。期望：`checkPasses` ≥ 2。
+
+## 12. 物流与交换（交易所、期货、悬赏）
+
+- `Round32GameTests.futuresCommoditiesComeFromDatapacks` — 期货商品来自数据包，带周期和解锁字段，可用 remove 删除条目。期望：商品 ≥ 50 种；钻石 `period_days` = 3（第 6 天重新定价、第 7 天不）。
+- `Round1116GameTests.onlyTheCoinStacksAbove99` — 只有 SI 硬币能堆叠超过 99，且只在保留大堆叠的容器里（原版容器和 SI 储物箱）。期望：硬币在普通容器/槽里 9999；石头 64、末影珍珠 16 不变；`max_stack_size` 500 的旧物品堆上限 99；上限 16 的容器里硬币 16；其他模组的容器里 99。
+- `Round1116GameTests.storageBoxKeepsACoinStack` — SI 储物箱经菜单槽放入 9999 硬币不被截断；石头仍是 64。
+- `Round1116GameTests.coinStackSavesAndLoads` — 玩家物品栏里硬币一格可放 9999；9999 的硬币堆存读档保留；带 `max_stack_size` 500 的旧物品堆仍能加载。期望：9000 硬币占 1 格。
+- `Round1120GameTests.marketIsServerWideWithPlayerCounters` — 期货市场全服一个（下界读主世界的市场）；每个玩家的日计数随市场日滚动清零。期望：玩家成交量 5、系统买入 7 → 换日后都是 0。
+- `Round1120GameTests.marketQuotes` — 报价：买卖各加减一半价差；预算让后面的卖出价走低，并拒绝超出预算的卖出。期望：`buyCost(100, 64, 0.06)` = 6592；`sellPayout(100, 64, 0.06, 0, 0, 0.3)` = 6208；超预算返回 −1。
+- `Round1121GameTests.listingTradesBetweenPlayersWithEscrow` — 交易所玩家挂单：卖单托管物品；后来的买单按挂单价成交，买方付该价，卖方扣手续费后收到邮箱；不能与自己的单成交；撤单的剩余部分回邮箱；管理员审计能看到这对交易。期望：买方得 3 个；挂单剩余 1 个。
+- `Round1121GameTests.marketCommissionStocksTheTreasury` — 市场自己的收购委托开着时不出售该物品；交付进入国库，硬币奖励铸入账本。期望：委托期间供应 0；奖励 40 硬币。
+- `Round1121GameTests.futuresHoldTheirCollateral` — 开期货合约从物品栏扣保证金（合约价 × 数量）；做空价低于做多价。
+- `Round1121GameTests.exchangeDataRoundTrip` — 交易所存档数据完整：存 → 读 → 再存得到相同的标签。
+- `Round1121GameTests.panelViewCodec` — 面板视图编解码往返一致、不剩字节；声称行数超限的恶意视图被拒。
+- `Round1121GameTests.craftDepthFollowsRecipes` — 合成深度跟随配方：木板比原木深；活塞至少 2 步。
+- `Round1125GameTests.bulkSaleFollowsTheSellDepth` — 向市场卖出按两级卖出深度曲线定价，不再有每日限量：一次卖 300 个，高于限价的都卖出，收入是曲线的闭式解，并计入当日成交量、卖压和国库。期望：卖出 > 100 个。
+- `Round1125GameTests.buyingHasItsOwnLimit` — 买入有单独的限额，默认无限（`Integer.MAX_VALUE`）。
+- `Round1125GameTests.sellBoxSellsNowAndAtTheAuction` — 出售箱：普通商品堆立即按曲线卖出，改名的物品堆保留；也可提交到每日拍卖，单独卖家的拍卖估价等于即时卖出价，清算后钱进邮箱。期望：拍卖单数量 50；估价与即时价差 ≤ 1；卖压 +50。
+- `Round1125GameTests.auctionPaysEqualSellersTheSame` — 两个玩家向拍卖提交相同数量：清算付给两人一样多，且都不高于单独即时卖出的价格。
+- `Round1125GameTests.sellPageSlots` — 出售页菜单槽位：机器槽 1 + 出售箱 18 + 物品栏 36 + 结算槽 1；“填充”只移主物品栏里可卖的堆（不动快捷栏和其他物品）；关闭后箱内物品回物品栏。期望：共 56 槽；填充移入 20 个。
+- `Round1125GameTests.sellStateRoundTrip` — 卖压、当日成交量、额度和拍卖单跨存读档保留。期望：卖压 123.5；当日量 40；额度 1234；拍卖单 minPercent 40 / 数量 77。
+- `Round1125GameTests.industrialGoodsAndRecipeFixes` — 工业品类商品带各自的深度和周期加载；粗矿从不进口；曲奇价格等于原料价值；两个会倍增物品的配方已修。期望：深度 玩家 64 / 全服 256；粗铁进口 0；曲奇基础价 11；锡罐配方原料数 2；楼梯还原 4 个石英。
+- `Round1125GameTests.arbitrageAuditFindsLoopsAndCycles` — 套利审计能找出倍增物品的配方对，以及“买入-加工-卖出”有利润的回路。期望：找到 1 个回路，利润 30.0。
+- `Round1125GameTests.operatorToolsAnswer` — 管理员工具（simulate / arbitrage / calibrate / ledger 命令）都有输出；simulate 里单独卖家的拍卖估价等于即时价。
+- `Round1126GameTests.apiBountyIsDeliveredAndPaid` — 通过公共 API 发布系统悬赏（`BountySpec`），从物品栏交付，奖励发到物品栏 / 邮箱 / UU 账户，触发完成事件。期望：500 硬币；100 UU 物质。
+- `Round1126GameTests.postingEventChangesOrCancels` — 悬赏发布事件可以取消悬赏（返回 −1）或修改奖励和天数。
+- `Round1126GameTests.supplyBlockAndReservedRewards` — 普通悬赏需要某商品时，市场卖它的价格不低于悬赏的单价；预留的国库奖励在取消时退回。期望：价格下限 ≥ 10；国库 10 → 预留 4 后 6 → 取消后 10。
+- `Round1126GameTests.weeklyCapRefusesMadeRewards` — 特殊悬赏的奖励超过“每周制造物上限”时不予发布（返回 −1）。
+- `Round1126GameTests.shippedTablesLoad` — 随包的 `si_exchange` 悬赏表和奖池无错加载，可按 id 发布。期望：metals 表是 ADVANCED 等级、3 项需求。
+- `Round1126GameTests.bountySaveRoundTrip` — 带贡献记录的悬赏和金库跨存读档保留。期望：贡献 10；金库里鞘翅 3。
+- `Round1126GameTests.apiLedgerReasons` — 通过 API 存入和取出的硬币按原因码记入账本。期望：存 250 → 邮箱 250；账本里 `test:quest` 存入 ≥ 250、`test:shop` 取出 ≥ 250。
+- `Round1127GameTests.settlementSellsFromAShulkerBox` — 结算槽：潜影盒里的商品按曲线价卖出，其他物品留在盒里；潜影盒被识别为物品容器（kind 1）。
+- `Round1127GameTests.settlementDeliversToABounty` — 潜影盒里的普通物品可交付给系统悬赏，奖励归玩家。期望：10 个圆石交 8 个剩 2 个；奖励 300 硬币。
+- `Round1127GameTests.settlementBuysIntoTheContainer` — 购买的物品进入容器（不进物品栏），用玩家携带的硬币付款。期望：盒内 4 个。
+- `Round1127GameTests.terminalBuffersForPipes` — 交易终端对管道的规则：物品 handler 36 槽；管道只能往出售缓冲放商品（非商品被拒）、不能往输出缓冲放、只能从输出缓冲取。
+- `Round1127GameTests.terminalRunsTheAuctionForAnOfflineOwner` — 主人离线时，终端的拍卖卖单把缓冲里超出保留量的部分并入主人的每日拍卖单；即时订单等主人上线。期望：拍卖单 70；缓冲保留 10。
+- `Round1127GameTests.terminalAccessAndBreaking` — 终端访问等级：主人 4、名单内玩家 2、陌生人 0；破坏终端时缓冲内容寄到主人邮箱。期望：邮箱收到 23 个。
+- `Round1128GameTests.uuBoardTradesBetweenPlayers` — 硬币 ↔ UU 交易板：卖单把 UU 物质冻结在账户上，成交后 UU 转给买方，硬币扣手续费给卖方；市场本身不参与。期望：500 mB；买方付 1500；卖方得 1485（1% 手续费）。
+- `Round1128GameTests.uuBoardCancelGivesUuBack` — 撤销交易板卖单后 UU 物质退回账户（700 mB）。
+- `Round1128GameTests.scrapSinkKeepsTheCoins` — 出售箱开启“废料回收”时硬币收入与不开时相同，卖不掉的部分按回收机的比率变成产物。
+- `Round1128GameTests.stabilizerLowersTheDepths` — 开启稳定器后，一周高于目标会降低系数和曲线深度。期望：系数在 [0.5, 1.0)，市场的 `depthFactor` 等于它。
+- `Round1128GameTests.cardsDelegateAndRevoke` — ID 卡：委托卡让持有者在签发者的终端拿到对应等级（2），被改过的卡无效，吊销后失效；个人卡只对持有者有效。
+- `Round1129GameTests.coinAccountPaysAndReceives` — 硬币账户：普通模式付款先扣物品栏再扣账户，银行模式相反；存入、取出、银行模式下收入进账户、Collect 取回。期望（依次）：物品栏 0 / 账户 2100 → 银行模式付款后 400 / 1100 → 收入后 400 / 1877 → 全部存入 0 / 2277 → 取 500 后 500 / 1777 → 退出银行模式 Collect 后 2277 / 0；超过两者之和的付款被拒。
+- `Round1129GameTests.sellBoxSellsAtTheMinimum` — 出售箱设最低价 90%：只卖出价格不低于最低价的那部分（Q* 个），一次结算，其余留在箱里。
+- `Round1129GameTests.terminalOrderPercentMinimum` — 终端卖单的百分比最低价被保留，并按出价的该百分比成交。
+- `Round1129GameTests.viewCarriesCurvesAndBankMode` — 面板视图携带所选市场的曲线和银行模式标志，编解码往返一致、不剩字节。
+- `Round1133GameTests.marketDayRules` — 市场日规则：世界日期被往回调只算过了一天，往前调按实际天数；修复取最新的记录戳；平移保留旧记录。期望：`next(100, 40, 43)` = 103；`next(100, 40, 2)` = 101；`next(100, 40, 40)` = 100；`repaired(12, 299)` = 299；`shift(15, 12, 12, 299)` = 302。
+- `Round1133GameTests.commissionLots` — 委托按“批”结算，每批付整数个奖励物品；交付取整批或剩下的全部；硬币奖励不限批。期望：64 个换 16 个奖励 → 每批 4 个、每批 1 个奖励；`take(10, 64, 4)` = 8。
+- `Round1133GameTests.bountyStacks` — 悬赏数量的堆叠规则：不可堆叠的物品跳过（−1），堆叠小于 64 的最多要 2 组（16 → 32），表格最多 8 格（堆叠 1 → 8，堆叠 16 → 128）。
+- `Round1133GameTests.saleUnderBand` — 数据包商品的即时卖出可以指定低于价格带的限价；挂单和买入不行。
+- `Round1133GameTests.repairIsIdle` — 加载后市场日不落后于任何记录，第二次修复不做任何改动（changed 假、moved 0）。
+- `Round1134GameTests.pacingRules` — 悬赏节奏规则。期望：工作量天数 4000 → 1、8000 → 2、64000 → 5；普通悬赏 3–7 天；加急奖金 15% / 5% / 0%；领取到期日 +1 或当天；4 人时普通悬赏 8–10 个、40 人时 16–18 个；补充等待 1 人 7200 tick、2 人 4800、20 人 1200；刷新费 500 / 3000 / 第 4 次不可（−1）。
+- `Round1134GameTests.boardClaims` — 悬赏板领取：各种拒绝情形、只能延期一天一次、放弃后的禁令、队伍交付、缺席领取者被释放。期望：领取后到期日 15；延期后 12 且 `extended`；第 13 天释放 1 个。
+- `Round1134GameTests.bidPrices` — 随包商品的收购价加载；悬赏对商品的估值介于收购价和卖出价之间。期望：碳板基础价 300 / 收购价 60；精炼铁 400 / 205；没有 bid_price 的比率为 1；`bidUnit(300, 0.06, 0.2)` = 58.2。
+- `Round1134GameTests.paceAndSave` — 服务器的悬赏节奏（测试里没有在线玩家）以及领取、刷新、发布记录、见过的玩家都能存档（稀有度 RARE、加急 10、serial 12、`lastPostTick` 4321）。
+- `Round1135GameTests.hoursReserveShopRules` — 委托时长、国库储备和玩家商店规则。期望：时长钳到 1..168（或 24）小时；1 小时 = 72000 tick；步进 24 → 48 / 12；储备上限 `cap(4, 6, 4000, 1.15)` = 772800；打包价上限 999999999、单位上限 1000000；商店 30 天不活动解散。
+- `Round1135GameTests.processingBids` — 随包的加工品收购价：`made_from`、不高于原料卖价的上限、粗矿只能卖给市场。期望：精炼铁收购价 205。
+- `Round1135GameTests.reserveFlow` — 手续费进储备直到上限，悬赏硬币从储备出，账本各列和流通量正确。期望：手续费 1000 留存；1500 的悬赏用掉储备里的 1000；当日 `reserveIn` 1010、`reserveOut` 1000、`burned` 40；created 1000 / destroyed 1050 / circulation −50。
+- `Round1135GameTests.saveRoundTrip` — 订单和委托的结束 tick、储备、静默玩家、运行天数和一个商店跨存档保留（储备 4321；运行 17 天；商店主 Alice；报价 16 个 / 3000 / 库存 4）。
+- `Round1136GameTests.marketAcceptsItemsOfTheSameMaterialTag` — 悬赏和委托接受与所需物品共享“材料标签”的物品：先取所需物品本身；改过名的物品堆不算；`c:ingots` 这类宽泛父标签不算材料标签。期望：接受 5 个。
+- `Round1138GameTests.basicMachinesTradeOnTheFuturesMarket` — 基础机器是市场商品（可买卖，也会出现在悬赏里）；`made_from` 只列市场商品，收购价低于材料成本、基础价高于材料成本。
+- `Round1138GameTests.portableTraderServesThePanelForItsDataPlan` — 便携期货交易器购买数据套餐后（200 硬币 / 30 个市场日，每期一次）以自身为宿主提供期货面板，每次成功操作的手续费从它的电量里付，自己所在的槽位固定。
+- `Round1138GameTests.marketDayAdvancesWithoutAFuturesMachine` — 世界里没有期货机器时市场日也照常推进。
+- `Round1142ExchangeGameTests.basicTradeBoxAuctionsForItsOwner` — 基础交易箱从管道接收商品（只收商品、不能取出）并放进主人的每日拍卖。期望：27 槽；40 个进入拍卖单；最低价 50%。
+- `Round1142ExchangeGameTests.upgradeKitKeepsTheBox` — 升级套件把已放置的基础交易箱变成高级箱，内容、主人和设置保留。期望：54 槽；槽 3 里的 17 个不动；百分比 35。
+- `Round1142ExchangeGameTests.advancedTradeBoxFilterReturnsMailbox` — 高级交易箱：过滤器、退货槽（管道可取出）、拍卖；破坏时内容寄到主人邮箱。期望：54 + 9 槽；过滤的商品 20 个进拍卖；其余 9 个进退货槽；邮箱收到 4 个。
+- `Round1142ExchangeGameTests.futuresRowsAndCaps` — 期货上限：16 行、单笔上限、多人服务器的未平仓保证金上限。期望：`MAX_ROWS` = `MAX_POSITIONS` = 16；`maxQuantity(70)` = 14285、`maxQuantity(976)` = 1024。
+- `Round1142ExchangeGameTests.wealthRanking` — 财富榜：按总资产排名，可隐藏名字，有每周类别和命令。
+- `Round1142ExchangeGameTests.shopUpkeepPerPeriod` — 商店每个周期（24 小时 = 1728000 tick）付一次维护费，每店最多 60 硬币由各报价分摊；旧版本的商店先不收。期望：12 个报价付 60（不是 120）；7 个报价分摊 60（9,9,9,9,8,8,8），只有 20 硬币时付 2 个、暂停 5 个。
+- `Round1142ExchangeGameTests.tradeBoxRecipes` — 交易箱、升级套件和交易终端（由高级交易箱制作）的配方存在。
+- `Round1143ExchangeGameTests.bondPurchaseExitAndMaturity` — 国库债券：购买冻结本金；提前退出扣 2%；到期利息优先从储备支付。期望：全服上限 = 货币供应 40000000 的 25% = 10000000；买 100 单位付 100000；提前退出拿回 98000；到期付 本金 10000 + 利息（28 天，80–800）。
+- `Round1143ExchangeGameTests.bondCaps` — 债券上限：玩家上限 1000000、全服上限 25%（货币供应没有估计值前不卖）；硬币不够买不了（999 硬币买不到 1 个单位）。
+- `Round1143ExchangeGameTests.fundSubscribeCancelRedeem` — 国库基金：认购立即付款、下一个市场日成份额；可取消退款；赎回提前 7 个市场日登记，扣 1% 支付。期望：认购 50 单位付 50000；赎回 20 单位到账 19800。
+- `Round1143ExchangeGameTests.fundLossAndProfitWeeks` — 亏损周从本金里扣投资者份额、不付钱；盈利周把一半利润作为新铸硬币分红；两周都记入历史。
+- `Round1143ExchangeGameTests.treasuryResults` — 国库已实现盈亏的各项：高于/低于成本卖出库存、进口溢价、作为悬赏奖励付出的物品、未付的预留退回。期望：`SALE_PROFIT` 500；`IMPORT_FEE` 33。
+- `Round1143ExchangeGameTests.rankingCommandsSettings` — 财富榜的第 6 部分（债券）、两个命令、设置默认值和数据包 id。期望：`PARTS` = 6；`BOND_BUY` 36、`BOND_EXIT` 37、`FUND_SUBSCRIBE` 38、`FUND_CANCEL` 39。
+- `Round1143ExchangeGameTests.bondsAllWindows` — `bonds all` 的时间窗口：“未来 7 个市场日到期”是今天之后的 7 天，“过去 7 天的利息”是今天和之前 6 天。
+- `Round1153GameTests.exchangeRefundsInTheOldCurrency` — 市场更换货币时，挂着的订单按旧货币退款。
+- `Round1153GameTests.futuresMenuPagesWithTheServerValue` — 期货菜单翻页使用服务端的页码值。
+
+## 13. 作物
+
+- `CropWashingGameTests.flowingWaterWashesAPlantedRackIntoTwoSeedBags` — 流水冲掉种有作物的作物架，只掉 2 个带属性的种子袋。期望：小麦，growth 10 / gain 5 / resistance 3，已扫描；恰好 2 袋。
+- `CropWashingGameTests.waterEmptiedIntoAnUpgradedRackWashesItToo` — 往升级作物架里倒水同样冲掉，掉 2 个种子袋。
+- `CropWashingGameTests.anEmptyRackWashesAwayAsBefore` — 空作物架被水冲走只掉作物架（`crop/stick`），不掉种子袋。
+- `CropWashingGameTests.wateringWithACellOnlyHydrates` — 用水单元浇水只增加作物水分，不掉任何物品。
+- `CropAudit181GameTests.soilNutrientsCountDirtUnderTheFarmland` — 土壤养分统计耕地下方（below 2..4）的泥土。期望：3 块泥土 +3 养分。
+- `CropAudit181GameTests.upgradedStickShowsTheCrossingState` — 升级作物架的 CROSSING 方块状态正确设置。
+- `CropAudit181GameTests.weedInvasionResetsTheOldPlant` — 杂草入侵后变成全新的杂草。期望：阶段 1；生长/产量/抗性 = 0；无生长点、无杂交标记。
+- `CropAudit181GameTests.harvesterKeepsDropsWhenStorageIsFull` — 收割机存储满时把掉落物留在 pending 列表，不洒到世界；腾出空间后 pending 清零。
+- `CropScanner182GameTests.scannerAnalyzesEveryGridSlotInParallel` — 次世代作物扫描仪并行分析所有格子，整叠一次分析，已分析的不再耗电，关闭菜单后内容保存。期望：容量 4000000 EU、充电速率 2048；扫描等级 0 → 4；一叠 8 个整叠完成；耗电 = `ScannerMath` 给出的精确值。
+- `CropScanner182GameTests.overclockersSpeedUpTheScanAndRaiseThePower` — 超频升级：时间 ×0.7ⁿ，功率 ×1.6ⁿ。期望：2 个超频 → 20 tick；耗电 = `ScannerMath.analysisTotalEu(1, 2)`。
+- `CropScanner182GameTests.breedingResearchUnlocksAndGivesTheSelectedTarget` — 育种研究：未付成本不能解锁，解锁消耗铱板等成本；产物是选中的目标作物，属性取双亲平均；双亲各留 1 个。期望：产物扫描等级 4；growth 11 / gain 11 / resistance 6；耗电 = `ScannerMath.researchTotalEu(cost, BREED_POWER, 0)`。
+- `CropScanner182GameTests.geneEditingSetsTheTargetAndUsesTheCatalyst` — 基因编辑：需解锁、需 UU 催化剂，结果精确等于目标。期望：growth 13 / gain 10 / resistance 10；每提升 3 点耗 1 个 UU 物质。
+- `CropScanner182GameTests.manualHarvestGivesTheDropsToThePlayer` — 右键收获把掉落物直接给玩家，作物回到收获后阶段。期望：小麦 ≥ 1。
+- `CropScanner182GameTests.brokenCrossingBaseReturnsBothSticks` — 破坏杂交基座返还 2 根作物架。
+- `CropScanner182GameTests.tendedHighTraitCropHasNoPenalty` — 作物监护机的照料加成抵消 10/10/10 一级作物在贫瘠环境的惩罚。期望：`CropGrowthMath.penalty` = 0；`growthPoints(100, …)` ≥ 150。
+- `CropAlignmentGameTests.crossingAndSuppliesUseRealBlockInteractions` — 用真实方块交互：第二根作物架建立杂交基座（不接受普通种子）；手动施肥不封顶在 100；Weed-EX 每次一剂；花当基础种子要 4 朵。期望：新作物水/养分 = 0；施肥后养分 199；Weed-EX 50 → 100，罐耐久损耗 1 → 2；3 朵花种不下，4 朵恰好消耗 4 朵。
+- `CropAlignmentGameTests.weedExPreventsInvasionUntilItsReserveIsSpent` — Weed-EX 储备用完前挡住杂草入侵；储备归 0 后零抗性作物被杂草取代。
+- `CropAlignmentGameTests.growthRunsOncePer256Ticks` — 作物生长每 256 tick 结算一次。期望：边界前 progress 0、水 150；过边界后 progress > 0、水 149、养分 149。
+- `CropAlignmentGameTests.rootsAndSpecialTickCannotBypassStageProgression` — 金属作物的根穿过耕地找到铁块，但不能跨空气；地狱疣的特殊 tick 不丢掉正常阶段推进；资源每周期只衰减一次。期望：阶段 2、progress 0；水 199、养分 198。
+- `CropAlignmentGameTests.poorEnvironmentKillsAndResistanceCanPreventDeath` — 环境不足时高阶作物死亡；抗性 31 能存活但不生长（progress 0）；条件足够时正常生长。
+- `CropAlignmentGameTests.fourParentsParticipateAndSingleNeighborSpreads` — 四个亲本都参与杂交，属性取平均 ±4 突变；只有一个邻居时是扩散，精确复制属性。期望：yield 在 10..18；后代非基座、扫描 0、阶段 1；`PlantHybridization.calculateRatio(wheat, wheat)` = 500；`participationBase(30, 31)` = 2。
+- `CropAlignmentGameTests.harvestDistributionAndSeedBagsPreserveTraits` — 收获产量分布对齐 IC2 高斯分布（含零产）；小麦到阶段 7 才能收，收后回阶段 2，不重复乘产量、不产种子；种子袋保留属性；低属性原版作物返还原版种子。期望：20000 次平均 2.30–2.55、零产 > 1000 次；种子袋 growth 12 / yield 31。
+- `CropAlignmentGameTests.correctedCatalogAndSpecialStagesReachRuntime` — 52 种原版作物都用 IC2 作物周期；特殊阶段规则在运行时生效（7 级作物可收、甘蔗可提前收、Diareed 基础产物是小撮钻石粉、发红石信号 15 的作物、Venomilia 阶段 5 算杂草并产 grin 粉）。期望：匹配 52 种。
+- `CropAlignmentGameTests.legacySaveMigratesOnlyProgressAndNewSaveRoundTrips` — 旧存档迁移只重置 progress（阶段 4、生长 7 等属性保留）；新格式重载保留 progress。期望：新格式 progress 123 不变。
+- `CropAlignmentGameTests.matronScansOnePositionAndPaysForEachSupply` — 作物监护机每次扫描一个位置，三种补给各自计费，第二次扫描前进到下一格。期望：2 个罐各 2000 mB；养分 189、水 200、除草 150；能量剩 969（消耗 1+10+10+10 EU），容量 10000；罐余 800 / 850 mB；第二次扫描后 968。
+- `CropAlignmentGameTests.weedExCapabilitySimulatesAndConservesEveryDose` — Weed-EX 罐的流体 capability 只按整剂量出液，模拟不改物品。期望：容量 3200 mB；取 49 为空；模拟取 100 得 50；全部取出共 3200 后变空容器。
+- `CropAlignmentGameTests.harvesterUsesOptimalStageAndPaysPerReturnedStack` — 收割机在最优阶段收获，按返还的堆数付费，不丢不复制产物，扫描游标持久化。期望：能量 = 1000 − 20 × 堆数；Stickreed 回到随机阶段 1..3；NBT `CropScanIndex` = 1。
+- `CropAlignmentGameTests.venomEatingAndTrowelHaveOriginalEffects` — Venomilia 让玩家中毒并回到阶段 4；食人植物识别深层岩浆、伤害并减速生物；除草铲清除杂草不耗耐久，返还杂草数等于尺寸。期望：杂草 4 个。
+- `CropAlignmentGameTests.breakingAPlantedStickCannotRestoreRemovedBlock` — 破坏种有作物的作物架后方块和方块实体都消失，不会被恢复。
+- `PlayerFeedbackGameTests.treeCropsDropLogs` — 作物架上的树苗作物（橡树、云杉、深色橡树）每次收获出 1 个原木，偶尔出树苗，只有橡树偶尔出苹果，从不出树叶。期望：400 次收获中树苗 50–150 个（约 25%）；橡树苹果 50–150 个，其他为 0。
+- `Round1106GameTests.milkWartCuresAndCountsAsMilk` — 牛奶疣可食用，清除状态效果并算作牛奶。期望：饥饿值 10 → 12；一次吃 1 个。
+- `Round1106GameTests.weedExFluidHasItsName` — Weed-EX 流体有自己的显示名。
+- `Round1106GameTests.cropManagerTakesContainersFromTheSide` — 作物管理机（和其他流体机器）从侧面接受各种流体容器并返还空容器，管道也能灌 Weed-EX。期望：两个罐各 1000 mB；返还 2 个空桶；管道灌入 500 mB。
+- `Round1138GameTests.betterCropStatsNeverLowerTheYieldPerHour` — SI 作物规则：抗性降低环境需求；同一环境下更高的生长/产量/抗性绝不降低每小时期望产量（IC2 规则下 20/20/20 反而不如 20/10/10）。期望：`CropGrowthMath.requiredQuality(1, 31, 31, 31, false)` = 31，严格 IC2 模式为 93。
+- `Round1138GameTests.fastCropsSpreadWeedsByChanceAndWeedExGuardsEmptySticks` — 生长 ≥ 24 的作物按概率传播杂草（从 24 起每点 4%，减去抗性）而不是直接成为杂草源；Weed-EX 保护空作物架。期望：`weedChance(23, 0)` = 0；`weedChance(24, 0)` = 4。
+- `Round1138GameTests.strictIc2RulesConfigSwitchesTheCropRules` — “严格 IC2 规则”配置项在 SI 作物规则和 IC2 作物规则之间切换。
+- `Round1139GameTests.baseSeedsPlantInTheDarkButSeedBagsWaitForLight` — 基础种子（小麦种子）在黑暗中也能种到作物架上（只是先不生长），每次用 1 个；种子袋则要求当前环境能生长，否则留在手里。
+- `Round1139GameTests.crossSticksSpreadPastEmptySticks` — 杂交架旁边只有一株小麦、另外三面是空作物架时仍能扩散（空架不再阻挡）；严格 IC2 规则下空架重新计入。
+- `Round1153GameTests.harvesterMenuClosesWhenFarOrGone` — 收割机菜单在玩家走远或方块消失后失效。
+- `Round111174GameTests.theCropScannerWorksWithItsScreenClosed` — 放进作物扫描仪的种子在界面关闭、扫描仪在玩家背包里时照样被分析。期望：扫描等级到 4。
+
+## 14. 工具与物品（含枪械、纳米弓）
+
+- `AreaPreviewGameTests.areaScannerTogglesOnMachinesOnly` — 范围扫描器对有作用范围的机器生效（consumesAction），对普通方块返回 PASS。
+- `ElectricHoeGameTests.plantingFromFarmlandLeavesTheGrassAlone` — 电动锄点击耕地播种（副手拿种子，5×5 范围）只种已有耕地，不动周围草方块。期望：用掉 9 颗种子。
+- `ElectricHoeGameTests.tillingFromGrassStillTillsAndPlants` — 电动锄点击草方块则整片 5×5 开垦并播种。期望：用掉 25 颗种子。
+- `PlayerReportGameTests.nanoSaberCutsCobwebs` — 纳米剑（开或关）是蜘蛛网的正确工具（掉线）。期望：开启时对蜘蛛网挖掘速度 50.0，对泥土 4.0。
+- `PlayerReportGameTests.nanoSaberDamageIsAnAttribute` — 纳米剑伤害是属性修饰符，生物手持也生效。期望：开启 20.0、关闭 4.0；生物手持开启的剑攻击力 = 基础 + 20。
+- `PlayerReportGameTests.chainsawAndDrillsShowTheirDamage` — 链锯和钻头的攻击伤害以属性显示。期望：链锯 5.0、采矿钻 5.0、钻石钻 6.0、铱钻 9.0；没电的钻 0。
+- `PlayerFeedbackGameTests.storageBoxItemCountsItsStacks` — 带内容的储物箱物品 tooltip 显示已用堆数（`tooltip.mio_icif.storage_box.items`）。期望：木箱 27 格里 2 格有物 → 参数 2 / 27。
+- `PowerUnitRecipeGameTests.drillAndChainsawAreBuiltFromTheirHeads` — 采矿钻和链锯由钻头/锯片零件 + 动力单元合成（对齐 IC2 的 6 块铁板 + 动力单元）：钻头 ` I |III`，钻 ` H |IBI`；锯片 ` II|III`，链锯 ` H|BI`。期望：合成出的采矿钻带 4000 EU。
+- `PowerUnitRecipeGameTests.kineticGeneratorsAndLaserTakeTurnedBlanks` — 水力动能发生机（4-3-4-3-4）、斯特林动能发生机（3-2-3-2-3）、采矿镭射枪（4-3-2-2-2）的配方需要车成对应轮廓的铁坯，未车削的不行。
+- `PowerUnitRecipeGameTests.everyLatheShapeInRecipesIsNamed` — 配方里每个 `lathe_state` 原料都是 `LatheShapes` 里为该产物命名的轮廓。期望：共 7 个车削原料。
+- `PowerUnitRecipeGameTests.powerUnitMatchesIc2AndKeepsTheBatteryCharge` — 动力单元配方 `BAC|BIM|BAC`（RE 电池、铜线、铁外壳、基础电路、电动机）对齐 IC2，电池电量带入成品。期望：成品电量 5000 EU。
+- `PowerUnitRecipeGameTests.smallPowerUnitMatchesIc2` — 小型动力单元配方 ` AC|BIM| AC` 对齐 IC2。
+- `PowerUnitRecipeGameTests.diamondDrillTakesTheTurnedBlank` — 钻石钻配方 ` D |DtD| d ` 需要车成 5-4-3-2-1 的铁坯，其他形状不行，配方查看器显示同一形状，原钻电量带入。期望：成品电量 3000 EU。
+- `Round19GameTests.chargeableItemsNeverStack` — 可充电物品一律不堆叠（最大堆叠 1），采矿镭射枪不堆叠、不合并。期望：检查到的可充电物品 > 20 个。
+- `Round20GameTests.quantumBladeSweepsAndShowsDamage` — 量子剑支持横扫（`SWORD_SWEEP`），tooltip 显示攻击伤害。期望：伤害修饰符 24（+1 基础）。
+- `Round20GameTests.tachyonTuningTradesEnergyForPower` — 超光速粒子武器调校：用 EU 换伤害，数值被钳制；伤害类型无视护甲和抗性。期望：100% 时每发 50000 EU；200% 输出时伤害 240、耗 200000 EU（4 倍）；多重命中 > 400000；钳制后 150000（3 倍）。
+- `Round28GameTests.filledStorageBoxesCannotBeNested` — 装有东西的储物箱不能放进另一个储物箱，空的可以。
+- `Round30GameTests.tinCansAreFastFillingAndReturnTheCan` — 罐头食物吃得快、恢复量对齐 IC2、吃完返还空罐。期望：食用时间 ≤ 16 tick；营养 ≥ 2、饱和 ≥ 3.0；吃 1 个后饥饿值 6，背包多 1 个空罐；最后一个吃完手里是空罐。
+- `Round32GameTests.electricToolsHaveTraits` — 电动工具声明了可开关的特性（控制台里 ≥ 2 项），默认开启，可关闭。
+- `Round35GameTests.energySavingFactors` — 节能附魔 I..V 的平均成本为 95 / 90 / 85 / 80 / 75%；整百精确，零头按概率取整；0 和负数原样通过。期望：`EnergySaving.apply(level, 100)` = 95/90/85/80/75；1 EU 在 I 级 20000 次平均 ≈ 0.95。
+- `Round35GameTests.energySavingReducesToolAndArmorDebits` — 节能附魔最高 V 级，只能附在电动装备上，工具和套装的每次扣电都减少。期望：V 级工具扣 1000 → 750；II 级套装扣 9000。
+- `Round180GameTests.energySavingCoversAccessories` — 节能附魔覆盖之前漏掉的耗电物品（地磁探测器、各饰品都在 electric 可附魔标签里）。
+- `Round183GameTests.nanoBowDrawProgress` — 纳米弓拉弓进度跟随蓄力，单调且在 0..1。期望：0 tick 为 0；4 tick < 1；5 tick ≥ 0.999。
+- `Round184GameTests.energyRifleFiresForAiShooter` — 能量步枪可由非玩家射手开火：发 1 发、从枪里扣电；空枪拒绝（返回 < 0）。
+- `Round191GameTests.chargeDoesNotChangeTheMaterial` — 忽略电量的物品比较（`sameIgnoringCharge`）：充了电的电池与空电池算同一材料，改名的或另一种电池不算。
+- `Round1105GameTests.energySavingCostChecks` — 节能附魔也用于“够不够电”的检查，`payAll` 被拒时不扣电。期望：`EnergySaving.maxCost(5, 1)` = 1、`maxCost(5, 160)` = 120、`maxCost(0, 160)` = 160；100 EU 付一次后剩 10（付 90）。
+- `Round1136GameTests.laserThreeByThreeMinesAroundTheAimedBlockOnly` — 采矿镭射枪 3×3 模式只挖准星所指方块周围的 3×3：射手身旁的箱子和头顶的天花板不受影响，3×3 外圈里的箱子也保留。
+- `Round1136GameTests.laserUltraBlastHitsEverythingInTheRadiusFor32767` — 超高能爆炸：直接命中和爆炸半径内的每个实体（有掩体也算）受 32767 伤害；半径到两倍半径之间按原版衰减。
+- `Round1138GameTests.energySavingKeepsSavingAboveLevelFive` — 节能附魔超过 V 级继续生效：系数 0.75 × 0.95^(等级 − 5)，整数金额精确，永不为 0；I–V 级不变。期望：VI 级 0.7125（10000 → 7125）；VII 级 10000 → 6768/6769（`maxCost` 6769）；255 级仍 > 0；X 级的剑付 100000 × 0.75 × 0.95⁵。
+- `Round1139GameTests.chargedElectricToolsBreakCropSticksAtOnce` — 有电的电锯或电动锄一 tick 破坏作物架（普通或升级的，在空中也行）；没电时和徒手一样慢（每 tick 进度 < 0.1）。
+- `Round1153GameTests.toolboxMenuLocksTheHeldSlot` — 工具箱菜单打开时锁定手持的那一格，不能把正在打开的工具箱拿起来。
+- `Round1153GameTests.firstAidKitLeavesTheDeadAlone` — 自动急救包只治疗活着的玩家，不把死亡玩家拉回 1 点血（否则重生按钮失效）。期望：活着时生命到 11；死亡时保持 0。
+- `Round1153GameTests.treetapReachIsAMainHandModifier` — 木龙头的 +2 触及距离是主手的物品属性修饰符。
+- `Round1153GameTests.painterKeepsCandleCount` — 给方块上漆保留蜡烛数量。
+- `Round111161GameTests.electricItemsComeEmptyAndFull` — 创造物品栏里每种电动物品都有空（0 EU）和满两个版本。
+- `Round111161GameTests.obscuratorRunsDown` — 伪装器把能量存在电池组件里：新的是空的，充满 100000 EU，工作时消耗，空了就拒绝工作。
+- `Round111161GameTests.fullByDefaultToolsAreCraftedWithTheirCharge` — 默认满电的工具的合成配方必须把原料的电量带过去（包括明确的 0），所以合成出来不是白送满电；这些物品也没有 UU 价格。报告写入 `electric_defaults.txt`。
+- `Round111170GameTests.bothToolboxesOpenTheirGui` — 工具箱和高级工具箱打开 9 格和 27 格的 GUI（菜单 `mio_icif_toolbox_menu`，共 9 + 36 / 27 + 36 槽）。
+- `Round111170GameTests.toolsGoInBlocksDoNot` — 工具箱接受工具、武器和电动物品，不接受方块和工具箱。
+- `Round111170GameTests.theContentsStayWhenClosed` — Shift 点进去的扳手在 GUI 关闭后仍在高级工具箱里；泥土被拒（5 个仍在背包）。
+- `Round111170GameTests.theAdvancedToolboxKeepsTheContents` — 工具箱 + 5 个碳板 = 高级工具箱，并带上原工具箱的内容。
+- `Round111170GameTests.aToolboxUsedUpGivesItsContentsBack` — 工具箱被用作别的配方的材料时，把内容还给玩家。
+- `Round111170GameTests.theWrenchTakesCasingsApart` — 扳手能拆 TESU 外壳（掉落外壳），`mio_icif:wrenchable` 里的每种部件都可拆。
+- `Round111171GameTests.theElectricWrenchTakesACasingApart` — 所有 SI 扳手遵循同一套规则（`WrenchRules`）：电动扳手能拆没有朝向的方块（外壳、端口、反应堆容器）。
+- `Round111171GameTests.withoutFrontDismantleOnlySneakingDismantles` — 关闭“正面拆卸”后只有潜行点击才拆。
+- `Round111171GameTests.bothWrenchesTurnAndTakeApartAMachine` — 对有朝向的机器（电炉），两种扳手点侧面旋转、点正面拆卸。
+- `Round111172GameTests.siWrenchesTurnThenTakeApartOilRigModules` — SI 扳手潜行点击石油钻机模块的正面会把正面转到背面，再点（新的）正面则拆卸。
+- `Round111172GameTests.aSneakingWrenchTakesAStorageBoxApart` — 储物箱可以被扳手拆下。
+- `Round111193GameTests.newToolsStartEmpty` — `/give`、战利品和普通配方得到的新工具初始电量为 0。
+- `Round111193GameTests.firstAidHealsOnceASecondFromOneCopy` — 急救单元每秒治疗一次，多个副本不叠加（两个包合计治疗 1 点，第二个不耗电），两次之间不治疗。
+- `Round111193GameTests.plasmaLauncherHasAPlayerCooldown` — 等离子发射器有玩家冷却，爆炸中心伤害封顶（≤ 24）。
+- `Round111193GameTests.airCannonHitsOnlyInsideTheCone` — 空气炮只命中锥形范围内的目标。
+- `Round111193GameTests.wirelessManagerKeepsItsDimension` — 无线管理器记录目标所在维度，不会把节点连到另一个维度的同坐标。
+- `Round111193GameTests.toolboxWritesBackAtOnce` — 工具箱内容变化立即写回物品，不等菜单关闭。
+- `Round111193GameTests.nanoArrowsExpire` — 纳米弓的箭（无重力）会过期消失，不会永远停在空中。
+- `Round111194GameTests.everyElectricToolIsOnTheToolBase` — 所有电动工具（包括地磁探测器和无线管理器）都基于共用的工具基类。
+- `Round111194GameTests.toolsChargeAtTheirTierRate` — 工具按电压等级的速率充电（不再拿容量当速率）。期望：纳米弓 512 EU/t。
+- `Round111194GameTests.toolTooltipShowsTheStats` — 工具 tooltip 显示等级、每次使用的耗电和剩余次数，能量数字带千位分隔。
+- `Round111194GameTests.electricItemAdapterReadsItsFlagsOneWay` — IC2 风格的电动物品适配器标志含义一致：工具不向外部放电（0）；模拟放电不改电量；实际放电扣 50；tier 为 1。
+- `Round111195GameTests.bronzeToolsAreVanillaTools` — 青铜工具在原版工具标签里，可附魔，别的模组也认它们是工具。
+- `Round111195GameTests.miningToolsTakeMiningEnchantments` — 钻头和链锯接受挖掘类附魔，但绝不接受耐久和经验修补。
+- `Round111195GameTests.weaponsTakeTheirEnchantments` — 纳米剑和量子剑接受剑类附魔；纳米弓和钓竿各自接受自己的。
+- `Round111195GameTests.nanoBowArrowsCanBePickedUp` — 纳米弓射出的普通箭可以捡回。期望：用掉 1 支（剩 4），射出的箭不带 `INTANGIBLE_PROJECTILE`。
+- `Round111196GameTests.diamondDrillMinesThreeByThree` — 钻石钻 3×3 模式挖掉目标周围一圈，每个方块算一次使用。期望：9 个方块耗 9 × 80 EU。
+- `Round111196GameTests.areaSkipsHarderBlocks` — 范围挖掘不带走比目标硬得多的方块（石头旁的黑曜石留下）。
+- `Round111196GameTests.flatDrillMinesLikeAHand` — 没电的钻头像徒手一样挖（石头速度 1.0），不再拒绝一切方块。
+- `Round111196GameTests.drillHitsCostEnergy` — 钻头攻击一次耗一次使用的电（50 EU）；没电的钻没有攻击伤害。
+- `Round111196GameTests.chainsawFellsTheTree` — 链锯伐木模式从一根原木砍倒整棵树，每根原木一次使用。期望：6 根耗 6 × 100 EU。
+- `Round111197GameTests.weaponTableRisesWithTier` — 武器数值表：单体每秒伤害和每点伤害的 EU 随等级递增（T2 步枪约 12、T3 纳米弓约 30、T4 约 60…；受目标受击冷却限制每秒最多 2 发）。
+- `Round111197GameTests.meleeNeedsEnergyAndSwordSpeed` — 枪械的近战加成需要有电，近战武器攻速与剑相同（−2.4）。期望：没电的镭射步枪 +0，有电 +20；超光速粒子干扰器 +30；量子剑没电 +4（共 5）、有电 +24（共 25）。
+- `Round111197GameTests.steelShieldPaysPerBlockedPoint` — 钢制盾牌每格挡 1 点伤害耗 50 EU（4 点 = 200 EU）；没电时挡不住，并且一段时间内举不起来。
+- `Round111197GameTests.creativeKeepsItsRockets` — 创造模式下火箭发射器不消耗火箭（保持 3 发）。
+- `Round111197GameTests.weaponTerrainSettingDefaultsOn` — 武器破坏地形的服务器设置默认开启。
+- `Round111198GameTests.wrenchesAskIWrenchable` — 扳手会询问方块的 `IWrenchable`：允许一切的照常操作，没有该接口的也照常。
+- `Round111198GameTests.lighterIsOnlyAFireStarter` — 电打火机只有点火能力，不再对剪刀、去皮、耕地等能力都答“是”。
+- `Round111198GameTests.forceFieldRefillsAndKeepsMore` — 力场护盾：升起时吸收值 10，被打掉后立刻回满，不会把更高的吸收值（金苹果的 16）削到 10。
+- `Round111199GameTests.scannerCountsTaggedOresAndFindsTheNearest` — 矿石扫描器只统计 `c:ores` 标签里的方块（名字里带 ore 的孢子花不算），按标签分种类，并给出最近方块的偏移。期望：石头和深板岩铁矿算 1 种共 2 个；铜 1 个；共 2 种。
+- `Round111200GameTests.multimeterCyclesItsProbes` — 万用表（EU 表 + 风速 + 地磁探头）：G 键在能量 → 风 → 地磁之间循环（模式索引 0 → 1 → 2 → 0）；风和地磁读数不耗电、不需要对着方块。
+- `Round111200GameTests.oldMetersConvertIntoTheMultimeter` — 旧的风速计和地磁探测器可合成转换为万用表。
+- `Round111201GameTests.passiveDevicesWorkWhenWorn` — 被动设备作为饰品：有饰品槽时放在背包里的急救包不工作，佩戴的才治疗（每秒 1 点：10 → 11）。
+- `Round111202GameTests.everyElectricToolStartsEmptyAndAlone` — 模组里每个电动工具初始电量为 0、不堆叠、tooltip 有属性行。
+- `Round111202GameTests.chainsawShearsCheaply` — 链锯剪树叶耗 25 EU，砍原木耗 100 EU。
+- `Round111202GameTests.nutritionSupplyFeedsOnItsInterval` — 营养补给每半秒喂 1 点饥饿值，多个副本不叠加（两个合计 +1，间隔内不喂）。
+- `Round111325GameTests.aStuckNanoArrowStays` — 插在方块上的纳米箭保留待拾取，仍在飞行的过期后移除。
+- `Round111325GameTests.theDrawStagesAndTheDryClick` — 纳米弓的中间拉弓阶段可以达到（进度 0.3–0.9 为中段，≥ 0.9 满弓）；空击声最多每半秒一次。
+- `Round111325GameTests.aBoltFliesAlongTheView` — 枪的能量弹沿视线飞行，不受射手自身运动影响（1 发，横向偏移 < 1%）；没电的枪不发射。
+- `Round111326GameTests.eachRifleKeepsTheTable` — 每把步枪有自己的扳机方式，玩家的每秒伤害和每点伤害耗电保持数值表的值。期望：电动步枪连射 10 发/秒。
+- `Round111326GameTests.theFastRifleLandsBothBolts` — 速射步枪每次扣扳机发 2 发，小弹丸能穿过目标的受击无敌时间命中（两发相隔 2 tick，总伤害 = 2 × 单发）。
+- `Round111326GameTests.thePlasmaGunSplashesMobs` — 等离子枪的爆裂会伤到被击中目标旁边的怪。
+- `Round111326GameTests.powerAddsATenth` — 力量附魔每级给纳米箭 +10% 伤害（V 级 ×1.5）。
+- `Round111327GameTests.eachGunHitsInItsTier` — 每把枪的冲击等级：轻（步枪弹）、中（等离子枪、战术步枪）、重（超光速粒子干扰器、等离子发射器、火箭发射器）；命中定格 轻 2 / 重 4 / 重击杀 6 tick。
+- `Round111327GameTests.theImpactSurvivesTheWire` — 冲击数据包编解码往返一致，非法值被钳制（tier 2、face −1）。
+- `Round111328GameTests.theCostsAndTheOvercharge` — 纳米弓耗电：普通一箭 500 EU；没有箭时造能量箭 +1000（1500）；过充再 +1000（2500）。
+- `Round111328GameTests.noArrowMakesAnEnergyArrow` — 没有箭时纳米弓造能量箭，付不起就拒绝拉弓；满弓后再蓄 1 秒为过充（伤害 ×1.6、穿透 2 个、暴击）。期望：1 支箭；共付 2500 EU。
+- `Round111328GameTests.aRealArrowAndAHalfDraw` — 有真箭时仍从背包取箭（不是能量箭）；半弓不暴击、不穿透。期望：付 500 EU，箭剩 3 支。
+- `Round111354GameTests.theRhythmsAndTheFrame` — 纳米弓模式的纯规则：速射逐渐加速（第 4、8、11 tick 开火，之后每隔一个 tick）；框架模式三段蓄力装 3 / 6 / 9 支箭。期望：3 秒（60 tick）共 27 发；1 秒后速率 10；框架箭数在 4/5/9/10/14/15/40 tick 时为 0/3/3/6/6/9/9。
+- `Round111354GameTests.thePickIsKeptOnTheBow` — 弓的模式由轮盘选择并存在弓上（副手持弓也行，复制物品后仍在）；手里没弓时选择无效。
+- `Round111354GameTests.theSniperNeedsTheFullDraw` — 狙击模式不满弓不发射也不耗电；满弓射出 1 支高速穿透箭。期望：穿透 ≥ 5；基础伤害 2.5 / 1.6；速度 > 20；耗 3000 EU 和 1 支箭。
+- `Round111354GameTests.rapidFireSpinsUp` — 速射模式：到第 13 tick 共射 4 支，非暴击、基础伤害 0.3、不可拾取；每 10 支消耗 1 支真箭。期望：耗 1000 EU，箭 4 → 3。
+- `Round111354GameTests.theFrameVolley` — 框架模式蓄 15 tick 松手：9 支硬光箭每 tick 一支依次射出。期望：耗 2250 EU 和 1 支箭。
+- `Round111354GameTests.theBlastSparesTheShooterAndTheBlocks` — 爆炸箭伤到附近的怪（僵尸掉血），不伤射手，不破坏方块。
+- `Round111354GameTests.theChainJumpsToEnemies` — 连锁箭只在敌对生物之间跳跃（3 只僵尸按顺序，跳过牛）。
+
+## 15. 武器库（Armory、僚机 Wingman）
+
+- `ArmoryGameTests.ownerBindingRequiresPower` — 军械库没电不能绑定主人；有电时绑定第一个玩家；陌生人（非 OP）不能访问。
+- `ArmoryGameTests.suitSlotsAcceptGearOfEveryMod` — 套装槽位规则：各列只收对应部位，手部不收护甲，别的模组的手持装备可放。期望：共 41 槽（电池 + 6 套 × 6 件 + 改装槽 + 3 升级槽）。
+- `ArmoryGameTests.summonFliesSuitOntoOwnerAndSendsOldGearHome` — 付费召唤：每件存放的装备飞到主人身上，旧装备飞回套装槽；飞行中再次召唤被拒；召唤记日志。期望：耗电 = 预期值；2 件装备 → 2 个飞行件；日志 1 条。
+- `ArmoryGameTests.destroyedPiecesNeverLoseTheirItem` — 飞行件实体 NBT 带 `Item`；被杀死后物品回到军械库，玩家身上不装备。
+- `ArmoryGameTests.remotePairsOnlyWithOwnersArmory` — 遥控器配对会绑定新的有电军械库并记录其位置；不能配对别人的军械库。
+- `ArmoryGameTests.oldUpperHalfIsRemoved` — 旧存档里两格高军械库的上半格在首个 tick 被移除，不掉物品、不再长回。
+- `ArmoryGameTests.integratedModificationBayInstallsAndEjects` — 内置改装台安装/弹出模块和框架核心，物品回到玩家或改装槽。期望：每次安装耗 1280 EU。
+- `ArmoryGameTests.integratedModificationBayInstallsLivingNanoLining` — 改装槽接受活体纳米内衬并装到胸甲，之后纳米专属模块可装。期望：耗 1280 EU。
+- `ArmoryGameTests.wingmanSuitSynergyHealsAndFeedsWeapon` — 僚机与套装联动：内衬提高僚机生命上限，偏导器扩大护航拦截半径，脱战自修并从储备取能。期望：最大生命 > 20；拦截半径 7.5；生命 > 12。
+- `ArmoryServiceGameTests.storageBusAccessFollowsAutomationMode` — 存储总线访问跟随自动化模式 LOCKED → DEPOSIT → OPEN：锁定时不进不出，存入模式只进且检查列，开放模式可取；模式重载后保留；只有主人能切换。
+- `ArmoryServiceGameTests.armoryTakesForgeEnergy` — 军械库接受 FE。期望：2000 FE → 500 EU。
+- `ArmoryServiceGameTests.storedGearIsRepairedAndChargedWithEstimate` — 存放的装备被修理和充电，并给出时间估计。期望：2 件待维护；ETA 在 (20, 400) tick；修 60 点耐久耗 ≥ 2400 EU（40 EU/点）。
+- `ArmoryServiceGameTests.maintenanceFinishesAndRaisesNotice` — 维护完成后恰好发 1 次完成通知，状态读作就绪（state 0）。
+- `ArmoryServiceGameTests.maintenanceNeverEatsTheSummonReserve` — 维护不动用召唤储备电量；无进电时状态为“缺电”。期望：state 2；ETA −1。
+- `ArmoryServiceGameTests.oldPieceIsPurgedBeforeTheNewOneLocks` — 换装顺序：旧件先卸下（可见地飞回），新件后锁定。
+- `ArmoryServiceGameTests.summonIsStaggeredBootsToHelmetAndTakesItsTime` — 召唤是约 3 秒的过程：先预警，再从靴子到头盔逐件发射。期望：6 件；首发前预警 ≥ 10 tick；间隔 6–10 tick；贴身时首件到位 ≥ 50 tick；全程 60–200 tick。
+- `ArmoryServiceGameTests.showcaseDressesSwapsAndDrops` — 盔甲展示架：穿戴位置正确，潜行使用与玩家互换整套，空手使用旋转，破坏掉落装备。期望：每次旋转 45°；掉 2 个物品实体。
+- `ArmoryServiceGameTests.showcaseMirrorsALinkedArmorySuit` — 展示架用遥控器（数据组件 `mio_icif:armory_target`）链接军械库套装并显示套装名，约 1 秒内跟随变化；潜行使用解除链接。
+- `Round22GameTests.showcaseExchangesSuitsBothWays` — 穿好装备的展示架加入盔甲网络并可双向交换：费用由军械库付，旧头盔立刻卸下并落到展示架上。期望：网络里 1 个展示架。
+- `Round22GameTests.returnSendsTheWornSuitHome` — “归还”把身上的套装送回军械库存放。期望：2 件都可见地飞回。
+- `Round22GameTests.remoteInHandNeverFliesAway` — 手里的军械库遥控器不会被卸下飞走，只会移进背包，也不会被存进军械库。
+- `Round22GameTests.remoteIsACuriosAccessory` — 遥控器是 Curios 饰品（槽位数据里有它，玩家实体配置含 charm 槽）；单独的 `armory_remote_menu` 菜单已移除。
+- `Round35GameTests.returnSuitTakesHandItems` — 归还套装时主手和副手物品（剑、盾）也送回军械库，遥控器留下。
+- `Round1102GameTests.orderSurvivesSave` — 僚机的命令和个体模式跨存档保留；0.1.10.1 的旧存档（没有这些键）加载后无命令。
+- `Round1102GameTests.individualModeKeepsItsMode` — 小队模式切换影响所有僚机，设了个体模式的那只除外。
+- `Round1102GameTests.commandNeedsTheRelay` — 没有纠缠中继（指挥链路）不能下命令；有了之后移动、集火、集结命令都能到达僚机。
+- `Round1102GameTests.commandEventCancels` — 被取消的 `ArmoryEvent.WingmanCommand` 事件会拒绝命令。
+- `Round1102GameTests.quantumRecallSendsHome` — 量子召回立即把已加载的僚机送回，然后进入冷却。期望：第一次召回 1 只并移除；冷却中第二次为 0。
+- `Round1102GameTests.rosterRoundTrip` — 僚机名册跨存档保留未加载的僚机，移除后忘掉。期望：名册 1 条。
+- `Round1102GameTests.holomapMk2Exists` — 全息地图有 Mk.II 物品（3D 全息台）。
+- `Round1104GameTests.wingmanNanosaberHitsAndPays` — 僚机使用纳米剑：激活时近战有加成并耗电。期望：对僵尸伤害 > 10。
+- `Round1104GameTests.wingmanFiresTheLaserAndThePlasma` — 僚机把采矿镭射枪和等离子发射器当远程武器：有冷却、发出弹体、武器扣电。
+- `Round1105GameTests.wingmanHasEveryPlayerAttribute` — 僚机实体拥有玩家的全部属性（防 SlashBlade 崩溃）。期望：实体交互距离 3.0。
+- `Round1105GameTests.tickGuardTakesOnlyWingmanErrors` — tick 保护只吞僚机自身的错误。
+- `Round1105GameTests.wingmanCannotBeCaptured` — 僚机不能被捕获类物品/机制抓走。
+- `Round1105GameTests.copiesOfAClosedSortieAreVoided` — 已结束出击的套装副本（出击令牌失效）被作废，防止复制套装。
+- `Round1111GameTests.wingmanFindsItsLandingSpot` — 僚机空闲降落点是岗位正下方的地面；下面是水或 8 格内没有地面则不降落。
+- `Round1111GameTests.wingmanSlashIsSynced` — 僚机挥砍推进同步计数器并保留招式种类。期望：连招输入间隔 8 tick。
+- `Round1113GameTests.wingmanSwingIsNotRestarted` — 进行中的挥臂不会被重新开始，结束后才开始下一次。
+- `Round1113GameTests.wingmanShotDoesNotSwing` — 纠缠射击只计一次射击（枪口闪光、后坐），不再挥臂。
+- `Round1113GameTests.everyItemHasABoundedPose` — 对所有已注册物品（本模组、原版、其他模组）：战斗类型和手臂姿态对远程武器的判定一致，SI 枪械是远程、近战工具不是，各持握姿态在任何状态下都有限且有界。期望：远程物品 ≥ 9。
+- `Round1119GameTests.armoryRemoteTicketOutlivesTheRefresh` — 远程军械库所在区块拿到可续期的加载票（约 30 秒）。期望：票的寿命在 100–1200 tick。
+- `Round1132GameTests.armoryIcons` — 军械库在更新标签里为每套存放的套装放一个图标部件，客户端副本能读回。期望：NBT `ArmoryIcons` 列表 6 项，另有 `ArmoryMaint`。
+- `Round1153GameTests.showcaseAnswersOnlyItsOwnerFromAfar` — 军械库遥控器远程操作展示架时只对展示架的主人生效，够不到别的玩家的展示架。
+- `Round11539GameTests.deployedSuitKeepsItsPositions` — 已出击的套装在军械库里的位置不算空闲：送回和自动化跳过它，僚机的物品回到原位置。期望：`firstFreeSet` = 1。
+- `Round11539GameTests.limitCountsUnloadedWingmen` — 僚机数量上限把名册上位于未加载区块的僚机也算进去（计数 4）。
+- `Round11539GameTests.dropInFindsRoom` — 僚机空投点要有容身空间：头顶净空不够时落在主人旁边；主人被封死时没有空投点。
+- `Round11539GameTests.fatalHitReturnsProtected` — 致命一击后僚机剩 1 点血、进入被击落状态（state 3）且无敌，只有真正击杀才移除。
+- `Round11539GameTests.unpaidUpkeepSendsHome` — 没人付维持费（没有电动部件、军械库、储备）时，低电量几秒后僚机返航。期望：5 秒内 state 0，之后 state 1。
+- `Round11539GameTests.squadModeAndRecallById` — 全队模式切换统一所有僚机（清除个体锁定）；控制台按实体 id 召回只影响那一只。
+- `Round11539GameTests.squadOrderFollowsTheSuits` — 小队顺序跟随套装编号，与僚机出场先后无关（`squadSlot` 0、1）。
+- `Round11540GameTests.squadCarriesTheRecallCooldown` — 小队视图携带配置的量子召回冷却，编解码往返一致、不剩字节。
+- `Round11541GameTests.reserveIsChargedAndRefunded` — 维持费储备：出击时军械库充满储备（默认 160 EU/秒 × 10 分钟），返航时退回没用完的部分。
+- `Round11541GameTests.reserveIsPartialWhenTheArmoryIsLow` — 军械库电量不足时把出击后剩下的全部充进储备（军械库 0，储备在 0–6000 之间）。
+- `Round11541GameTests.reservePaysBeforeTheArmory` — 储备先于军械库支付；储备空了由军械库付，续航显示相应变化（`enduranceSeconds` = −2）。
+- `Round11541GameTests.reserveSurvivesSave` — 储备存读档保留（12345）；没有该字段的旧存档储备为 0。
+- `Round11542GameTests.hitsWearArmorAndWeapon` — 僚机像玩家一样磨损装备：受击使盔甲损耗伤害的四分之一，近战使剑损耗 1。期望：胸甲损耗 2；剑损耗 1。
+- `Round11542GameTests.wornGearSendsHomeAndNeverBreaks` — 装备耐久低于 10% 时僚机飞回修理；最后 1 点耐久永远不会被扣掉。
+- `Round11542GameTests.wornSuitDoesNotDeploy` — 有部件耐久低于 10% 的套装不能出击。
+- `Round11542GameTests.emptyEnergyWeaponFightsInMelee` — 能量武器没电时僚机改用近战一段时间，而不是悬停不动。
+- `Round11543GameTests.fultonIsGone` — Fulton 模式已移除：只剩 3 种模式；旧存档的模式 3 / 状态 2 加载为 ESCORT、活动状态。
+- `Round11543GameTests.squadGuardsThePlaceOfDeath` — 主人死亡时小队守卫死亡地点（命令 HOLD、`deathGuard`），守卫时间结束后返航。
+- `Round11543GameTests.ownerCallsOnHostilesOnly` — 主人的攻击只把敌对生物（僵尸）标为集火目标，村民不会（除非它在攻击主人）。期望：僵尸评分 > 100。
+- `Round11543GameTests.escortStopsHostileProjectilesOnly` — 护航只拦截敌对弹射物：骷髅或无队伍玩家的箭被拦，末影珍珠、药水和中立生物的箭放行。
+- `Round11544GameTests.leanFollowsTheFlight` — 僚机姿态（`WingmanPose` 纯数学）：前飞前倾（> 30°）、后退后仰、侧飞滚转（> 15°），在地面上为 0。
+- `Round11544GameTests.flightSequenceHasNoJumps` — 300 tick 合成飞行序列（起飞、绕圈、反向、停止、降落、换武器、进出战斗）中姿态数学全程有限，倾斜每 tick 变化 ≤ 15°，手臂不超过速率上限。
+- `Round11545GameTests.attitudeBanksClimbsAndFlares` — 飞行姿态：转弯时压坡度（> 10°），爬升抬头，刹车后仰，悬停转弯不压坡度，全部在边界内（俯仰 −32..55°，坡度 ≤ 42°）。期望：平飞俯仰 25–45°。
+- `Round11545GameTests.legsTuckInABoost` — 加速时双腿前收，前后为 0，过渡无跳变（四分之一 tick 内 < 0.2 rad）；在地面时腿伸直。
+- `Round11545GameTests.attitudeSequenceIsSmooth` — 转弯、爬升、刹车连续动作里姿态每 tick 变化 ≤ 15°。
+- `Round11546GameTests.weaponsHaveTheirHoldKinds` — 每种武器有自己的持握姿态类型。
+- `Round11546GameTests.cutStrikesFromTheWindup` — 近战挥砍从抬起蓄势到击打角度再收回，两端为 0、连续（每 1/40 挥砍 < 0.8 rad）。
+- `Round11546GameTests.rangedMotionsAreBounded` — 拉弓、弩装填、三叉戟投掷动作有界（|值| < 3），装填和投掷结束时回到 0。
+- `Round11546GameTests.meleeHitPausesBeforeTheBoost` — 近战连招终结技命中后先停顿（`hitPause` 3、命中定格 `freeze` 3）再加速脱离（`boostCount` +1）。
+- `Round11546GameTests.meleeComboShotKickAndEndoskeletonTextures` — 三段连招依次正手、反手、重劈；射击后坐（`shotKick`）峰值时双臂上抬，3.5 tick 后归零；内骨骼贴图存在。
+- `Round11547GameTests.idleAndLandingCurves` — 触地缓冲和起飞蹬地曲线两端为 0、峰值接近 1、无跳变；悬停浮动（≤ 0.035）和空闲张望（≤ 0.6）只在空闲时生效。
+- `Round11547GameTests.headTurnsFirst` — 头先转向目标，身体以每 tick 最多 18° 跟上；瞄准误差按头部朝向算。期望：头 90°、身体第一 tick 18°，之后到 90°。
+- `Round11549GameTests.everyModIsAcceptedButTheBlacklist` — 连接套件已移除，军械库接受所有模组的装备（外来物品进手部，盔甲按部位）；物品标签 `mio_icif:armory_blacklist` 里的物品被拒；空物品不收。
+- `Round11549GameTests.linkedGearOfOldSavesKeepsItsSlot` — 0.1.11.49 之前链接过的物品加载后保留组件，它指定的槽位仍然有效。
+- `Round11549GameTests.savedConnectorKitLoadsAsNothing` — 连接套件的 id 解析为空气：存档里的套件加载成空物品堆，没有注册该物品。
+- `Round11550GameTests.escortKeepsUpAtEverySpeed` — 护航飞行律让僚机在主人冲刺、飞行、滑翔、机动飞行（直到 4 格/tick）时保持在自己的位置上，含转弯和急停、以及服务端位置不均匀的情况。期望：最高速度 ≤ 6.0 格/tick。
+- `Round11550GameTests.limitsAndSpeedCost` — 速度上限和加速度随主人速度从旧值增长；速度费从巡航速度以上开始。期望：主人静止时上限 0.9、加速度 0.14；主人 4 格/tick 时上限 5.5，最高 6.0；加速度最高 0.9；巡航及以下速度费 0；4 格/tick 时 30 × (16 − 0.81)。
+- `Round11550GameTests.speedIsPaidWithTheUpkeep` — 飞行速度费随维持费一起付；只有速度费付不起时僚机减速到巡航但不返航。期望：储备 100000 − 160 − 1000；`lowPowerSeconds` 0；state 0。
+- `Round11550GameTests.ownerVelocityAndCatchUp` — 主人速度由位置变化测得（1.5 格/tick）；追赶瞬移后僚机保持主人的速度，不会停死。
+- `Round11551GameTests.formationFollowsTheFlightAndOpens` — 编队：静止时是围绕视线的旧偏移；高速时跟在飞行方向后面（回头看不会甩动编队）并展开成 V 形，过渡无跳变。期望：V 形横向偏移 2.2 和 4.4 格。
+- `Round11551GameTests.squadHoldsTheVOnACircle` — 四个位置在半径 64 格、4 格/tick 的圆周飞行中保持队形（偏离 < 1.5 格）。
+- `Round11551GameTests.highSpeedPose` — 高速姿态在 1.5–2.5 格/tick 之间渐入，身体放平到 80°，战斗中手臂自由。期望：权重 1.4 → 0、2.6 → 1；地面 0；满权重俯仰 80° / 10°，无权重 30° / 20°；手臂贴身 0.12、腿伸直 0.04。
+- `Round11552GameTests.headStaysOnTheEnemy` — 完整的生物 AI 步（含原版视线控制）后，战斗中的僚机头部始终对准敌人眼睛（偏航和俯仰误差 < 3°）；新锁定以 6 tick 的凝视开始，期间不出手。
+- `Round11552GameTests.neckTurnsAtMost75Degrees` — 头部相对身体最多转 75°，回头看时会带动身体。
+- `Round11552GameTests.squadGlancesAreNotInStep` — 四只僚机的空闲张望各自独立：两次起始间隔 ≥ 1 秒（20 tick），每只每 4–10 秒一次（≥ 100 tick），战斗中不张望。
+- `Round11553GameTests.chainsClickInsideTheWindows` — 僚机的 SlashBlade 连招在 SlashBlade: Resharped 2.1.9 的连段窗口内点击（每次点击落在前一招的窗口里，第一下立即）。
+- `Round11553GameTests.schedulerRunsChainsToTheirFinishers` — 连招调度器把连段打到终结技并休息相应时长；点击导向别处时结束连段；强化地面连段延长到 a5ex。期望：空中 B 连段用时 4 + 11 + 8 tick；强化连段 5 次点击。
+- `Round11553GameTests.landedLowPowerAndFusingCreeperReaction` — 落地待机只付 25% 维持费（40 EU）；面对正在引爆的苦力怕跳过 6 tick 凝视并触发规避判定。
+- `Round11553GameTests.adaptiveBladeStyleAndGroundSkate` — 自适应拔刀风格：敌人多时用群龙式，对 Boss / FOCUS 用决斗式，带滞回；地面滑步朝敌人滑行，漂移向量为单位长度。
+- `Round11554GameTests.suitsChangePlaces` — 主人与活动僚机互换套装：僚机的部件到主人身上，主人的装备到僚机身上，僚机留在小队里，物品不丢不复制。
+- `Round11554GameTests.handItemsAndBoundPieces` — 换装时手里不是装备的物品（32 个泥土）进背包；绑定诅咒的头盔留在主人身上，僚机保留自己的。
+- `Round11554GameTests.ownerWithoutGearDismissesTheWingman` — 没有装备的主人拿走整套：僚机被解散。
+- `Round11554GameTests.cancelledAndSavedSwapsKeepThePieces` — 部件卸下后取消换装、或在中途存档，都会把部件放回僚机（`swapPhase` 2 → 0）。
+- `Round11555GameTests.wornSuitFliesOnAsAWingman` — 身上的套装弹出并作为护航僚机继续飞：盔甲和手持装备离身（手里的方块保留，如 16 个火把），占用遥控器所配对军械库的第一个空套装位。
+- `Round11555GameTests.ejectNeedsARemoteAndTwoPieces` — 没有配对的遥控器或盔甲少于 2 件时弹出无效。
+- `Round11556GameTests.dangersAreRecognised` — 救援判定：识别致命坠落和无甲濒死两种危险。期望：`fallDamage(23, 3, 1)` = 20。
+- `Round11556GameTests.nearestWingmanCatchesAndSuitsUp` — 坠落时只有最近的一只僚机出动，接住主人（缓降效果、坠落距离清零、下落速度 > −0.1）并保持，主人盔甲更少时接着换装（`swapPhase` 1）。
+- `Round11556GameTests.nearDeathBringsTheSuit` — 无甲濒死时，有套装的僚机立刻过来换装；没有套装的僚机不去。
+- `Round11557GameTests.armorySendsOnlyThatPiece` — 单独召唤一件：军械库只让那一件（头盔）离开套装，胸甲留下。
+- `Round11557GameTests.wingmanHandsOverOnePiece` — 军械库里没有那一件时，最近的僚机交出那一件，其余装备留在它身上。
+- `Round11557GameTests.callIsRefusedWithoutAPiece` — 没有可召唤的部件，或该部位穿着绑定的部件时，召唤被拒。
+- `Round11558GameTests.damageLevelsAndShake` — 战损等级按最差的部件算（0.8 → 0，0.4 → 1…）；只有严重损坏且在空中时才抖动，最多 3.5°，四分之一 tick 内变化 < 1.5°。
+- `Round11558GameTests.calloutLimits` — 语音播报限流：每只僚机每 3 秒一句，每个小队每 1.5 秒一句，紧急播报不受限。
+- `Round11558GameTests.damagedPieceIsCalledOnce` — 头盔耐久从 30% 掉到 20%（跨过四分之一线）时播报一次，继续磨损不再重复。
+- `Round11559GameTests.confirmationAndColours` — “Clean Slate” 协议需要 3 秒内第二次请求确认；烟花颜色取自盔甲。期望：金甲 0xFFD83D；染色甲 0xC03030。
+- `Round11559GameTests.wingmenBurstAndTheSuitsGoHome` — 确认后每只僚机爬升并炸成烟花，套装回家（没有军械库时进主人背包），什么都不丢。期望：2 件都在背包里。
+- `Round11560GameTests.pilotFliesAndTheSquadGuardsTheBody` — 远程驾驶：被驾驶的僚机接收主人的操控（沿视线飞行，冲刺更快），其余僚机护卫主人身体，结束后恢复各自模式。期望：前飞速度 z > 0.7；冲刺 > 1.4。
+- `Round11560GameTests.attackStrikesTheCrosshair` — 远程驾驶时攻击键近战打击准星所指的生物。
+- `Round11560GameTests.hurtBodyAndRangeEndTheFlight` — 主人身体受伤或僚机超出范围会结束远程驾驶；客户端传来的操控被清洗（无 NaN，移动量钳在 −1..1）。
+- `Round11561GameTests.swingRunsOutAndSwingsAgain` — 僚机的挥臂会正常结束（原版只为怪物和玩家推进挥臂计时），第二次攻击能再次挥臂。
+- `Round11561GameTests.weaponWeightClasses` — 武器重量级决定击打音效：斧和重锤是重击，剑和三叉戟是刃击，其余是轻击。
+- `Round11564GameTests.ringPlacesAreEvenAndHigh` — Clean Slate 环：各位置在主人上方 12 格的圆上均匀分布，半径至少 4 格。
+- `Round11564GameTests.burstSendsStraightPiecesHome` — 僚机爬到自己的位置后爆开，部件以直线残影飞回，物品被收好。期望：2 个直线残影；2 件物品都在。
+- `Round111220GameTests.tunnelAndShaft` — 僚机洞穴作战场景（`cave` 模板 44×18×11，逐 tick 记录顶头、卡住、打错目标、首次命中等指标，写入 `wingman_nav_baseline.txt`）：3 格高隧道 + 竖井 + 上层隧道，猎手隔着岩石在上方 8 格。期望：头顶着天花板的时间 ≤ 运行的 1/10；僚机飞上竖井并在 150 tick 内命中；隧道里至少 2/3 时间步行。
+- `Round111220GameTests.twoLayers` — 上下两层隧道只在远端由竖井连通：隔着岩石 9 格的僵尸不算目标，同一隧道里 23 格外的那只在 60 tick 内被命中。
+- `Round111220GameTests.cavernAndPillar` — 12 格高的洞窟，带两道岩幕和一根石柱。期望：80 tick 内首次命中。
+- `Round111220GameTests.deadEnd` — 尽头是玻璃墙的隧道，猎手在墙后的封闭空间里：僚机不在玻璃前干等。
+- `Round111220GameTests.openGround` — 对照场景：开阔地面一个猎手。期望：80 tick 内首次命中；从不步行。
+- `Round111221GameTests.placesAreSortedByTheirCeiling` — `WingmanSpace` 按净空区分 3 格高隧道、11 格高洞窟和开阔地。
+- `Round111221GameTests.aTunnelDoesNotSendItUp` — 隧道里前路受阻时避障不会把僚机往上顶进岩石，而是沿隧道走（vy < 0.05，vx > 0.2）。
+- `Round111221GameTests.aWallInTheOpenIsClimbed` — 开阔地遇到 3 格高的墙仍会爬升越过（vy > 0.2）。
+- `Round111221GameTests.noWayBrakesWithoutDrift` — 四面受困时刹车且不向上漂（vy ≤ 0，速度 < 0.5）。
+- `Round111222GameTests.theWayUpTheShaft` — 网格寻路 `WingmanPathing.findNow` 找到沿竖井上去的路。期望：路径 ≥ 40 格（不穿岩石）。
+- `Round111222GameTests.underACeilingThePathKeepsToTheFloor` — 有高度成本时，天花板下的路径贴着地面（平均离地 < 0.5）。
+- `Round111222GameTests.noWayThroughGlass` — 玻璃墙后没有路径。
+- `Round111222GameTests.neverOverLava` — 路径绝不经过岩浆上方。
+- `Round111223GameTests.rockHidesAMobThatHuntsNobody` — 岩石后面没在追猎任何人的尸壳对僚机是未知的。
+- `Round111223GameTests.aHiddenMobIsRememberedWhereItWasSeen` — 僚机见过、后来躲到墙后的怪被记在最后看到的位置，算作“丢失”。
+- `Round111223GameTests.theSquadSharesWhatItSees` — 一只僚机看到的，同一主人的其他僚机也知道。
+- `Round111223GameTests.aHunterBehindGlassIsNoTarget` — 玻璃后的猎手（已知但看不见且没有路径）不被选为目标。
+- `Round111224GameTests.theStepsComeInOrder` — 卡住监视器 `WingmanStuck` 每 30 tick 没有新进展就升一级：重新搜索 → 后退 → 放弃 → 跳回主人身边。
+- `Round111224GameTests.aNewBestOrArrivingStartsAgain` — 有新的最佳进展或到达目的地时等级归 0（后退时的回头路不算）。
+- `Round111224GameTests.aMoveOrderBehindGlassIsGivenUp` — 目的地在玻璃后的移动命令会被放弃（不再一直顶着玻璃）。
+- `Round111225GameTests.theRestPoseIsTheVanillaOne` — 关键帧骨架 `WingmanRig` 把 7 根骨骼映射到原版 6 个部件，静止姿态就是原版姿态。
+- `Round111225GameTests.theCalibrationPoseComesOutAsAuthored` — 规格里的校准姿态原样输出。
+- `Round111225GameTests.aBentBodyCarriesItsArms` — 弯曲的躯干会带动手臂。
+- `Round111225GameTests.keyframesOnTheGroundAndHitsBySide` — `WingmanKeyframeChoice` 只在地面播放关键帧动画，受击反应按受击侧选择。期望：50 个窗口里 `idle_stand` 占 25–50 个。
+- `Round111225GameTests.theRigAndPartOneAreShipped` — 随包的骨架和动画文件包含 7 根骨骼和第一部分的 24 个动画。
+- `Round111225GameTests.geckoLibIsOptional` — GeckoLib 是可选依赖。
+- `Round111226GameTests.aLedgeIsReachedWithAThrusterHop` — 地面形态：步行的僚机用推进器跳上 3 格高的台子。
+- `Round111226GameTests.oneBlockIsStepped` — 一格高的台阶直接迈上去，不跳。
+- `Round111226GameTests.aFastOwnerTakesItIntoTheAir` — 主人快速飞走时步行的僚机重新起飞。
+- `Round111226GameTests.onFootTheGaitsFollowTheSpeed` — 步行时按移动速度播放步态（走、跑、推进器滑行）、起跳、空中姿态和重落地。期望：参考速度 0.087 格/tick 的行走以 1 倍速播放，0.04 时 < 0.6 倍。
+- `Round111227GameTests.inTheAirKeepsItFlying` — 指令轮盘的姿态“空中”让僚机在本会步行的低矮大厅里保持飞行。
+- `Round111227GameTests.onFootSetsItDownInTheOpen` — 姿态“步行”让僚机在开阔地也落地行走。
+- `Round111227GameTests.theStanceIsSaved` — 姿态随僚机存档。
+- `Round111227GameTests.theWheelSetsTheStance` — 轮盘的指令能设置姿态。
+- `Round111229GameTests.strikesLandOnTheirImpactFrame` — 每种打击在其关键帧动画的命中帧生效，持续时间与动画一致（误差 ≤ 1 tick）。
+- `Round111229GameTests.theClientPicksTheWeaponMotion` — 客户端按武器选择动作：弓的拉弦和撒放、枪的后坐和瞄准、掩体后的蹲伏和探身、凝视；刀剑不额外选。
+- `Round111229GameTests.aBlockAtTheWaistIsCover` — 朝目标方向齐腰高的方块算掩体，僚机从开放的一侧探身（右侧开放 → 2，右侧封闭 → 1，开阔地 → 0）。
+- `Round111229GameTests.inTheOpenItDivesOntoItsTarget` — 开阔地里僚机从上方俯冲打击目标（尸壳受伤）。
+- `Round111229GameTests.onFootItStrikesWithAWindUp` — 低矮大厅里步行的僚机用带蓄势的打击。
+- `Round111229GameTests.theSuitAnimationsAreShipped` — 套装动画文件随包发布。
+- `Round111291GameTests.armoryUpgradeNumbers` — 军械库的三种升级：变压器升级每级输入 ×4（基础 HV 512 EU/t）；储能升级每个 +1000000 EU 缓冲；超频升级让修理翻倍（1、2、4、8 点/tick）；维护预算 = 输入的 4 倍。期望：2 个储能升级 3000000；预算 512 → 2048、32768 → 131072。
+- `Round111291GameTests.armoryUpgradesAndPieceRate` — 实机验证：41 槽；3 个变压器 → LuV 32768、预算 131072；每件装备按自己的速率充电（量子件 12000 EU/t）；2 个超频修 4 点/tick；无变压器是 HV 512；1 个储能升级 2000000。
+- `Round111292GameTests.podRules` — 展示舱规则：按套装取强调色（量子胸甲 0x9FDCFF）、电量 LED 数（0–5 格）、转向插值。
+- `Round111292GameTests.podGrowsForwardsAndBreaksWhole` — 展示舱（两格高的玻璃舱）：旧的一格展示架自动长出玻璃上半部分，玻璃转发使用和破坏；整体破坏只掉一次装备；发射点在顶盖（y + 2.05）。
+- `Round111292GameTests.podIsTheLaunchPointOfItsSuit` — 展示舱是它所展示的军械库套装的发射点。
+- `Round111293GameTests.hangarRules` — 军械库机库（3×3×3 多方块，发射台周围 6 个挂架）规则：8 块甲板、8 根立柱；挂架对称分布在半径 17/16 的环上，随发射台朝向旋转。
+- `Round111293GameTests.hangarFormsAndBreaks` — 机库成形与失效。
+- `Round111293GameTests.hangarLinksAndLaunchesFromTheRacks` — 机库用遥控器链接（有距离限制），6 套套装挂在挂架上（`rackMask` 0b111111）并从挂架发射；有展示舱的套装优先用舱（不享受加成）；发射台损坏时归还链接。期望：挂架上维护加成 ×8，舱内 ×1。
+- `Round111293GameTests.rackRepairsEightTimesFaster` — 挂架上的装备修理快 8 倍：10 tick 修 80 点。
+- `Round111302GameTests.hitStopGrowsWithTheBlow` — 僚机每种打击的命中定格时长：普通斩 2 tick，终结技 3，重击 4，砸地 5；暴击和击杀各 +1，最多 6；拦截和花式动作为 0。
+- `Round111302GameTests.slashArcMeetsTheBlow` — 斩击弧光在打击时间线上：命中时弧光已画到 30%–60%，蓄势前不出现；重击先聚光（0.4–0.5）；踢击不画弧。
+- `Round111302GameTests.wingmanCountsItsKills` — 被僚机打死的怪计入它的击杀数（0 → 1）。
+- `Round111302GameTests.squadViewCarriesKills` — 小队视图把每只僚机的击杀数（和标志位）带到主人的 HUD，编解码不剩字节。
+- `Round111303GameTests.ownerCallIsTakenByTwoBlades` — 主人的集火目标最多由两只近战僚机接手，第三只去打别的威胁。
+- `Round111303GameTests.ownerHitMakesACombo` — 僚机打主人刚打过的怪算连击（伤害 ×1.3），打别的怪不算。
+- `Round111303GameTests.staggerStopsBlowsButNotGiants` — 重击造成硬直：硬直中的僵尸攻击无效；铁傀儡（100 血）不会硬直。
+- `Round111303GameTests.aimSpreadAndVolleyNumbers` — 瞄准时间：弓 8 tick、弩 6、三叉戟 10；散布随距离增大（近 < 1，远 > 2）；齐射强度随武器（弓 ×1，钻石剑 ×1.1–1.4，空手 ×0.5）。
+- `Round111304GameTests.fatalHitShootsDownAndRepairs` — 致命一击把僚机击落：坠落（受保护，state 3，1 血）、装备回家、该套装修理 2 分钟（剩 2200–2400 tick，`repairMask` 置位）期间不能出击。
+- `Round111304GameTests.lowHealthCallsTheSquad` — 生命低于 30% 的僚机呼叫小队：队友去打攻击它的敌人。
+- `Round111304GameTests.interceptChargesComeBack` — 没有偏导器时护航有 4 次拦截次数；用完后休息 20 tick，再每 30 tick 恢复 1 次（50 tick 后 1 次）。
+- `Round111304GameTests.idleMobsTurnOnAWingman` — 僚机附近闲着的怪会转而攻击它，最多 3 只（5 只僵尸里 3 只）；修理中的套装显示修理灯，快照带剩余时间。
+- `Round111305GameTests.rolesFollowWeapons` — 进攻小队的角色（先锋、侧翼、压制、护卫）按武器和小队顺序分配：剑、剑、斧、弓 → 第一把剑当先锋，斧当护卫，弓压制。
+- `Round111305GameTests.squadGetsItsRoles` — 实机里斧、剑、弓三只僚机分别得到先锋、侧翼、压制。
+- `Round111305GameTests.flankerStabsTheBack` — 侧翼从背后打伤害 ×1.25。
+- `Round111305GameTests.suppressorPutsArchersFirst` — 压制角色优先打弓箭手：同位置的骷髅评分比僵尸高 25 以上，侧翼没有这么大的偏好。
+- `Round111306GameTests.postCapitalFollowsTheStack` — 机库立柱：一摞里最上面的显示柱头，下面的是普通柱身，增减时状态跟随；立柱宽 5 像素。
+- `Round111307GameTests.wingmanShotsSpareTheOwner` — 僚机的箭和爆炸不伤主人和村民，同样的箭能伤僵尸。
+- `Round111307GameTests.pvpOffProtectsWingmen` — 关闭 PvP 时别的玩家打不动僚机，开启时可以。
+- `Round111307GameTests.repairGoesWithTheGear` — 被击落后的修理时间跟着装备走：头盔带着修理时间（> 2200 tick），挪到另一套也照样不能出击。
+- `Round111307GameTests.suitOutCannotLeaveTwice` — 已经出击的套装不能再次出击，提示 `message.mio_icif.wingman.already_out`。
+- `Round111308GameTests.staggerDoesNotChain` — 硬直不能连续触发：硬直 10 tick 的僵尸恢复后 5 tick 内不能再被硬直。
+- `Round111308GameTests.staggeredCreeperStillExplodes` — 硬直的苦力怕攻击无效但爆炸仍有伤害，引信每 tick 被压回。
+- `Round111308GameTests.calmMobsAreNoTargets` — 平静的中立生物（僵尸猪灵）不是目标；有名字的僵尸除非在战斗否则不打。
+- `Round111308GameTests.rocketBlastIsAShot` — 火箭发射器不选主人身边的目标；它的爆炸算一次射击，齐射按重武器算（系数 > 2）。
+- `Round111309GameTests.shotDownStaysInTheSquad` — 被击落的僚机在主人的小队视图里保留为一张修理卡，直到修理结束（约 120 秒，剩 2000–2400 tick）。
+- `Round111309GameTests.unloadedWingmanIsListed` — 未加载的僚机在控制台上列出，带维度和最后位置。
+- `Round111310GameTests.remoteGivesBasicOrders` — 只有配对的军械库遥控器时可以下基本命令（撤退、停火），区域压制需要纠缠中继。期望：没有遥控器 link = 0，有遥控器 link = 1。
+- `Round111310GameTests.roleLockFollowsTheWeapon` — 主人设定的角色在该武器可用的角色里循环，不适合武器的角色不保留。
+- `Round111310GameTests.deployFromTheRemote` — 用遥控器“全部出击”派出配对军械库里所有能飞的套装；再次调用没有可派的（1 → 2，之后仍 2）。
+- `Round111311GameTests.finisherNeverRepeats` — 小队终结技选择合适的招式，有别的可选时不重复上一次的；只有一只时用同步俯冲。
+- `Round111311GameTests.finisherReleases` — 充满的终结技由命令释放：目标被命中，充能清零，第二次释放要等冷却。
+- `Round111311GameTests.reinforcementFliesIn` — 开了增援开关的套装会飞来顶替被击落的僚机；开关归主人并存档（NBT `ArmoryReinforce` = 2）。
+- `Round111311GameTests.marksAndBosses` — 主人冲击波标记的怪成为主人的目标；凋灵算 Boss，监守者不算。
+- `Round111312GameTests.suitSetsHealthAndShield` — 套装决定僚机的生命和护盾：4 件量子甲 +20 生命、至少 +10 护盾；纳米头盔 +3 生命、无护盾；空套装为 0。
+- `Round111312GameTests.rankThresholds` — 军衔门槛 10 / 50 / 150 / 400 击杀；距下一级的击杀数（4 → 还差 6；满级 −1）。
+- `Round111312GameTests.careerIsKept` — 军械库按套装记录出击次数、击杀数和被击落次数并存档（例：击杀 11、出击 2、被击落 1）。
+- `Round111312GameTests.statCardLines` — 属性卡列出套装名、军衔和战绩（≥ 5 行）。
+- `Round111312GameTests.finishesTheFight` — 战斗中状态良好的僚机被叫回时先打完当前目标（期间 state 0），目标没了才返航（state 1）。
+- `Round111314GameTests.theAccessModeIsSetByNumber` — 军械库设置页每种访问模式一个按钮，服务端按编号设置模式（旧包的 0 仍表示切到下一个），越界编号无效。
+- `Round111316GameTests.aLineOverLavaIsNoStraightWay` — 跨岩浆/火的直线不算直通路（`WingmanSpace.hazardFree`）。
+- `Round111316GameTests.aMovingGoalOfOneTargetStillStalls` — 同一目标的接近点不断移动时，卡住监视器继续累计（不被重置）。
+- `Round111317GameTests.aSalvoDoesNotFloatInStep` — 连续出击的僚机悬浮相位各不相同（4 只 4 种，范围 0..60）。
+- `Round111317GameTests.aKillLineSaysItIsOne` — 击杀播报有标记，客户端合并成 “W1: 3 down”（四种语言，两个占位符）；没有攻击者的灼烧不逐 tick 播报。
+- `Round111318GameTests.theFinisherGathersThenStrikesInTurn` — 终结技先聚力 0.6 秒（金环从 3.2 收到 0.7），然后各僚机间隔 2 tick 依次出手，最后是收尾一击。
+- `Round111318GameTests.damageShowsByHealthToo` — 战损特效取生命和耐久中较差的：60% 以下冒火花，30% 以下冒烟；护盾百分比 0–100。
+- `Round111318GameTests.theChargeCuesOnceAndTheHeatCools` — 终结技充能提示只在升过 50 / 75 / 100% 时各响一次；热量在安静 100 tick 之后才开始冷却。
+- `Round111319GameTests.aFrozenWingmanIsPulledBack` — 跟随中但停止 tick 的僚机（传送后留在模拟距离外的区块）被从主人这边拉回；在主人附近正常 tick 的不动。
+- `Round111319GameTests.aFollowingWingmanDoesNotDrown` — 只是跟随的僚机不会溺水（战斗中会，除非有疏水涂层）。
+- `Round111320GameTests.sortieStateSurvivesASave` — 本次出击的击杀数、撤退计时和 Clean Slate 爬升在存档后保留（3 / 40 / 25）。
+- `Round111320GameTests.downCardsComeBackOnce` — 小队视图的击落卡从军械库的修理记录恢复一次，不重复（2 张）。
+- `Round111321GameTests.theWheelHintStopsAfterThree` — 玩家头三次出击提示命令在哪里，之后不再提示。
+- `Round111321GameTests.aWingmanIsNamedByItsNumber` — 僚机的标签是它的 W 编号。
+- `Round111322GameTests.settlingOnFootKeepsTheOwnersPlace` — 落地步行的僚机记住主人站的位置，不会每 11 tick 又起飞。
+- `Round111322GameTests.theFormationBrakesInTime` — 高速飞行的主人停下时编队及时刹车（冲过头 < 10 格，最终偏差 < 0.5 格）。期望：`brake(3.0, 0.15)` = 0.6。
+- `Round111322GameTests.aLookRoundKeepsTheFormation` — 站着的主人环顾时编队不动（偏 50° 不转），视线偏离很远超过 1 秒才重新锚定（到 120°）。
+- `Round111323GameTests.thePitchReadsTheAcceleration` — 护航姿态规则：加速时低头（上限 24°）、减速时仰头（−18°）；慢速巡航前倾较小，全速不变；俯仰弹簧略有过冲后稳定（20°，峰值 < 24°）；护航速度下才压坡度，悬停不压。
+- `Round111323GameTests.aHoverCorrectionDriftsAndSnapsBack` — 悬停修正：先漂移，再喷气弹回，然后结束；两次修正间隔 52–82 tick。
+- `Round111323GameTests.eachSlotWatchesItsSector` — 每个编队位置警戒自己的扇区（−30° / 30° / −75° / 75°…），在扇区内 ±25° 扫视；升空依次延迟（3、9 tick…）；引擎声随加速度增益。
+- `Round111323GameTests.aHoveringWingmanTurnsToItsWatch` — 悬停的僚机转向自己的警戒方向（偏差 < 12°）。
+- `Round111324GameTests.theFeetDoNotSlide` — 地面护卫：走和跑的动画按脚步速度播放，脚不打滑。
+- `Round111324GameTests.aGuardKeepsItsEyesUp` — 警卫大约每五个窗口环顾一次（200 个窗口里 25–60 次），附近有敌对生物时绝不低头检查装备；落地延迟前排 100、外侧 130 tick。
+- `Round111324GameTests.aWeaponIsCarriedLow` — 武器以低姿预备携带（双手持枪朝下）；关键帧淡入 5 tick；步行起停的前倾/后仰 7° / −5°。
+
+## 16. 盔甲、套装与飞行
+
+- `PlayerFeedbackGameTests.onlyTheElectricJetpackHasACeiling` — 只有电力喷气背包有飞行高度上限；高级电力喷气背包和量子胸甲没有。
+- `PlayerFeedbackGameTests.earmuffsAreWornOnTheHead` — 隔音耳罩是头部装备，戴在头盔槽算“已佩戴”，带 `curios:head` 标签，有合成配方 `soundproof_earmuffs`。
+- `Round19GameTests.everyArmorHasAnEquipSound` — 每件盔甲都有穿戴音效（非 null）。期望：检查到 ≥ 20 件。
+- `Round29GameTests.armorEquipSoundIsNeverNull` — `ArmorEquipSoundMixin` 已应用到 `ArmorItem`，所有盔甲物品的穿戴音效都不为 null（曾导致 Presence Footsteps 崩溃）。
+- `Round32GameTests.solarHelmetChargesChestAndKeepsQuantumTraits` — 装太阳能阵列核心的量子头盔给胸甲充电，并保留量子头盔特性（水下呼吸等），控制台有 `core_solar` 开关。
+- `Round32GameTests.creativeFlightDoesNotDrainTheChestJetpack` — 戒指飞行/创造飞行时不运行胸甲喷气背包，不耗电。
+- `Round33GameTests.stationInstallsAndRemovesUnits` — 改装站安装单元需要时间和电，GUI 按钮可取出；重复安装被拒；装上后出现对应特性开关（如 `fcs_entity_esp`）。期望：消耗 1 个单元；耗电 1280 EU（20 × 64，允许 +64）；取出后单元回到单元槽。
+- `Round33GameTests.stationRefusesWrongPieceAndFullPiece` — 改装站拒绝错误部位（WRONG_SLOT）、已满（FULL）、类别不符（WRONG_CLASS）和非套装物品。期望：头盔容量 4 个单元。
+- `Round33GameTests.unitsDrawPowerFromTheirPiece` — 激活的单元从所在部件按 EU/t 扣电，关掉的不扣，没电时不激活。期望：ESP 12 + 全息地图 10 EU/t → 每秒 440 EU；关掉 ESP 后每秒 200。
+- `Round33GameTests.hudUnitsNeedTheQuantumVisor` — HUD 类单元需要量子头盔面罩（带太阳能核心的量子头盔也算），偏导器不需要。
+- `Round33GameTests.deflectorCancelsDamage` — 偏导器用护盾点抵消盔甲没挡住的伤害，上线时充护盾并付 EU。期望：有偏导器损失 < 0.01，对照 > 0.5；付 ≥ 4000 EU。
+- `Round33GameTests.threatSensorLevels` — 威胁传感器等级：以佩戴者为目标的怪物 2（红），注视佩戴者的中立生物 1（黄），移开视线或牛 0。
+- `Round33GameTests.chunkGridReadOut` — 区块电网读数统计区块内的 EU 方块（储能数、发电机数、容量合计）。
+- `Round33GameTests.maneuverSwitchGrantsFlight` — 特殊机动模式开关默认关闭；打开后授予自由飞行，关闭后收回。期望：巡航成本在 30–60。
+- `Round34GameTests.maneuverFlightModel` — 特殊机动模式飞行模型常量。期望：特性键 `special_maneuver`；极速 80 m/s；激波障 48 m/s；收油门比开油门快 2 倍；抓地力随油门下降；全油门 342 EU/t；慢速巡航约 42 EU/t；1 马赫 = 2.4 格/tick；超音速判定带滞回（1.0 进入，低于 0.9 退出）。
+- `Round34GameTests.maneuverStateRelay` — `ManeuverState` / `ManeuverInput` 网络编解码往返一致；开关关闭时玩家不算 armed。
+- `Round35GameTests.solarHelmetSkipsAutoChargingBattery` — 太阳能头盔不给处于自动充电模式的电池充电（避免头盔 ↔ 电池循环）。
+- `Round180GameTests.quantumSetAbsorbsAllAndSharesEnergy` — 全套量子甲挡下整次魔法伤害（无视护甲类）和重物理伤害，四件按储能分摊费用。
+- `Round180GameTests.nanoSetAbsorbsNinetyPercent` — 全套纳米甲吸收 90% 伤害。期望：损失生命在 0.7–1.05。
+- `Round180GameTests.poolPaysInProportionToStoredEnergy` — 各部件电量不等时按储能比例支付。期望：每件误差 ≤ 2 EU。
+- `Round180GameTests.nightVisionGogglesHoldFourHundredThousand` — 夜视镜容量 400000 EU。
+- `Round185GameTests.nanoPiecesCountLatticePoints` — 纳米部件按晶格点（LP）计容量并遵守类别规则。期望：纳米胸甲 6 LP；EMP 3 LP、光学迷彩 3 LP、温控 2 LP；每个致密器 +2 LP，最多 2 个；量子专属（偏导器）装纳米件、纳米专属（EMP）装量子件都是 WRONG_CLASS；共享单元两边都能装。
+- `Round185GameTests.microCapacitorAddsStorage` — 微型电容晶格给纳米部件 +250000 EU 容量，且不出现在开关列表里。
+- `Round185GameTests.stationTakesNanoPiecesAndDensifier` — 改装站接受纳米部件和致密器；肌纤维装胸甲是 WRONG_SLOT；致密器装量子件是 WRONG_CLASS。
+- `Round185GameTests.burstKeysResolve` — 爆发键按顺序选取已穿戴的爆发单元（冲刺、迷彩、EMP）；指定主键后副键跳过它；`"-"` 表示不触发；一个单元不会同时占两个键。期望：3 个爆发单元。
+- `Round185GameTests.empErasesProjectilesAndPaysCosts` — EMP 清除范围内的敌对箭矢并支付储备和热量，之后进入冷却。期望：储备剩 65；热量 55。
+- `Round185GameTests.camouflageEndsOnHit` — 光学迷彩启动后持续消耗储备，受击结束并进入冷却。
+- `Round186GameTests.mk2UpgradesInPlace` — Mk.II 单元在 Mk.I 上原位升级：LP 不变、记录等级、不能再装第二个，拆除后等级清零；改装站一次只升一个（UPGRADE_ONE_AT_A_TIME / UPGRADING）。
+- `Round186GameTests.mk2DrawsLess` — Mk.II 单元耗电少 20%。期望：干扰器每秒 80 → 64 EU。
+- `Round186GameTests.finsRaiseTheHeatCap` — 散热鳍片提高热量上限。期望：胸甲 Mk.I 后 150；再加护腿 Mk.II 后 225。
+- `Round186GameTests.meshAndCamoDoNotShareKeys` — 动能网和光学迷彩不共用爆发键，副键跳过冲突的单元（落到 EMP）。
+- `Round186GameTests.meshCutsDamage` — 动能网运行时受击掉血更少。期望：< 无网时的 80%。
+- `Round186GameTests.reconStartsTimer` — 侦察云爆发启动发光计时和冷却。期望：Mk.II 为 300 tick（15 秒）。
+- `Round186GameTests.selfRepairHealsOnQuantum` — 自修复（共享单元）装在量子头盔上也工作。期望：生命 > 10。
+- `Round186GameTests.rebuildKeepsEverything` — 纳米 → 量子重铸：共享单元转移过去，纳米专属单元和致密器退还。
+- `Round190GameTests.legacyShellsConvert` — 每种旧版外壳（已退役的太阳能头盔、量子胸甲变体）转换成对应部件 + 核心，电量和其他组件保留。
+- `Round190GameTests.legacyShellConvertsWhenCarried` — 背包或盔甲槽里的旧外壳在物品栏 tick 时转换。期望：→ 量子胸甲 + `graviton`；→ 量子头盔 + `solar_array_3`。
+- `Round190GameTests.legacyConversionRecipe` — 合成格里单独放一个旧外壳即可转换（→ 纳米头盔 + `solar_array_1`），和别的物品一起放不行。
+- `Round190GameTests.coreSocketRules` — 核心插槽规则：类别、部位、替换时退回旧核心、可拆除；各核心有合成配方。
+- `Round190GameTests.stationSwapsCoreOnce` — 改装站替换核心（CORE_SWAP），退回的旧核心留在单元槽，不会又换回去（状态 CORE_RETURNED）。
+- `Round190GameTests.stationConvertsLegacyShell` — 旧外壳放进改装站部件槽立即转换（→ 量子胸甲 + `propulsion`）。
+- `Round190GameTests.propulsionCapacityAndFlight` — 高级推进核心：容量 100000000 EU（比普通胸甲多 90000000），推力 ×1.15，无飞行高度上限；拆除后电量不超过普通容量。
+- `Round190GameTests.gravitonAnchor` — 引力壁垒的重力锚：无摔落伤害、无击退（击退抗性 ≥ 1.0）；关掉后恢复。
+- `Round190GameTests.arcDischarge` — 电弧放电：伤害并推开附近怪物，耗电，然后冷却；没有核心不放电。期望：耗 ≥ 1500000 EU；冷却中第二次不扣电。
+- `Round190GameTests.solarArrayRates` — 太阳能阵列发电率：露天白天 512，夜间 64，有屋顶 0。
+- `Round1100GameTests.bayExpanderAddsOneSlot` — 量子舱扩展器给部件 +1 单元槽；第二个扩展器和纳米部件被拒。期望：旧头盔 4 槽 → 5 槽。
+- `Round1100GameTests.deflectorActionNeedsMk2` — Mk.I 偏导器没有动作键，Mk.II 才有；相位调制器从 Mk.I 就有。
+- `Round1100GameTests.coherenceRunsOutAndDecoheres` — 量子核心相干值耗尽后进入退相干，公共视图 `SuitQuantumCore` 能读到。期望：新核心 100；花 40 后 60；花光为 0 且 `decoherentTicks` > 0。
+- `Round1100GameTests.blinkNeverPassesWalls` — 朝墙闪现落在墙前，绝不穿墙。
+- `Round1100GameTests.phaseShiftPassesCreatureDamage` — 相位偏移期间生物攻击无效，虚空伤害仍生效。
+- `Round1101GameTests.linksNeedHubUnitsAndCapacity` — 纠缠链接需要枢纽、对应单元和空余容量（无枢纽、缺单元、已满、断开、未知键都处理）；计算核心开第三条链接。期望：基础容量 2，带计算核心 3。
+- `Round1101GameTests.legacyMaxFitsTheBudget` — 计算带宽：0.1.9.2 最重的套装恰好 20 QB（不饱和）；再加一个 Mk.II 就饱和；计算核心把预算提到 28。期望：load 20 / budget 20 → load 21 饱和 → budget 28。
+- `Round1101GameTests.predictiveGuidanceAddsLocks` — 预测制导在两个单元都穿戴时自动激活：+2 锁定、+4° 转向，Mk.II 制导再叠加。期望：Mk.I 无预测器 6 锁；协同后 8 锁、18°；Mk.II 协同 12 锁、24°。
+- `Round1101GameTests.quantumTunnelHalvesThePhaseCost` — 量子隧穿：闪现后立刻相位偏移只花一半，之后恢复全价。期望：花费 17.5。
+- `Round1101GameTests.resonantDeflectionBursts` — 共振偏导：偏导掉的伤害攒够后向周围敌对生物爆发，爆发后共振清零。
+- `Round1101GameTests.afterimageDecoyDrawsHunters` — 残像诱饵：追猎者丢失佩戴者，诱饵存在期间不能重新锁定。
+- `Round1101GameTests.livingNanoLiningDualLayer` — 活体纳米内衬在量子部件内唤醒独立的 4 LP 纳米层，不占外层量子槽。期望：内衬已用 3 LP 时量子槽占用 0；外层装 2 个时占用 2；内衬数 1。
+- `Round1103GameTests.riderNeverRunsTheJetpack` — 骑乘状态（如坐船）的玩家不运行喷气背包：不耗电、不产生推力采样。
+- `Round1104GameTests.computeCoreStateTellsWhy` — 计算核心状态说明原因：激活时链接容量 3，关掉后回到 2。
+- `Round1120GameTests.fcsTrackerAndIntercept` — 火控（FCS）服务端部分：跟踪器对绕圈目标算出转率、直线目标为 0；拦截解命中横穿目标。期望：|转率| > 0.03；直线 = 0；脱靶量 < 0.1。
+- `Round1123GameTests.pathStepsJumpsAndStops` — 行为预测的移动模型（真实方块）：台阶半砖直接走上、一格高的台子跳上、两格墙终止路径。期望：半砖最高点 = 地面 + 0.5；台子 ≈ 地面 + 1。
+- `Round1123GameTests.knockedCreatureSlidesOnIce` — 被以 0.5 格/tick 击退的生物在浮冰上滑约 4 格（3–5），在石头上约 1 格（0.8–1.5）。
+- `Round1123GameTests.pathNodePacketRoundTrip` — 路径节点数据包编解码往返一致；一步长度超过 1 字节的列表在该处截断（298 格的一步 → 9 个节点），不剩字节。
+- `Round1123GameTests.shotGoesToTheTargetItFinishes` — 制导射击分配：两只被锁定的僵尸里，6 点伤害的一发分给只剩 2 血的那只。
+- `Round1123GameTests.steeringLawChoice` — 制导律选择：满弓射击用带重力项的 PN，有预测制导时用 APN，其他用追踪法。
+- `Round1123GameTests.incomingArrowWarning` — 来袭弹道预警：瞄准佩戴者的箭判定命中，偏 3 格的判定掠过；规避步垂直于弹道（单位长度）。
+- `Round1136GameTests.suitArmorTakesEnchantmentsButNanoAndQuantumNeverMending` — 青铜甲和防化服接受所有盔甲附魔（含经验修补、耐久）；纳米甲和量子甲（无耐久）可上附魔台并接受对应部位的盔甲附魔，但不接受经验修补和耐久。期望：附魔能力值 > 0。
+- `Round1152GameTests.coherenceIsSpentOnlyWhenEnough` — `SuitQuantumCore.trySpendCoherence`：够才扣，不够不变。期望：100 花 30 剩 70；被拒的花费后仍 70。
+- `Round1152GameTests.reserveIsSpentOnlyWhenEnough` — `SuitNanoCore.trySpendReserve`：够才扣（初始 ≥ 50，花 25），不够不变。
+- `Round1152GameTests.heatRisesAndOverheats` — `SuitNanoCore.addHeat`：热量上升（+10），到上限后过热；非法数值不改变热量。
+- `Round1152GameTests.noSuitNoChange` — 没穿套装的玩家调用这些方法不改变任何状态（相干、储备、热量都是 0，也不创建核心）。
+- `Round1153GameTests.leggingsRemoveOnlyTheirOwnSpeed` — 护腿只移除自己加的隐藏速度效果，不再移除药水/信标的速度。
+- `Round1153GameTests.quantumHelmetEatsPlainFoodOnly` — 量子头盔自动进食只吃没有附带效果的食物。
+- `Round1154GameTests.suitsCountAsRadiationProtection` — 全套量子甲在任何地方都算辐射防护；纳米甲只有装了能工作的毒素过滤器才算（issue #31）。
+- `Round11566GameTests.nozzlesSitOnTheModels` — 飞行推力分配对照随包的模型骨架：10 个独立寻址的 RCS 喷口都落在模型上，每个喷口标记是单个纹素，左右镜像。
+- `Round11566GameTests.eachCoreHasItsNozzles` — 每种核心有自己的喷口配置。期望：胸部 8 个排气口（6 个 RCS + 2 个 MAIN）；靴子 6 个（4 个 RCS + 2 个 LIFT）；引力核心 3 个 FIELD 发射器，靴子上 2 个 FIELD。
+- `Round11566GameTests.hoverLiftsAndCruisePushes` — 悬停时主推进不点火，巡航时才推；RCS 在分配前不点火；输出有界（≤ 1，NaN 为 0）。
+- `Round11567GameTests.hoverStandsOnTheLift` — 姿态控制：悬停靠升力喷口（输出 > 0.3），主推力为 0，所有姿态喷口熄灭。
+- `Round11567GameTests.strafeAndDriftFireTheRightSide` — 平移操作和漂移修正点燃推向正确方向的喷口，绝不点燃反向的。
+- `Round11567GameTests.yawFiresTheLevers` — 偏航点燃力臂方向正确的喷口（悬停和巡航都是）。
+- `Round11567GameTests.pitchFiresTheLevers` — 俯仰点燃力臂方向正确的喷口。
+- `Round11567GameTests.cruiseBrakeCutsTheMainAndFiresForward` — 巡航刹车切断主推力（0，对比巡航时 > 0.5）并点燃朝前的喷口。
+- `Round11567GameTests.jetsBurnInPulses` — 喷口以开/关脉冲工作，脉宽跟随需求。期望：8 tick 一帧里需求 0.5 → 4 tick、1.0 → 8 tick、很弱 → 0。
+- `Round11568GameTests.landingsAndWallHits` — 冲击规则：只有真正的坠落才算硬着陆且强度随坠落增长（0.3 不算；硬着陆 ≥ 0.35，很高时 ≈ 1）；撞墙要有速度、有墙且损失大部分速度（慢速、擦过、无墙的停止都不算）。
+- `Round11568GameTests.shakeAndKick` — 镜头震动与创伤值的平方成正比，会衰减，选项缩放为 0 时关闭，幅度有界；FOV 冲击立即出现然后归零。期望：FOV 冲击初值 0.09，10 tick 后 0。
+- `Round11568GameTests.cracksAreFixedAndGrow` — 着陆裂纹由种子固定，数量和长度随强度增长。期望：强 9 条、弱 5 条；长度 ≤ 3。
+- `Round11568GameTests.hardBrakeFiresTogether` — 急刹时两侧肩部刹车喷口同时稳定点火；30% 刹车每 4 tick 每侧脉冲 1 次。
+- `Round11569GameTests.onlyHardTouchdownsAndFalloff` — 硬着陆冲击波只在飞行后的硬触地时触发（软着陆、久落之后、空中俯冲、已站在地上、上升都不算）；推力中心最强，超出范围为 0。
+- `Round11569GameTests.shockwavePushesWithoutHarm` — 冲击波把着陆者附近的生物推开但不造成伤害；玩家、盔甲架、远处的生物和着陆者自己的僚机不动。期望：推动 2 只动物；生命值不变。
+- `Round111150GameTests.quantumHelmetGivesNightVisionInBrightLight` — 量子头盔在任何亮度下都给夜视（以前只在亮度 ≤ 8 时续期，亮处会闪烁）。期望：亮度 > 8 的地方夜视剩余时间 > 200 tick。
+- `Round111203GameTests.stationMenuTakesTheLining` — 活体纳米内衬可以放进量子改装站的模块槽（菜单槽以前把它漏掉了）。
+- `Round111230GameTests.theCoreBurstIsAnActionOfTheKeys` — 核心爆发改为 V/B 键可选的一个动作：设为它的键在服务端不占用单元，另一个键保留自己的；两个键选同一项时会挪开。
+- `Round111288GameTests.shieldChargesThenTakesDamageBeforeHealth` — 偏导器护盾点：上线时 14 tick 充满 20 点（耗 80000 EU），伤害在盔甲之后、生命之前先扣护盾，护盾打空后余下的扣生命；受击后不会立刻回充。
+- `Round111288GameTests.shieldTakesHitsBeforeAFullSuit` — 穿着有电的全套量子甲时护盾仍然先吃伤害（6 点伤害后护盾 14–19.9，生命不变）。
+- `Round111288GameTests.mk2ShieldHoldsThirty` — Mk.II 偏导器 30 点、每点 3000 EU（充满 90000 EU）；脱下胸甲后护盾上限为 0。
+- `Round111288GameTests.refillRule` — 回充规则：受击后 3 秒内不回充，之后每秒 4 点（每 tick 0.2），上线充能没有延迟（每 tick 20/14）；每点 Mk.I 4000 EU、Mk.II 3000 EU。
+- `Round111329GameTests.theShellBandAndTheGoldDashes` — 共振外壳（量子模块外观）：外壳照亮岩石的带状范围（带上 1，内外渐弱，远处 0），Mk.II 金色虚线占金带的一半（32 段）。
+- `Round111329GameTests.thePulseSurvivesTheWire` — 共振脉冲数据包编解码一致（穿戴者 id、mk2 标志）；方块数过多的脉冲被拒。
+- `Round111329GameTests.theFieldStillBreaksIntoTheInventory` — 共振场破坏的方块仍直接进背包（1 个圆石）。
+- `Round111330GameTests.theRepairStartsStepsAndStops` — 自修复“纳米编织”：穿戴者安静 5 秒后开始并立刻治疗一次（10 → 10.5），之后按固定间隔继续（→ 11），受击中止，补满后结束。
+- `Round111330GameTests.theMk2Numbers` — 自修复的安静时间：Mk.I 100 tick，Mk.II 80 tick。
+- `Round111331GameTests.theFilterCodesAndGaps` — 毒素过滤器事件：每种被挡下的效果有自己的代码（中毒 0、凋零 1、饥饿 2、反胃 3）；同一穿戴者的事件间隔至少 10 tick（辐射 20）。
+- `Round111331GameTests.aStoppedPoisonIsAnEventAtMostEvery10Ticks` — 被过滤器挡下的中毒是一次过滤事件，最多每 10 tick 一次。
+- `Round111332GameTests.theMarkCarriesTierShooterAndTarget` — 智能制导：制导射击的标记带等级、射手和目标（kind 18；Mk.II 等级 2，Mk.I 等级 1）。
+- `Round111332GameTests.onlyAGuidedShotConfirmsAHit` — 只有制导射击命中才给射手命中确认，普通箭不给。
+- `Round111333GameTests.aNewBlockIsAScanTheSameOneNot` — 电网遥测：穿戴者读一个新方块算一次面罩扫描（附近玩家可见），一秒内再读同一个不算；没有该单元（手持表）的读取不显示。
+- `Round111333GameTests.theSameBlockAfterASecondAwayIsAScanAgain` — 离开一秒后再读同一个方块又算一次扫描。
+- `Round111334GameTests.aHitThatPassesIsAnEvent` — 相位偏移：穿过相位中穿戴者的生物攻击是一次“穿透”事件（发给附近玩家）。
+- `Round111334GameTests.atMostOneEventEvery4Ticks` — 同一穿戴者的穿透事件最多每 4 tick 一次。
+- `Round111335GameTests.openAirHasALanding` — 闪现落点搜索（服务端闪现和客户端预览共用）：开阔处有落点（在前方，高度差 1–3）。
+- `Round111335GameTests.aWallInFrontHasNone` — 正前方紧贴着墙时没有落点。
+- `Round111336GameTests.aVolleyReportsItsHitsOnce` — 纠缠齐射落地时只告诉穿戴者一次有几只僚机命中、几个目标死亡（“SYNC HIT ×N”；例：1 / 0）。
+- `Round111336GameTests.nothingIsReportedForNoHit` — 没有命中就不报告（−1）。
+- `Round111337GameTests.theFieldCountsDownOnePerTick` — 时间膨胀场每 tick 倒数 1，恰好在 0 结束并撤销所有改动（客户端据此播放最后几秒的效果）；场持续时间 > 60 tick。
+- `Round111338GameTests.onlyAWearerWithTheUnitProjects` — 全息地图细节视图只对装了并激活全息地图单元的穿戴者转发给附近玩家；“停止”消息总是放行。
+- `Round111339GameTests.lowWarningHasTwoLevels` — 力场的低相干警告有两级：剩余不足 1 秒用量为 1 级，不足 0.4 秒为 2 级；余量充足或力场不耗能时不警告。
+- `Round111339GameTests.pushPatchOnceASecond` — 被力场推开的生物最多每秒显示一次六边形光斑。
+- `Round111340GameTests.cooldownsSurviveARelog` — 纳米爆发单元的冷却存档保留（EMP 冷却 150 不丢）。
+- `Round111340GameTests.onlyAHitEndsTheCamouflage` — 只有被“某个东西”击中才结束光学迷彩（环境伤害不算）。
+- `Round111340GameTests.camoCountdownCountsTheReserve` — 迷彩倒计时把储备算进去（结束时间 99–102）。
+- `Round111340GameTests.rebuildRecipeCarriesSharedUnits` — 纳米 → 量子重铸配方的产物上直接带着共享单元（威胁传感器等级 1）。
+- `Round111340GameTests.noUnitSwitchedOffByDefault` — 默认配置下服务端不禁用任何单元（掩码 0）。
+- `Round111341GameTests.burstsInARowCanOverheat` — 连续使用爆发单元会过热（峰值 ≥ 100）。
+- `Round111341GameTests.thermalCamoWorksWalking` — 热迷彩行走时也生效（探测距离系数 < 1），潜行更好，Mk.II 潜行最好。
+- `Round111341GameTests.jammerLetsRevengeThrough` — 干扰器不阻止被穿戴者打过的生物反击。
+- `Round111341GameTests.empSparesTheWearersSide` — EMP 不影响穿戴者一方的单位/弹射物。
+- `Round111341GameTests.higherTierOfADoubledUnitWorks` — 同一单元装了两个等级时取高的（Mk.I 不遮住 Mk.II，tier 2）。
+- `Round111341GameTests.wingmanMk2GivesMore` — Mk.II 单元给僚机的加成比 Mk.I 多（肌纤维 > 1.1 且 Mk.II > Mk.I）。
+- `Round111342GameTests.mk1UnitsNeedNoSuperfluidMetal` — Mk.I 纳米单元的配方都不需要纳米超流体金属。
+- `Round111342GameTests.cheapMk2NeedsNoLivingCircuit` — 便宜的 Mk.II 单元不需要活体电路。
+- `Round111342GameTests.generatorsMakeAUsefulAmount` — 两个发电类单元产出有用的量：按移动距离发电的 ≥ 8 EU/格，太阳能的 ≥ 6 EU/t。
+- `Round111344GameTests.thermoEventsAreThrottledApart` — 温控单元的蒸汽（火/岩浆减伤）事件和霜壳事件各自限流。期望：间隔 20 / 30 tick。
+- `Round111345GameTests.finStepsAreTenthsOfTheCap` — 散热鳍片状态以热量上限的十分之一为单位同步，过热为 11。期望：0 → 0；60/150 → 4；150/150 → 10；过热 → 11。
+- `Round111345GameTests.finSharesAddUpToTheCap` — 各部件鳍片份额之和等于热量上限（100 + 份额 = 225；胸甲 Mk.I、护腿 Mk.II）。
+- `Round111346GameTests.capacitorShareIsReadPerPiece` — 微型电容的容量份额按部件读取：没有单元为 0，Mk.I 250000 EU，Mk.II 400000 EU。
+- `Round111347GameTests.unawareUntilItTargets` — 热迷彩：在正常探测距离内但在迷彩后的距离之外、且尚未把穿戴者当目标的敌对生物算“未察觉”；一旦锁定穿戴者就不算。
+- `Round111347GameTests.spottedCueIsThrottled` — “被发现”提示有限流。
+- `Round111348GameTests.jamRangeGoesToTheWearer` — 干扰器把服务端使用的干扰范围发给穿戴者的客户端（配置不同步）。期望：Mk.II 为 8 格（发送值 80）。
+- `Round111349GameTests.gripShowsOnSlipperyAndSlowBlocks` — 壁虎刚毛的抓地闪光在冰、灵魂沙和蜂蜜上出现，普通地面没有。
+- `Round111350GameTests.gelStillCutsTheFallCost` — 装了减震凝胶的纳米靴承受 8 格坠落的耗电仍按折扣算。期望：Mk.I 6000 EU（30%），Mk.II 3000 EU（15%）。
+- `Round111351GameTests.myofiberStepsUpABlock` — 肌纤维让穿戴者不跳就能迈上 1 格（步高 ≥ 1.0），潜行时不行（< 1.0）。
+- `Round111352GameTests.roofPutsTheSkinInTheShade` — 太阳能皮肤遵循服务端的日照规则（白天、无雨、露天）；头顶有屋顶时不管几点都算阴影。
+
+## 17. 实体与世界
+
+- `Round20GameTests.electricLightsAreRemovable` — 电灯方块可被放置的方块替换，平时无碰撞箱（手持对应物品的玩家才有轮廓），潜行使用清除附近的灯。期望：清除 2 个。
+- `Round183GameTests.energyBoltCarriesBeamColour` — 能量弹实体（`energy_bullet`）把枪的颜色和威力带给客户端渲染器。期望：颜色 0xFF4D4D；威力在 (0.75, 1.0]。
+- `Round191GameTests.wingmanThreatPriority` — 僚机威胁优先级：主人的指令最高；主人身边正在引爆的苦力怕高于远处的僵尸。
+- `Round1111GameTests.chunkLoaderAdminLock` — 区块加载器的服务器规则：通电的加载器保持自己的区块加载；管理员锁定后释放，解锁后恢复。期望：强制区块数 1 → 0 → 1；状态 1（工作）→ 6（admin_off）。
+- `Round1136GameTests.deepslateIridiumOreDropsSmallDust` — 深层铱矿石用镐挖掉 1 个小撮铱粉（`resource/item_iridium_dust_small`），精准采集掉矿石本身。
+- `Round1153GameTests.rocketKeepsItsSettingsThroughASave` — 火箭实体的发射设置存读档后保留。
+- `Round11536GameTests.onlySuitableUpgrades` — 区块加载器的升级槽只收对它有作用的升级，超频升级不行。
+- `Round11536GameTests.ownChunkWithoutAPlayer` — 不是玩家放置的加载器（命令、结构）自动选中自己的区块；再选一个就持有 2 个并处于工作状态。
+- `Round11536GameTests.playerLimitKeepsTheNearest` — 玩家区块上限为 3、选了 5 个时，持有自己的区块和最近的 2 个。
+- `Round11536GameTests.offlineOwnerParks` — 主人不在线且不允许离线时间时，加载器停止并挂起（状态 OWNER_OFFLINE，持有 0）。
+- `Round11537GameTests.graceKeepsTheOwnChunk` — 没电的加载器在宽限期内只保留自己的区块，来电后拿回全部；宽限期结束则停止、不持有任何区块。期望：3 → 1（GRACE）→ 3；宽限期满 → NO_ENERGY、0。
+- `Round11537GameTests.noGraceStopsAtOnce` — 宽限期设为 0 分钟时没电立即停止。
+- `Round11538GameTests.areaSelectionAndHeldBits` — 加载器地图的区域选择：全选给出最近的 25 个（新增 24）；清除保留自己的区块；界面上“已持有”的位就是实际持有加载票的区块（3 个）。
+- `Round11598GameTests.silverOreAndBlocksAreTaggedForTheShiningCrop` — 银矿石（石头和深板岩）、银块和粗银块带有对应标签；Shining 作物最后阶段需要下方有银矿石或银块。
+- `Round11598GameTests.silverRecipesAndOreGeneration` — 银的配方（冶炼、块 ↔ 锭等）和银矿的世界生成配置存在。
+
+## 18. 菜单、GUI 与客户端表现（声音、语言、特效）
+
+- `MachineSoundGameTests.soundAssetsAreCompleteAndMono` — 每个注册的 `mio_icif` 声音事件都在 `sounds.json` 里有定义和字幕，引用的文件存在且是单声道 Ogg Vorbis；服务端不再周期广播工作音（`MachinePresentation.workSound()` 为 null，循环音在客户端）。
+- `FlightFxOverhaulGameTests.lightTrails2DynamicPalettesAndRibbon` — 飞行光迹 2.0 的纯规则：亚音速青色、超音速电紫；OFFENSIVE 红 / ESCORT 青；活体纳米内衬翠绿核心；僚机光迹随马赫数渐显；光带保留约 7 tick。期望：僚机光迹 0.3 马赫时 > 0.25、0.6 马赫时 ≥ 0.99；光带保留 7..9 tick。
+- `FlightFxOverhaulGameTests.phaseEnergyWingsAndAirBrakeRules` — 相位能量翼和空气刹车环的纯规则。期望：`unfurl(0)` = 0、`unfurl(0.55)` = 0、中段 0.35–0.65、`unfurl(0.95)` = 1；超音速后掠角比亚音速大 15° 以上、亮度高 0.12 以上；`brakeRingAlpha(0.1)` = 0、`brakeRingAlpha(1.0)` > 0.8。
+- `PlayerFeedbackGameTests.largeFabricatorGuiShowsLargeValues` — 大型制造机核心菜单的大数值经 16 位容器数据同步后仍正确显示。期望：废料值 3650000；UU 物质量 > 32767 mB 且等于核心的总量。
+- `ShaderFxPipelineGameTests.shaderAlphaCalibrationAndClamping` — `SiFxRules` 在光影包下的 HDR alpha 校准与钳位（纯规则）。期望：满值叠加 alpha 在 (180, 半透明值) 且 < 255；负值钳到 0，溢出 ≤ 255；浮点叠加校准 0.75–0.90；0 保持 0。
+- `SuitUpAndBladeFxGameTests.suitTierReentryAndLockRings` — `SuitUpFxRules` 纯规则：普通金属甲用经典再入特效，纳米和量子用电磁再入；量子副色偏紫、活体内衬核心翠绿；锁定环收缩、卸甲环扩张。
+- `SuitUpAndBladeFxGameTests.coreIgnitionBootAndBladeSpinRules` — 核心点火三拍曲线和拔刀旋转规则。期望：`bootScanProgress(0.35)` = 0.5；翼展在 0.10 s 为 0、0.38 s > 0.5、0.80 s 为 0；`bootVisorScan(0.225)` = 0.5；刀旋转 2 tick 时 0°、中段 90°–270°、18 tick 时 360°；深色刀刃回退到亮青色。
+- `WingmanDeployFxGameTests.vWedgeAndStaggerRhythm` — `WingmanDeployRules` 纯规则：僚机空投 V 形楔队左右对称、高度递增，室内收窄；齐射延迟和音高递增。期望：翼位横向偏移 > 2.5；延迟 0 和 6 tick；音高第 4 发比第 1 发高 0.2 以上。
+- `WingmanDeployFxGameTests.gateHatchCurvesAndModePalettes` — 量子门和军械库舱门的开合曲线、扫描进度、战术模式配色。期望：`gateOpen(0)` = 0、`(10)` = 1、`(35)` = 0；`hatchOpen(8)` = 1、`(40)` = 0；`scanProgress(7)` = 0.5；OFFENSIVE 深红、DISPERSAL 琥珀、ESCORT 青。
+- `Round21GameTests.energyGaugeIsGreenWhenFull` — 分段能量条在满电一端是绿色（每段 G > R 且 G > B + 60）。
+- `Round22GameTests.upgradeSlotsLiveInTheLeftDock` — 机器专属的升级槽放在左侧停靠栏，不占排序按钮的角落。期望：第 k 个停靠槽在 x = −21、y = 8 + 18k；没有槽位于 x ≥ 150 且 y < 20。
+- `Round24GameTests.lampModelsAndBlockListShip` — 状态灯模型和方块列表随模组发布：默认外观 `si_status_lamps.json` 的 `blocks` 为空；灯模型含 `status_slit`，只有亮的灯发光；`lamp_nopower` 贴图带动画。
+- `Round25GameTests.sealedSuitAtlasesAndExperimentalPackAreGone` — 封装的套装图集（`textures/armor/suit/quantum.png`）和实验资源包不再随包发布。
+- `Round27GameTests.unitsAndLanguageFilesAreComplete` — 语言文件不再使用 “EU/p” 单位，且没有丢键。期望：en_us 和 zh_cn 都 > 2100 键；zh_cn 相对 en_us 缺失 ≤ 2。
+- `Round27GameTests.classicIsDefaultAndItemsFollowTheBlocks` — 经典外观是默认，物品模型跟随方块模型（不用单独图标），旧的 classic / experimental 资源包已移除。
+- `Round29GameTests.storageGuisUseTheirOwnBlockName` — 储能 GUI 的标题是各自方块的名字。
+- `Round32GameTests.everyMenuHasTheSameSlotsOnServerAndClient` — 每个能开菜单的 SI 方块实体在服务端和客户端构建相同的槽位列表。期望：检查 > 40 个菜单，不一致 0。
+- `Round32GameTests.gesuModulesOpenTheCoreMenuWithMatchingSlots` — 右键 GESU 输入/输出模块打开核心的菜单，两端槽位数一致。
+- `Round33GameTests.guideManualIsComplete` — GuideME 手册：有指南定义、三种语言的索引、每台机器一页。期望：> 60 个能量方块有页面。
+- `Round33GameTests.newKeysAreTranslated` — 新增语言键在 en_us、zh_cn、ja_jp 里都有。
+- `Round34GameTests.nanoSuitModelsAndTextures` — 每件纳米甲带 Blockbench 几何和贴图，物品把盔甲层指向它。
+- `Round34GameTests.newSoundsExist` — 6 个新声音事件已注册、在 `sounds.json` 里定义并有 OGG 文件。
+- `Round34GameTests.languageAndManual` — 新键在三种语言里都有，旧的 Viltrum 键已删除，手册页已迁移。
+- `Round35GameTests.nanoItemsUseTheirModelAndBootsFaceForward` — 纳米甲物品用 3D 模型（`builtin/entity`），靴子朝前（模型空间里脚尖在 −z）。
+- `Round36GameTests.transformerMessageIsTranslated` — 变压器模式提示是翻译键，三种语言都有。
+- `Round180GameTests.quantumSuitUsesBakedModels` — 量子套装使用烘焙的 Blockbench 模型：每件有几何和贴图，胸甲有手部覆盖件，靴子朝前，物品用 GUI 精灵图 + 3D 模型。
+- `Round183GameTests.bakedArmorPiecesAreComplete` — 每个 Blockbench 部件齐全：几何、贴图、穿戴贴图路径、`builtin/entity` 物品模型。
+- `Round183GameTests.gauntletsClearTheSkin` — 护手模型的面不与皮肤/袖子的面共面重叠（经典和纤细手臂都检查）。
+- `Round183GameTests.weaponsAreFlatIcons` — 青铜剑和纳米弓是平面物品图标（无 3D 元素），贴图存在。
+- `Round190GameTests.coreAssetsShip` — 核心的附件文件（几何 + 贴图）、图标和声音随包发布（0.1.11.124 起只剩纳米头盔的附件，量子套装用 `quantum_mounts.json`）。
+- `Round1105GameTests.heatExchangerUsesItsOwnTexture` — 换热器方块使用自己的贴图。
+- `Round1111GameTests.swordModelsLoadInTheHand` — 剑的 3D 模型就是元素模型本身（没有 `separate_transforms` 包装），每个元素旋转都是 1.21.1 模型加载器接受的角度，量子剑自带 GUI 变换，`models/item/3d` 已删除。
+- `Round1111GameTests.blastSoundAndLanguages` — 超高能爆炸音效已注册并有文件；新语言键三种语言都有。
+- `Round1112GameTests.blackboxAssetsAndLanguages` — 黑匣子物品、模型、贴图、指南页和语言键齐全；空白黑匣子不堆叠、无附魔光效。
+- `Round1116GameTests.wideDataSlotsCarryAFullInt` — 菜单的宽数据槽携带完整 int（拆成两个有符号 short 发送），超出 16 位范围的值原样到达客户端。
+- `Round1116GameTests.oilRigPanelUsesWideSlots` — 石油钻机面板用宽数据槽同步（坐标超过 ±32767 时曾显示错误）。
+- `Round1124GameTests.experimentalPackAndItsSwitchAreGone` — 内置实验资源包、它的开关类、名称和外观页的风格卡片都已移除。
+- `Round1124GameTests.userToolModelsFollowTheModelRules` — 11 个工具模型遵守 1.21.1 模型加载器规则：贴图在 `item/3d` 且有粒子贴图；元素旋转只用单轴 0 / 22.5 / 45 度。
+- `Round1130GameTests.quantumSuitTakesAPalette` — 量子套装（和纳米套装）可以设配色，其他盔甲不行；没有配色时用原贴图、没有强调层。期望：强调色 0xE8F4FF 被保留；无配色时 `tint(…, 0)` = 0xFFFFFFFF、`tint(…, 1)` = 0。
+- `Round1130GameTests.quantumMaterialHasAccentLayer` — 量子盔甲材质有 2 层（含强调层），穿戴贴图跟随配色。
+- `Round1130GameTests.glowMasksShip` — 发光遮罩和附件贴图的亮度副本随包发布：强调遮罩里每个亮像素在发光遮罩里都亮（每件 > 60 个亮像素），`_lum` 贴图是灰度。
+- `Round1130GameTests.glowRules` — 发光颜色规则：电量到一半前用灯光色，四分之一琥珀色，空了红色；没电的部件不发光。期望：`colour(0.25)` = 0xFFA838；`colour(0)` = 0xFF3B30；呼吸强度 0.79–1.01。
+- `Round1131GameTests.motionRules` — 量子套装动作规则：原版跳跃不算助推跳也不算硬着陆；助推跳两者都算；从 5 格高跳下算硬着陆。
+- `Round1131GameTests.flameRules` — 推进器火焰规则：颜色从白经蓝到紫，火焰带朝向相机，只有满推力才有火花。期望：`colour(0)` = 0xFFF2E0；`colour(0.65)` = 0x5AA8FF；`sparks(0.8)` = 0、`sparks(1)` > 1。
+- `Round1131GameTests.projectorPhysicalDisplay` — 全息投影仪：点击侧面切换到实体显示，模式存档；点顶面和潜行不切换。
+- `Round1131GameTests.texturesShip` — 生成的贴图随包发布：推进器火焰带（64×64，4 帧，核心是亮灰色）和面罩玻璃贴图。
+- `Round1132GameTests.lodAndRipple` — 细节层级和全身特效预算：按距离分级（近 0，约 30 格 1…），预算优先给最近的；预计算的受击涟漪与规则一致（误差 ≤ 2e-4）；面罩扫光曲线。
+- `Round1132GameTests.irisAndGate` — 光圈叶片闭合时铺满六边形（面积 = 3√3/2·r²）；舱门、返回门和吞没的时间线取值。
+- `Round1132GameTests.armourHitReport` — 量子部件上报吸收的受击（方向等）；摔落的方向来自下方（y < −0.99）；没有位置的受击不上报。
+- `Round1141FixGameTests.guidePagesShowTheMachineRates` — 指南页里的机器速率（燃料、蒸汽、水、热的消耗，HU / KU / EU 每 tick）与代码一致：英文页的数字等于从方块实体和半流体燃料表读出的值。期望：精炼配方 ≥ 3 个。
+- `Round11540GameTests.hudTextsAreTranslated` — 僚机小队 HUD 和指令轮盘的每条文本在四种语言里都有值；中、日、俄各只用一个词称呼僚机和军械库，旧词已清除。
+- `Round11541GameTests.japaneseGuideUsesOneWord` — 日文指南页对僚机和军械库统一用一个词。
+- `Round11562GameTests.constructivistTiming` — 构成主义风格飞行特效的时序（纯规则）：推力楔形只有两种长度交替（无噪声）并随速度和高速姿态在界内增长；速度条在 0.9–1.5 格/tick 之间渐入；加速环增长并在 6 tick 后截断。
+- `Round11565GameTests.engineFollowsTheFlight` — 僚机引擎循环音：地面静音，悬停低鸣，音量随速度上升（悬停 < 巡航 < 高速），加速后短暂提升，永不超过满音量，NaN 输入有限。
+- `Round11570GameTests.coneShapeAndColour` — 相位锥形尾焰的形状和颜色：喷口处全宽、尖端闭合；核心白色经青色到紫色淡出，燃烧越强紫色越多。期望：`radius(0)` = 1、`radius(1)` = 0；尖端 alpha 0。
+- `Round11570GameTests.ringsSlideAndFade` — 尾焰环沿锥体分布（4 个不同位置），向外滑动时缩小淡出；姿态喷口的闪烁先增后灭；日间底衬夜晚没有。
+- `Round11571GameTests.starStreams` — 星流特效：0.9–1.5 格/tick 之间渐入，长度随速度增长（最长 6 格），绕飞行方向成管状且不穿过身体（半径 1.1–3.4），沿程错开起始位置，同一飞行者结果相同，靠近相机时淡出。
+- `Round11572GameTests.gather` — 相位跃迁的“聚集”阶段：只在向上穿过 0.8 马赫时开始，回落或耗时过长则取消，缓入（6 tick > 0.5，12 tick 到 1）。
+- `Round11572GameTests.timeline` — 相位跃迁时间线：穿越后依次是闪光、跃迁、脱出并结束；星流在跃迁时拉长、脱出时回落；残影最近的最亮并在脱出时淡去；涟漪逐个发出、寿命 20 tick；跃迁门先长大后淡出。
+- `Round11573GameTests.postStrength` — 跃迁屏幕后处理强度：穿越前和脱出后为 0，闪光时为 1，跃迁期间缓降（40 tick 时 ≥ 0.6），脱出期间缓出，始终在 0..1。
+- `Round11574GameTests.burstFade` — 光爆淡入淡出：2 tick 内升满（1 tick 时 0.5），保持，然后缓出，没有硬切。
+- `Round11574GameTests.fissures` — 光之裂隙从中心出发，长度约为设定值（1.8–2.5），略微弯折，同一种子结果相同（5 个点）。
+- `Round111122GameTests.trailIsShortAndGrowsWithSpeed` — 特殊飞行的光迹（`LightTrailRules`）：很短（36 tick 演示的 1/20–1/10），随速度增长（0.3 马赫为 0，0.9 马赫满），沿长度线性淡出。
+- `Round111122GameTests.curtainHangsAndFades` — 光迹下方的光幕：深 0.35–0.55，末端更浅；线上 alpha 0.45–0.55，下缘为 0；光幕方向在水平路径下垂直向下，爬升时垂直于路径，垂直路径时水平。
+- `Round111122GameTests.nozzlePathKeepsOnlyTheTrail` — 喷口路径每 tick 记一个点，最新采样作为头部，不保留比光迹更旧的点；时间回退后只剩 1 个点。
+- `Round111124GameTests.legacyFlightEffectsAreOff` — 旧的反作用质量飞行特效已归档：开关是常量 false，两个开启它的选项从所有语言里删除，旧的量子核心附件不再随包。
+- `Round111125GameTests.clipsPlayFromTheShippedFile` — 量子套装用自己的动画片段驱动活动部件（不依赖 GeckoLib）：片段播放器读取随包的 `quantum_armor.animation.json`。期望：6 个片段；悬停片段上下浮动并循环；加速片段 0.5 秒内把吊舱摆出 38° 并保持。
+- `Round111125GameTests.flightModes` — 飞行状态机根据飞行、油门、音障和吊舱选择模式：收起、悬停、机动、高速。
+- `Round111125GameTests.flightStateTimeline` — 状态时间线：悬停淡入；过音障时吊舱摆出；离开飞行时先把吊舱收回（中途 10°–30°）再静止（0°）。
+- `Round111126GameTests.hoverFieldIsFaintAndBeats` — 电磁悬停特效规则：3.2 秒浮动的每一拍一个涟漪；鞋底光环呼吸、涟漪淡出（alpha ≤ 0.55，半径 ≤ 0.5）；地面涟漪只在 6 格内且越高越淡；头环和翼的辉光只在悬停时呼吸。
+- `Round111127GameTests.pulsesAreSharpAndNewEachTick` — 电磁姿态脉冲规则：喷口点火时最亮，2 tick 后消失（1 tick 时 0.25）；微电弧从喷口出发沿轴向外、鼓起且呈锯齿，同一 tick 内相同、下一 tick 换新。
+- `Round111128GameTests.arcNetWrapsTheBodyPastTheBarrier` — 高速电离鞘层：0.95 马赫起出现、1.3 马赫全满；每 2 和 3 tick 交替换一组 4–6 条电弧，各点都在包围身体的盒子上。
+- `Round111129GameTests.quantumDriveHumsElectromagnetically` — 量子胸甲的喷气背包音效换成电磁驱动的场鸣声（新的推进器档案），字幕在各语言里都有；手册描述电磁飞行。
+- `Round111131GameTests.quantumGeneratorScreenData` — 量子发电机界面的菜单数据：36 槽，玩家物品栏在 (8, 162)，快捷栏 y = 220；上一 tick 发的 EU 作为第 6 个同步值；等级值 5（IV）。
+- `Round111131GameTests.quantumGeneratorTexts` — 量子发电机界面的文本在每种语言里都有；手册里有背景介绍章节。
+- `Round111132GameTests.fusionPrinciplesSection` — 三种语言手册的聚变堆控制台页面在功率数据之前有“原理”章节，提到 D-T 反应、劳森判据和聚变-裂变混合包层。
+- `Round111148GameTests.fusionModelsAreBackToTheOriginalOnes` — 聚变堆方块模型和贴图回到组件重绘之前的版本：没有模型使用 `mio_icif:connected` 加载器，重绘贴图已删除，模型引用的贴图和父模型都存在。
+- `Round111149GameTests.viewportConnects` — 聚变堆诊断观察窗有连接纹理：模型是 `mio_icif:connected` 加载器上的一个整方块，只与观察窗连接，4 张 16×16 的拼接图存在。
+- `Round111151GameTests.silhouettesAreSpritesOfRealItems` — 槽位剪影（像原版盔甲槽那样）：每个剪影是 16×16 的 GUI 精灵图，表里提到的物品都存在，单元/电池/转子/刀片各共用一个。
+- `Round111151GameTests.machineMenuTellsTheSlotType` — 机器菜单能说明槽位类型（例：冷凝器的电池槽）。
+- `Round111175GameTests.cannerSlotsSitInItsDrawing` — 装罐机界面是第一个“合并式”界面：4 个机器槽位于机器图示区域内（x 8..168，y 17..95），互不重叠，也不压到两个储罐量表（输入 x 32..48，输出 x 150..166）。
+- `Round111175GameTests.machineSlotsSitInTheirOwnDrawings` — 其余 13 台加工机器各有自己的图示和槽位布局（`MergedSlots`）：机器槽在图示区域内、避开右上角图标按钮（x 152..166，y 18..45）、互不重叠；第一个槽是输入；电池在左下。期望：每台至少显示 3 个机器槽。
+- `Round111181GameTests.generatorSlotsSitInTheirDrawings` — 发电机各界面以及分子重组仪、聚合器、泵的界面都是原版 176 宽的合并式布局：机器画在面板上（x 8..168，从 y 15 起），每个机器槽的 18×18 框都在图示内且互不重叠，玩家物品栏从 x 8 开始。
+- `Round111202GameTests.everyElectricToolHasAGuidePage` — 每个电动工具在手册工具章节里都有页面，三种语言都有。期望：电动工具 ≥ 30 个（约 33）。
+- `Round111205GameTests.whatGoesInByHandComesOutByHand` — 审计所有带界面的方块：玩家手动放进机器槽的东西必须能手动取出（界面槽不走自动化规则；例：柴油发电机燃料槽里的创造流体储罐）。两个故意例外：酿造桶的水桶、分拣机的变压器升级（需安全钥匙）。期望：覆盖 > 50 个界面、> 100 个槽。
+- `Round111209GameTests.theNeutronPlateHasANeutronPolymerizerRecipe` — 配方查看器数据（`client.integration.RecipeViews`，JEI 和 EMI 共用）里中子板有中子聚合器配方。
+- `Round111209GameTests.theCannerTankPagesHaveACellForWater` — 装罐机储罐页面里水有对应的单元。
+- `Round111209GameTests.everyStructureAndReactorLayoutHasItsPage` — 每个多方块结构和反应堆布局都有查看器页面（每个布局的报告 ≥ 2 行）。
+- `Round111209GameTests.everyLathePartHasABlankAToolAndAResult` — 每个车床零件页面都有坯料、车刀和成品。
+- `Round111212GameTests.shapeFollowsTheChamberModel` — 分子重组仪的轮廓和碰撞箱跟随四角腔室模型（上下两个整层 + 中间 8×8 腔室），各朝向相同，不遮挡邻居的面。
+- `Round111212GameTests.modelsAndTexturesShip` — 分子重组仪模型引用的贴图都随包（每个模型 ≥ 6 张部件贴图），物品模型继承空闲方块模型，旧的 96×16 贴图条已删除。
+- `Round111213GameTests.texturePixelsBecomeAtoms` — 腔室渲染用的“物品原子”：贴图像素变成 16×16 栅格上的原子，透明像素略过，大贴图降采样（32×32 → 256 个），小贴图居中，动画贴图取第一帧，Fast 画质保留一半。期望：8×12 不透明像素 → 96 个原子。
+- `Round111213GameTests.workingMachineSendsItsChamberView` — 分子重组仪发给客户端的腔室视图（输入、产物、工艺种类、是否工作、已付/所需/功率 EU 和时间），客户端据此外推进度。期望：铁 → 铱在 100000 EU/t 下约 90 tick 一个（成本 9000000 EU，种类 `nuclear`）。
+- `Round111213GameTests.fastMachineShowsAStream` — 萤石粉 → sunnarium 在 2000000 EU/t 下每 tick 2 个，腔室显示连续流而不是逐个物品。
+- `Round111214GameTests.itemComesApartAndSettlesIntoTheProduct` — 腔室动画（`MolecularMotion` 纯规则）：每种工艺里原子开始时在输入物品上，中段在腔室内成云（x、z 在 4.3–11.7），接近结束时落到产物上并带产物颜色，最后淡出。
+- `Round111214GameTests.eachProcessMovesItsOwnWay` — 四种工艺运动各不相同：nuclear 收拢成核、lattice 保持晶格并被压缩、exotic 跳跃且只有它发品红光、molecular 成键扩散；核束只在过程中段发射；哈希是固定的 0..1 值。
+- `Round111215GameTests.flashAndVentsComeAsAnItemFinishes` — 完成闪光和排气只在物品完成时出现（90% 之前没有闪光，之后 > 0.7）；排气颗粒从边缘缺口离开；连续流模式下一直排气（32 个）；扫描环跑满腔室高度。
+- `Round111215GameTests.streamFlowsFromInputToProduct` — 连续流：每种工艺里原子在玻璃内从低处的输入流向高处的产物（高度差 > 3）。
+- `Round111216GameTests.everyLookHasItsModelAndTexture` — 并网接口每种模式 × 限额的外观都有模型和贴图。期望：方块状态文件 72 个变体，无错误。
+- `Round111217GameTests.theDenseTinPlatePageAsksForNinePlates` — 加工机器的查看器页面数据（`MachineRecipeViews`）：致密锡板的压缩机页面显示需要 9 个锡板，并有 1 行时间和能量。
+- `Round111217GameTests.everyPageShowsTheCountTheMachineNeeds` — 每个页面显示机器实际需要的数量。期望：需要多于 1 个物品的配方 ≥ 40 个。
+- `Round111217GameTests.everyMachinePageHasItsTimeLinesWaterAndAir` — 每个机器页面都有时间行，以及需要的水和空气信息。
+- `Round111230GameTests.theNewTextsAreTranslated` — 按键合并后轮盘、面板和迁移提示的新文本在四种语言里都有。
+- `Round111251GameTests.everyStateHasWords` — 采矿机的每种状态在各语言里都有说明和建议文本。
+- `Round111253GameTests.theScreensHaveTheirWords` — 采矿机新界面的文本各语言齐全，数字占位符数量一致。
+- `Round111254GameTests.theDriveFollowsThePipes` — 采矿机井架动画规则：钻进时驱动头下行并旋转，到管底（20）后换管——新管在门口升起、移到中间再落下；不工作时不动；井架折叠/升起是渐进的。
+- `Round111254GameTests.theDerrickCopesWithAllMachines` — 井架动画能应付各种情况：层速快于换管、激光钻（无管、不转）、收管（反转）、飞行中的矿石（每条消息最多 3 个）、旧的或损坏的视图。
+- `Round111254GameTests.thePartsAreThere` — 井架各部件模型和贴图齐全；机身保持在 16 格高里的下 12 格内。
+- `Round111255GameTests.theSliderHasItsWords` — 范围滑块的文本各语言齐全。
+- `Round111256GameTests.shardsGoRoundTheMachineIntoTheCore` — 高级采矿机特效规则：每块碎片从它的方块出发，绕过机器（不穿过中间），最后进入核心。
+- `Round111256GameTests.theCoreFitsAboveTheMachine` — 核心光球按机器上方的空间调整大小和高度（被盖住时大小 0）；停机时红色警示、熄灯；无事可做时没有轮廓。
+- `Round111256GameTests.theClientKeepsALimitedNumber` — 客户端特效数量有上限：锁定 ≤ 256、碎片 ≤ 480、轮廓 6000；每个方块只碎一次；全部会消失。
+- `Round111257GameTests.theArmsAndTheCoreDoNotTouch` — 高级采矿机机身的托架动画：臂先升起、核心后变大，核心先变小、臂后收起，二者不会相碰。
+- `Round111257GameTests.thePartsAreThere` — 高级采矿机机身各部件和贴图齐全；两种机身形状相同且无孔；光环不自发光（16 个元素）。
+- `Round111269GameTests.facesFollowTheParallelRule` — 连接纹理：方块某个面的属性为真，当且仅当它的并联逻辑把它与旁边的方块连在一起，并随邻居的放置/移除更新。
+- `Round111289GameTests.suitUpTimeline` — 第一人称着装时间线（`SuitUpRules`）：各单元在 2 秒内依次上线（3 个单元间隔 6 tick，13 个时总跨度 ≤ 40 tick），战斗中的短版本一次全上并在 3 秒内结束；冲击效果 8 tick 内衰减到 0。
+- `Round111290GameTests.holoTableRules` — 军械库全息台规则（`ArmoryTableRules`）：存放的套装轮流显示在全息图上，安装单元期间保持显示那一套，没有套装时不显示；机械臂缓入缓出。
+- `Round111313GameTests.theWheelTextsAreTranslated` — 指令轮盘（三页一键槽位 + 模式页，每个槽带一行说明）的所有文本四种语言齐全且不残留英文；收藏夹文本已删除；日文保持 僚機 / 武装庫。期望：命令说明 ≥ 24 条。
+- `Round111314GameTests.theScreenTextsAreTranslated` — 军械库方块界面改版后的新文本四种语言齐全。
+- `Round111315GameTests.theCardTextsAreTranslated` — 控制台军械库页（每套一张卡片）的新文本四种语言齐全，带数字占位符的保持占位符。
+- `Round111321GameTests.everyLineIsInEveryLanguage` — 每条英文语言条目在另外三种语言里都有。
+- `Round111353GameTests.everyMachineLoopHasFileAndSubtitles` — 每个机器家族有自己的循环音：每个已注册的循环音在 `sounds.json` 里有条目、有 OGG 文件、四种语言都有字幕；被取代的旧共享循环音已删除。期望：机器循环音 ≥ 59 个。
+
+## 19. 配置、数据完整性与标签（含进度、网络包）
+
+- `CommonTagGameTests.materialTagsFollowConventions` — 材料遵循 `c:` 约定标签：`c:ingots/tin`、`c:plates`、`c:tiny_dusts/tin`（小撮粉不进 `c:dusts`）、`c:storage_blocks/bronze`、`c:ores/tin`、`c:tools/wrench`、`c:tools/ranged_weapon`、`c:tools/mining_tool`。
+- `CommonTagGameTests.refinedIronIsInterchangeableWithSteel` — 精炼铁各形态同时带 steel 别名标签（`block_adviron` 属于 `c:storage_blocks/steel` 等）。
+- `DataIntegrityGameTests.everyTagEntryResolves` — 随包的每个标签条目都能在注册表里解析。期望：扫描 > 1000 条，问题 0。
+- `DataIntegrityGameTests.vanillaMiningTagsSurvive` — 原版挖掘标签未被破坏（石头/矿石/泥土/原木）；能量终端已注册且可用镐挖。
+- `DataIntegrityGameTests.blocksNeedingAToolAreMineableAndHaveLoot` — 需要工具的方块都在某个 mineable 标签里；可放置方块都有战利品表。
+- `DataIntegrityGameTests.lootTablesReferenceRealBlocksAndItems` — 战利品表只引用存在的方块和物品。
+- `DataIntegrityGameTests.everyShippedRecipeLoads` — 随包的每个配方都能加载。期望：检查 > 100 个，缺失 0。
+- `CommonConfigGameTests.futureStorageSettingsApplyAtConstructionAndReloadWithoutDeletingEnergy` — future 储能的配置在构造时生效，重载后已放置的机器跟随且不删电。期望：容量 24000 / 输入 75 → 重载后 12000 / 64。
+- `CommonConfigGameTests.malformedIdentifiersAndNanCommodityValuesAreRejectedWithoutThrowing` — 配置里格式错误的 ID 和 NaN 商品价值被拒绝但不抛异常。期望：只保留 `minecraft:coal` 1 条；`"Bad ID! = (100, 1000)"` 校验失败。
+- `CommonConfigFileGameTests.actualTomlLoadsNonDefaultValuesAndFileWatcherReloadsLiveMachines` — 真实 TOML 的非默认值生效（核爆开关、电压过载开关、核弹系数、future 储能数值），文件监视器重载后已放置的机器更新。期望：核弹威力 1536 → 重载后 2560；储能 32123 / 75 → 12345 / 64。
+- `EnergyValuesDumpGameTests.dumpEnergyValues` — 把所有方块实体和电动物品的电气数值导出到 `si_energy_dump.json`（Java 仓库 `docs/energy_values.md` 的来源，移植时可直接当数值表用），并做健全性检查。期望：发电机 ≥ 20、储能 ≥ 6、机器 ≥ 30、电动物品 ≥ 20；容量非负；电压等级 EU 递增。
+- `PlayerFeedbackGameTests.industrialDiamondIsADiamondInRecipes` — 工业钻石带 `c:gems/diamond` 标签，相关配方同时接受工业钻石和原版钻石。
+- `Round32GameTests.networkChannelVersionIsTheModVersion` — 网络通道版本号等于模组版本号。
+- `Round33GameTests.recipesAndTags` — 改装站和各单元的配方都能加载；`mio_icif:quantum_suit` 标签包含四件量子甲。
+- `Round33GameTests.dumpMachineSpecs` — 导出机器规格（能量方块）。期望：> 60 个。
+- `Round35GameTests.electricTagCoversEveryElectricItem` — 每个电动工具/武器/盔甲都在 `#mio_icif:enchantable/electric` 标签里。期望：电动物品 > 20 个，遗漏 0。
+- `Round36GameTests.tuningDefaultsMatchBundledFiles` — 每个声明的数据包调参值都有随包 JSON 条目，且代码默认值与之相等。期望：声明的调参值 ≥ 10 个。
+- `Round36GameTests.tuningHandlesReadLoadedValues` — 调参句柄读到加载后的值。期望：OV 扫描器半径 12、每次耗电 96；OD 扫描器半径 6；传送机冷却 20；军械库玩家范围 24；`SiTuning.generation` ≥ 1。
+- `Round36GameTests.packetCountsAreBounded` — 网络包里的计数有界：`readCount` 拒绝负数和超大值，`writeCount` 封顶。期望：写 100（上限 64）→ 64，读回 64。
+- `Round36GameTests.machineStatusCodecLeavesNoBytes` — 超过上限的机器状态包按封顶后的数量编码，解码后缓冲区不剩字节。
+- `Round36GameTests.armorySyncCodecCapsShowcases` — 控制台同步包的展示架列表由编码端封顶，解码后不剩字节。
+- `Round36GameTests.rateLimitDropsFloods` — 客户端 → 服务端的机动输入限流：令牌桶允许一次突发 10 个，之后拒绝直到过若干 tick。
+- `Round180GameTests.charcoalDustMakesCarbonFibre` — 4 个木炭粉和 4 个煤粉一样能合成碳纤维（`resource/item_coal_fabre`）。
+- `Round1104GameTests.nuggetsCraftBackIntoIngots` — 各种粒 ×9 能合成回 1 个对应的锭。
+- `Round1105GameTests.blastWarningDataMap` — 爆炸预警的数据映射（data map）已加载。期望：核弹条目 radius 40；工业 TNT 条目 fuse 4。
+- `Round1129GameTests.lapotronRecipesTakeTheCrystal` — 量子甲、MFSU 升级套件和质量制造机的配方用兰波顿水晶，而不是兰波顿水晶电池。
+- `Round1138GameTests.dumpAutocraftIngredients` — 把所有电动物品、机器方块及包含它们的物品标签写到 `autocraft_ingredients.json`（用来把配方输入转成 `mio_icif:electric` 原料）。期望：电动物品 ≥ 60 个（约 80）。
+- `Round1138GameTests.electricInputsShowWhatTheirRecipesMake` — 自动合成需要的性质：每个电动/机器输入（`mio_icif:electric`）显示的物品堆恰好等于它自己的配方用所示原料合成出的物品堆。期望：转换的电动输入 ≥ 250 个；有配方可核对的 ≥ 100 个。
+- `Round1138GameTests.electricInputTakesAnyChargeAndShowsTheEmptyStack` — 链锯配方里的动力单元输入接受满电和空的动力单元，显示的是空的；新动力单元初始电量 0。
+- `Round1142GameTests.noTwoCraftingRecipesShareAGrid` — 模组里没有两个合成配方用同样的摆放却给出不同产物。期望：检查 > 100 个配方。
+- `Round11578GameTests.theTreeIsOneBranchingTab` — 进度树：所有进度都能加载（约 114 个，含 Curios）；只有一个标签页根（Singularity Iteration），原来的各标签页根现在是它的分支，每个根至少 4 个分支。
+- `Round11578GameTests.parentsAreCraftingPrerequisites` — 父进度是合成前置：电炉在锻造锤和板材切割机之后，钢在高炉之后。
+- `Round11578GameTests.framesExperienceAndHiddenFollowTheTable` — 进度的边框类型、经验奖励和隐藏标志符合设计表。
+- `Round11578GameTests.itemCriteriaFire` — 物品类进度条件能触发（列表任一、整套、标签、附魔）。
+- `Round11579GameTests.itemsGrantTheirAdvancements` — 代码授予的物品类进度：打开废料盒、风速计读数、上漆器真正改变方块颜色（同色不算）。
+- `Round11579GameTests.aMachineBrokenWithoutAWrench` — 不用扳手破坏机器使其变回机壳时授予进度（BatBox 没有机壳，不算）。
+- `Round11579GameTests.aNewGesuGrantsTheHoarder` — 新建成 GESU 授予进度。
+- `Round11579GameTests.aPoweredTeslaCoilFires` — 通电的特斯拉线圈放电授予进度。
+- `Round11579GameTests.aKineticGeneratorRunningOnKinetics` — 动能发电机用动能发出 EU 时给 16 格内的玩家授予进度。
+- `Round11579GameTests.eventAdvancements` — 事件类进度：钢制防暴盾挡下弹射物（近战不算）、戴量子头盔时挨饿、超频的量子剑击杀全套下界合金且持剑的生物（未超频不算）。
+- `Round11579GameTests.dataCriteriaOfTheTree` — 数据条件类进度：电锯屠夫、Like a Boss（两个 Boss）、穿全套量子甲。
+- `Round111153GameTests.silverPlatesAndTheirRecipes` — 银板和致密银板（仿照铅）以及银外壳的首批配方：物品、标签和每个配方的产物都正确。
+- `Round111160GameTests.creativeTabDump` — 创造模式物品栏内容导出到 `creative_tab_dump.txt`（每行一个物品堆：id + 数据组件），未放进物品栏的物品列在 `creative_tab_hidden.txt`。期望：> 500 个物品堆。
+- `Round111160GameTests.suitPluginsCloseTheTab` — 纳米/量子插件（`module/...` 物品）排在物品栏最后，Mk.II 在 Mk.I 之后。期望：末尾 > 40 个插件。
+- `Round111162GameTests.toolsAndBuildingBlocksStayTogether` — 创造物品栏按种类分组：所有工具和武器连成一段，所有建筑方块（`build/`）连成一段；物品栏以工具开头（`item_tool_bronze_pickaxe`）。
+- `Round111172GameTests.everyMachineAndCableIsWrenchable` — 每台 SI 机器和线缆都在 `mio_icif:wrenchable` 标签里（扳手只读这个标签）。
+- `Round111207GameTests.aCreativeGeneratorGrantsNixiankaide` — 隐藏挑战进度 “nixiankaide”：获得创造发电机时授予，挂在发电机分支下。
+
+## 20. 公共 API 与跨模组兼容（含 SlashBlade 联动）
+
+- `CoreGameTests.inheritedSourceFeedsComposedStorage` — 继承式能量源向另一命名空间的组合式储能原生传输，源只扣一次。期望：产 128 → 对方收 128，源剩 0。
+- `CoreGameTests.composedStorageFeedsInheritedSink` — 组合式储能向继承式 sink 输出，源只扣一次。期望：128 → 128，源剩 0。
+- `CoreGameTests.inheritedCachedPortDiesWithOwner` — 继承式方块实体缓存的 FE 端口随主人移除而失效。期望：移除前模拟取 4；移除后取 0 且 `canExtract` 为假。
+- `CoreGameTests.addonCompressorRecipeExtension` — 附属模组通过 `registerCompressorRecipe` 注册的压缩机配方可按 id 查到。
+- `CoreGameTests.builderDeclaredFluidTanksAreReal` — builder 声明的流体罐暴露真实流体 capability；没声明罐的机器不暴露。期望：2 罐；容量 `FluidMachine.TANK_CAPACITY`；灌入/抽出 5000 mB。
+
+以下四个类用 `@GameTestGenerator` 动态生成测试，只在对应模组加载时存在（不计入 `@GameTest` 总数）：
+
+- `CompatEnergyGameTests`（动态，MI / GTM）：`siCableFeedsMiMachine`、`siCableFeedsMiElectricFurnace`（BatBox → 锡线 → MI 机器收到电）、`siStorageFeedsAdjacentMiStorage`（BatBox 输出面直贴 MI 储能；约 145 tick 内 ≥ 32 × 60 EU，支出 ≥ 收到）、`miStorageFeedsSiStorage`（MI → BatBox）、`siCableFeedsGtMachine`、`siStorageFeedsAdjacentGtMachine`（GT 机器不炸、收到电、不造能）、`siNeverOvervoltsGtMachine`（MFE 512 EU 包不炸 LV 32 V 的 GT 机器）、`gtNetworkFeedsSiStorage`（BatBox 输入面暴露 GT 能量容器，32 V × 1 A 记 +32 EU；输出面拒收）。
+- `CompatManaGameTests`（动态，Botania）：`armoryReceivesManaBursts`（军械库暴露 ManaReceiver，收 12000 魔力）、`botaniaGearRepairsWithMana`（植物魔法装备用魔力修理、不用 EU，魔力平板被充；修 20 点耗 ≥ 20 × 70 魔力）。
+- `CompatUniversalCableGameTests`（动态，Mekanism / AE2）：`probeEnergyFacesOfTheOtherMods`（诊断，恒过）、`mekanismEnergyCubeFeedsSiThroughAGridTie`（低压线不熔；每 EU 4.0–4.4 FE）、`mekanismHeatGeneratorFeedsSiCables`（每 EU 3.95–4.4 FE）、`siNetworkRunsAMekanismEnrichmentChamber`（320 tick 内产出铁粉）、`siNetworkChargesAnAe2Network`（每 EU 1.7–2.0 AE）、`chargePadChargesAnAe2Terminal`（恰好 4 FE/EU）、`chargingBatteryChargesAnAe2Terminal`（4 FE/EU）、`siCableRefusesAMekanismUniversalCable`（SI 线缆与 Mekanism 通用线缆互不传 FE）。
+- `PerfBenchmarkGameTests`（动态）：见“性能、持久化与恢复”。
+
+- `PublicApiGameTests.publicEuPortSharesFeBudgetAndExpires` — 公共 EU 端口与 FE 端口共享输出额度，所有者移除后缓存端口失效。期望：模拟取 32 不变（存 128）；取 16 EU + 64 FE 后再取为 0，存 96。
+- `PublicApiGameTests.publicDiagnosticsAreReadOnlyAndThreadConfined` — 公共诊断接口只读且限制在服务器线程：非主线程调用诊断或改拓扑（颜色失效）被拒，调用不改余额。期望：`getApiVersion()` = "1.0"。
+- `PublicApiGameTests.publicControllerRegistrationReachesDiscoveryRegistry` — 通过公共 API 注册的控制器进入发现注册表；非法注册被拒且不抹掉已有的。
+- `RecipeApiTypesGameTests.everyApiRecipeTypeIsRegistered` — 配方 API 列出的每个配方类型都已注册到 `RECIPE_TYPE`，各 getter 返回已注册的类型。
+- `RecipeApiTypesGameTests.apiRecipesSyncAndAreFound` — API 注册的搅拌机、焊接机、压缩机等配方同步进配方管理器并能按输入查到，类型正确。
+- `RecipeApiTypesGameTests.jsonRecipesKeepTheirType` — 通用类型的 JSON 配方解析成自己的类型（有各自的 `mio_icif:<type>` 序列化器），不会变成电炉配方。
+- `SuitApiGameTests.suitUnitIsRegistered` — 附属模组的套装单元注册进 `SuitModuleRegistry`，feature key / name key 正确，未安装时不激活。期望：feature key `fcs_si_core_example_sonar`；name key `module.si_core_example.sonar`。
+- `SuitApiGameTests.ballisticProviderIsUsed` — 附属模组注册的弹道 provider 被查询到。期望：speed 2.0、gravity 0.0；`BallisticProfile.drawPower(20, 20)` = 1。
+- `Round184GameTests.slashBladeBridgeIgnoresPlainSwords` — 没装 SlashBlade: Resharped 时桥接关闭，普通剑不算拔刀剑。
+- `Round185GameTests.traitsApiValidates` — 公共特性 API 校验输入：纳米特性只允许 NANO 类，`QUANTUM_ONLY` 允许量子类；0 晶格点抛异常；有爆发规格却没有爆发行为的注册被拒。
+- `Round1100GameTests.actionApiRegisters` — 量子动作 API：附属模组的 id 能注册并解析（规格里的相干成本 10），原版命名空间被拒。
+- `Round1101GameTests.synergyAndBandwidthApi` — 协同与带宽 API：附属条目注册后出现在链接列表里（`predictive_guidance` 排第一），非法 id 和成本被拒。期望：附属单元带宽成本 5，未知 id 为 0。
+- `Round1137GameTests.addonTransformationsAreListedAndMissingItemsAreLeftOut` — 附属模组可向 `ReactorTransformationRegistry` 注册自己的燃料变化；JEI 只显示物品存在的条目；第二次注册覆盖第一次（amount 600）；`minecraft` 命名空间和负数量被拒。
+- `Round1138GameTests.dismantledMachineIsTheSameMaterialForPatterns` — AE2 样板里用普通机器录制的配方也接受扳手拆下的（带数据的）同种机器；别的机器或带数据的原版物品仍算不同材料。
+- `Round11586GameTests.kineticApiSeesSiKineticBlocks` — 动能 API（`MioIcifAPI.getKineticAPI`）能看到 SI 自己的动能方块：它们不实现核心动能接口而是暴露 `KINETIC_STORAGE_BLOCK` capability，`hasKineticTile` / `getKineticStorage` / `insertKinetic` 都要对它们生效。
+- `Round11587GameTests.heatAndKineticApisSeeEveryCapabilityBlock` — 热 API 和动能 API 能看到每个暴露对应 capability 的方块。期望：热 capability 方块 ≥ 12 种；动能 capability 方块 ≥ 9 种。
+- `Round11587GameTests.heatApiMovesHeatIntoSiMachines` — 通过热 API 向热消费者（蒸汽发生器）注入 HU，模拟值等于实际值且 > 0。
+- `Round111231GameTests.theThreeBladesAreShipped` — SlashBlade 联动的三把具名拔刀剑（nano / quantum / singularity）：文件只在装了 SlashBlade 时加载（`neoforge:mod_loaded` 条件），每把有名字、一个 slash art 和各自的幻影剑颜色（3 种）。
+- `Round111231GameTests.eachUpgradeTakesTheBladeBeforeIt` — 每次升级需要上一把刀（按名字，恰好 1 把），需要的精炼度和傲魂比上一级多，只用 SI 已有的物品。
+- `Round111231GameTests.theBladesAreNamedInEveryLanguage` — 三把刀在每种语言里都有名字。
+- `Round111231GameTests.slashBladeIsOptional` — SlashBlade 是可选依赖。
+- `Round111232GameTests.eachBladeDrawsItsOwnModel` — 每把刀的 `render.model` / `render.texture` 指向 `assets/mio_icif/model/slashblade/` 下随包的文件，OBJ 含 SlashBlade 要画的全部对象（8 个状态 + 7 个发光层），并带 `charge.png`。
+- `Round111233GameTests.aBladeTakesFeUpToItsCapacity` — 联动刀接受 FE（4 FE/EU，只收整 EU），不超过容量。期望：4002 FE 只收 4000 → 1000 EU；纳米刀容量 800000 FE（200000 EU）。
+- `Round111234GameTests.theNanoBladeNamesItsArtAndEdge` — 纳米刀有自己的 slash art 和特效名，各语言都有。
+- `Round111235GameTests.theQuantumBladeNamesItsArtAndEffect` — 量子刀有自己的 slash art 和特效名，各语言都有。
+- `Round111236GameTests.theSingularityBladeNamesItsArtAndEffect` — 奇点刀有自己的 slash art 和特效名，各语言都有。
+- `Round111237GameTests.aWingmanFiresOnlyWhatTheBladeCanPay` — 僚机只在联动刀的 EU 够付时才释放它的 slash art。
+- `Round111237GameTests.theManualExplainsTheBlades` — 联动刀的手册页三种语言都有。
+- `Round111238GameTests.artsAndPassivesTakeEuAndNothingElse` — EU 是联动刀唯一的资源：slash art 和被动要么用 EU 付、要么不用（`BladeResources`）。期望：满电的刀至少能付 30 次；最后一份 EU 付完后为 0。
+- `Round111238GameTests.anOlderBladeKeepsItsEu` — 带旧资源（热量、质量）的存档刀加载后保留 EU（1234567，种类 `singularity_blade`）。
+- `Round111238GameTests.theSuitChargesABladeAndKeepsAFifth` — 穿着的套装分 50 步给刀充电，并保留自己电量的五分之一。期望：差 10 EU 满时只充 10；满的不充；套装高出储备 1000 时只给 1000；套装在储备线或没电时给 0。
+- `Round111238GameTests.theOldReadoutsAreGone` — 已移除资源的 HUD 读数和文本在各语言里都删掉了。
+- `Round111239GameTests.aPlaneCutsABoxInTwoAndClosesIt` — 用平面切割模型（`SplitClip`）：一个盒子切成两半，沿切边插值贴图，切口由 1 个四边面封闭，表面积守恒。期望：平面切到四个侧面中的 4 个；切出的多边形 ≤ 5 个顶点。
+- `Round111239GameTests.separateBoxesAreClosedOnTheirOwn` — 两个分开的盒子各自封闭切口（2 个封闭面）；盒子上方的平面不切出任何东西。
+- `Round111239GameTests.theHalvesSlipThenFallThenBurnAway` — 切开的两半先滑移、再下落、然后烧尽（`SplitMotion`）：滑移 2 tick 时 > 0.2；下落 8 tick 时 0、12 tick 时 > 0；燃烧 11 tick 开始、21 tick 完成。
+- `Round111239GameTests.theNanoCutsMotionIsComplete` — 纳米斩的两个动作文件完整：SlashBlade 不会自动复位的每根骨骼每帧都有关键帧；刀在开始、点击（第 24 tick）和结束时在鞘内（帧 0/36/48/63），等待期间（帧 11–25）出鞘；旋转是单位四元数。
+- `Round111240GameTests.theStripReachesWhatIsOnIt` — 纳米斩（不依赖 SlashBlade 的规则 `CutPlane`）：斩击带的三个轴是互相垂直的单位向量，带上的目标命中、带外的不中。
+- `Round111240GameTests.theCutGoesThroughTheBodyAndLevel` — 斩击穿过身体的位置和水平瞄准：正前方时在自身高度 1.2，各俯仰角下的瞄准高度符合表。
+- `Round111240GameTests.betterCutsReachFurtherAndHitHarder` — 三档纳米斩的长度、宽度、伤害逐档提高。期望：`NANO_CUT_TICK` = 5、`NANO_CLICK_TICK` = 24。
+- `Round111240GameTests.theBladesLightHasThreadsAndBreaksUp` — 刀光图案（`SlashPattern`）：亮度在 0..1，不会超前于刀刃，淡出后为 0，淡出时碎裂（旧的 < 新的 60%）。
+- `Round111240GameTests.aCutOffHandIsLooseAndTheBodyIsNot` — 被切下且下方无支撑的部分（手）是“松脱”的会掉落，身体不是（`SplitClip.loose`）。
+- `Round111241GameTests.nineCutsAreSharedEvenly` — 量子刀的九路径斩击在目标间均分（`PathShare`，合计 9）；死亡目标的份额转给最少的那个，没有活目标时返回 −1。
+- `Round111241GameTests.wavesInPhaseAddUpAtTheTarget` — 干涉场（`InterferenceField`）：N 条同相路径在目标处强度为 N²（归一化 1），锁定前较暗（< 0.7），有暗条纹（< 0.01），别处不如目标亮；去往不同目标的路径不干涉。
+- `Round111241GameTests.thePictureIsTheField` — 干涉图像的像素等于场的取值（误差 ≤ 0.002）；越亮画得越亮，黑暗是纯黑。
+- `Round111241GameTests.theArtsNumbersMotionAndFiles` — 量子刀 slash art 的数值逐档提高；时间点 斩 10 / 收刀 19 / 点击 25 tick 与动作文件一致；等待期间（帧 18–28）刀在鞘外。
+- `Round111241GameTests.aFaceBreaksIntoTilesThatLeave` — 模型面碎成小块飞散（`ShatterTiles`）：0.5×0.75 的面碎成 6 块 0.25 的瓦片，面积守恒（0.375），三角形不切，瓦片到时离开并在死亡烟雾消失前消失。
+- `Round111242GameTests.aSmallerBlackHoleIsHotter` — 奇点刀的黑洞（`HorizonMath`）：质量从 1 蒸发到 0；温度与质量成反比（T × M = 1000），末期 > 15000 K；颜色 1000 K 红、6600 K 白。
+- `Round111242GameTests.whatIsPulledEndsUpCircling` — 被吸引的目标最终绕黑洞旋转（距离 1.5–2.8 格，不被以 ≥ 1 格/tick 抛出）；击退抗性按比例减弱引力。
+- `Round111242GameTests.tidalForceStretchesTheNearerParts` — 潮汐力把靠近黑洞的部分拉得更长（1 格长的身体近处 > 1.4 格）；没有黑洞或距离 9 格以上基本不拉伸。
+- `Round111242GameTests.theArtsNumbersMotionAndFiles` — 奇点刀 slash art 的吸引范围、爆发范围、伤害逐档提高（吸引 > 爆发 > 3）；等待期间（帧 11–27）刀在鞘外；着色器文件齐全。
+- `Round111243GameTests.aDragonIsOneTargetHitOnItsNearestPart` — 末影龙是一个目标，按最近的部位判定命中（`BladeTargets`，在某部位内距离为 0）。
+- `Round111243GameTests.anEnemyInOnePieceIsItself` — 单体敌人的目标就是它自己（距离按其位置算）。
+- `Round111243GameTests.theNanoCutGoesThroughThePartsOfADragon` — 纳米斩能切过末影龙的各部位。
+- `Round111243GameTests.aWingmanWaitsForTheWholeArtAndTheManualHasItsNumbers` — 僚机在每个 slash art 完整放完后才继续；手册里的数值与代码一致。
+- `Round111244GameTests.aBladeWithEuWearsOnlyForSuperArts` — 有 EU 的联动刀普通使用不磨损，但超级 slash art（一次耗一半耐久）始终要付（`BladeResources.wear`）。
+- `Round111244GameTests.theWearMixinIsListed` — 磨损 mixin 已在 mixin 配置里列出。
+- `Round111245GameTests.theGlowShowsEuAndArt` — 联动刀的辉光跟随 EU 和 slash art 状态（`BladeGlow`）。
+- `Round111245GameTests.theIdleTextureOnlyDims` — 每把刀的 `idle.png` 只是辉光更暗的同一贴图：alpha 相同，没有更亮的像素，且确有 > 50 个像素不同。
+- `Round111246GameTests.theThreadIsInBeforeTheBladeIsSheathed` — 纳米刀刀尖拉出的丝线（`NanoThread`）：随斩击放出，在收刀前收回。
+- `Round111246GameTests.theThreadBeginsAtTheSpinneret` — 丝线从模型的喷丝口处开始（距离 < 1）。
+- `Round111247GameTests.eachBegunFifthOfTheEuLightsACell` — 奇点刀刀鞘的格子：EU 每开始一个五分之一点亮一格，模型里每一格都存在。
+- `Round111247GameTests.theHolesShaderFitsTogether` — 小黑洞着色器的顶点输出与片段输入一致（4 个变量）。
+- `Round111248GameTests.anEchoOfMoreFacesGivesEachLessLight` — 残影的亮度随面数/面积归一：面积小的满亮度，大的每面更暗（亮度 × 面积恒定），最低 ≥ 0.1。
+- `Round111248GameTests.theSingularityBladesSwordsMatchItsLook` — 奇点刀的幻影剑颜色与它的新外观一致。
+- `Round111270GameTests.anAddonEnergyBlockJoinsTheNetwork` — 独立能量网络是唯一的网络：基于本模组的附属模组的能量方块不需要自己注册档案就能入网。
+
+## 21. 性能、持久化与恢复
+
+- `RestartPersistenceGameTests.everyMachineSurvivesRestartWithoutReplacing` — 对**每个**带方块实体的 SI 方块模拟服务器重启：放置 → `saveWithFullMetadata` → 丢弃 → `loadStatic` 重建。要求重建后类相同（IV-LuV / LuV-ZPMV 变压器曾出错）、接受自己的方块状态、标签二次往返不丢键、重启前能开的 GUI 重启后仍能开。期望：失败数 0。
+- `PerfBenchmarkGameTests`（`@GameTestGenerator` 动态生成，命名空间 `si_bench`，不计入总数）— tick 成本基准：50 台加工机器（有料/无料、满电/断续供电）、50 台粉碎机 + 50 台回收机各 32 个超频、22 台感应炉 + 导出器查询、1024 个 BatBox 组成的电池组、20×20 作物田（400 个作物方块实体）、20 台风力动能发生机、50 台水力发电机、20 台蒸汽轮机、20 台水力动能发生机、339 格玻璃纤维线缆 + 16 源 16 汇（可加能量终端）、约 5000 根线缆 + 300 源 + 500 汇的大型基地。只断言汇确实收到电；结果以日志输出，可作为 Horizon 侧性能对比的场景清单。
+- 另有四个没有 `@GameTest` 的世界构建/审计类（不计入总数）：`BiogasTowerBuilderGameTests`、`BiogasSteamTowerBuilderGameTests`、`IntegratedHeatTowerBuilderGameTests`（服务器启动时离线搭建并调试成品世界），`WorldRecoveryAuditGameTests`（加载真实存档维度的回归检查）。
+- `Round1107GameTests.energySwitchesFollowTheConfig` — 缓存的能量开关（配置项）跟随配置变化。
+- `Round1107GameTests.automationPacingDelays` — 物品自动化（弹出/抽入）有节奏延迟，不是每 tick 都尝试。
+- `Round1107GameTests.controlledWiresDoNotTick` — 受控线缆没有 ticker。
+- `Round1107GameTests.deliveriesUseCachedPathProfiles` — 能量投递使用缓存的路径档案，线缆上的表采样延后生成。期望：sink 每 tick 收到整包 32 EU；线缆表样本 `energyIn` > 0。
+- `Round1107GameTests.geomagneticStructureReactsAtOnce` — 地磁结构变化时立即收到通知并反应（不靠轮询）。
+- `Round1108GameTests.multiWindowPlansComeFromTheCache` — 多窗口电网的路由计划缓存：50 个源在 5×5 线缆层上形成两个原生窗口（每个最多 32 个源），热身后电网不变就不再生成新计划，sink 持续收电；移除一个源才重建计划。
+- `Round1108GameTests.idleMaceratorSleepsAndWakesOnInput` — 空闲的粉碎机进入休眠，有输入时唤醒。
+- `Round1108GameTests.idleRecyclerSleeps` — 空闲的回收机休眠。
+- `Round1108GameTests.sleepFollowsTheConfigSwitch` — 休眠功能跟随配置开关。
+- `Round1108GameTests.sleepConstantsAndPerfLine` — 休眠常量和 `/mio_icif perf` 的复用行。期望：漏掉唤醒时的复查间隔 ≤ 20 tick（1 秒）。
+- `Round1110GameTests.solarPanelMarksSaveWithoutNeighbourUpdates` — 太阳能板每 tick 只给区块打保存标记，不再每 tick `setChanged` 触发邻居更新。期望：保存标记 ≥ 20 次；邻居更新 ≤ 3 次。
+- `Round1110GameTests.neighbourCapsFollowTheNeighbour` — 缓存的邻居热 capability 跟随邻居变化：同一对象复用，邻居消失或换朝向时失效。
+- `Round1110GameTests.saturatedWindowsEndEarly` — sink 没有空间时窗口提前结束；重新有空间后能量照常到达。
+- `Round1110GameTests.perfCommandKnowsTheLoadLine` — `/mio_icif perf` 有负载行。期望：`PerfCounters.Kind` ≥ 9 种。
+- `Round1117GameTests.updateTagsCarryNoInventory` — 所有 SI 方块实体的更新标签（区块加载和方块实体包都会发）不带物品栏和主人（风力/水力发电机的转子除外）；各标签大小写入日志。期望：检查 > 100 个方块实体。
+- `Round1117GameTests.formerFullSaveTagsAreTrimmed` — 以前把整个存档当更新标签发的 15 个方块实体现在只发客户端数据，去掉储罐、credit、反应堆部件和主人。
+- `Round1117GameTests.updateTagKeepsClientItems` — 不带物品栏的更新标签到达时，客户端副本保留自己的物品（区块路径 `handleUpdateTag` 和包路径 `onDataPacket` 都是）。期望：48 个物品不变。
+- `Round1138GameTests.idleMachineSleepsAlmostEveryTick` — 空闲机器几乎每个 tick 都在睡：被复查定时器唤醒后没变化就只跑一个完整 tick 再睡。期望：100 tick 里睡 ≥ 90 tick。
+- `Round1138GameTests.hotIdleCentrifugeSleepsAndWakesOnInput` — 热的空闲离心机会休眠并保持热度，放入物品立即启动。期望：40 tick 后热度在 [4900, 5000)。
+- `Round1138GameTests.dryWasherSleepsAndWakesWhenWaterArrives` — 没水的洗矿机休眠，管道送水进罐后唤醒并立即开始。
+- `Round1153GameTests.chargingHoldersAreWeak` — 充电映射对玩家是弱引用，不会留住已下线的玩家和世界（内存泄漏修复）。
+- `Round11522GameTests.steamMemoIsExact` — 蒸汽膨胀功的缓存结果与直接计算完全一致（中间问过别的也不变）；蒸汽排空仍是 0.5 EU/mB。
+- `Round11522GameTests.stormMemoKeepsSeeds` — 缓存的磁暴就是它那个种子和日期的磁暴，槽位被别的种子/日期用过后也一样。期望：200 天里 10–45 次磁暴（概率 12%）。
+- `Round11522GameTests.windRoseRepacksOnSample` — 风玫瑰图每次采样后重新打包（北向份额 255 → 变化）。
+- `Round11522GameTests.windUpdatesArePhased` — 风机的更新按位置错开相位，都在 32 tick 周期内。期望：相位在 [0, 32)；64 个位置有 > 16 种相位。
+- `Round111296GameTests.shieldRefillPaysOnceASecond` — 减少物品同步包：护盾回充每秒结算一次耗电（充满时也结算），不是每 tick；护盾点仍每 tick 增加。期望：40 tick 回充约 8 点，盔甲物品只变化 1–3 次。
+- `Round111296GameTests.podIgnoresChargeOnly` — 展示舱只在装备除电量以外有变化时才重发：只差电量的两件对它来说相同。
+- `Round111300GameTests.probedInductionKeepsSmeltingBothLanes` — 机器的输入检查按“配方代”共享缓存（`RecipeProbe`）：每 tick 被问很多种物品时感应炉回答一致，两条通道（不同物品）照常冶炼。
+- `Round111300GameTests.inputChecksIgnoreTheCount` — 输入检查不看数量：配方接受的物品一次放 1 个也接受（管道有多少放多少）。
+- `Round111300GameTests.answersStartAgainWithNewRecipes` — 缓存的回答保留到配方变化为止（`replaceRecipes` 或 `/reload` 开启新一代）。
+
+## 22. UU 物质、复制与扫描
+
+- `CoreGameTests.uuQuoteBookStateLifecycle` — UU 报价簿生命周期：登记有限价格、拒绝负价、发布 generation、分类 FINITE / KNOWN_DENIED / UNSUPPORTED、非法扫描结果抛异常、移除后释放服务器绑定状态。期望：粘土 1.5 桶 → `getUuMatterCostMB()` = 1500；移除后 generation = −1。
+- `FabricatorStressGameTests.massFabricatorTakesItsRoomAndTransformersRaiseItsTier` — 质量制造机的进电没有每 tick 速率限制，只受缓冲余量限制；变压器升级提高电压等级。期望：一次收下 1000000 EU；满了以后 FE 收 0；1000000 EU 产 1 mB；4 个变压器升级后等级升高。
+- `FabricatorStressGameTests.massFabricatorUnderAMillionEuPerTick` — 1000000 EU/t 喂给带 4 个变压器升级的质量制造机：每 tick 1 mB，不溢出、不炸。期望：100 tick 产 99–100 mB；储能峰值 ≤ 1000000；单 tick 耗时 < 1 s。
+- `FabricatorStressGameTests.largeFabricatorWithFourFullIvModules` — 大型制造机配 4 个始终满电的 IV 输入模块：每 tick 1 mB，不停顿。期望：模块一次收 800000 EU（= 3200000 FE）；100 tick 产 99–101 mB；模块峰值 ≤ 800000；每步 < 1000 µs。
+- `OilRigAndFabricatorGameTests.scrapPaysPartOfTheEnergy` — 大型制造机的废料模块可以支付一部分每 mB 的成本，输入模块只需补足余下的 EU。期望：产 1 mB；EU 剩 0；废料值剩 0。
+- `OilRigAndFabricatorGameTests.notEnoughEnergyAndScrapMakesNothing` — EU 和废料合计不够 1 mB 时不产出、不扣款。期望：UU 0；EU 仍 794999；废料值仍 5000。
+- `OilRigAndFabricatorGameTests.scrapAloneCoversAWholeMillibucket` — 钍废料盒（1200000）不用 EU 就能付一整 mB。期望：产 1 mB；废料值剩 400000（即每 mB 800000）。
+- `PlayerFeedbackGameTests.largeFabricatorPoolsItsInputModules` — 大型制造机把多个输入模块的 EU 合并计算。期望：500000 + 300000 = 800000 EU 产 1 mB，两模块归 0；799999 EU 不产出。
+- `PlayerFeedbackGameTests.largeFabricatorInputTakesForgeEnergyWithoutARate` — 输入模块的需求等于缓冲余量，没有每 tick 速率限制，也接受 FE。期望：一 tick 收 100000 EU；再收 2000000 FE 后存 600000 EU。
+- `PlayerFeedbackGameTests.replicatorWaitsWhenItsCrystalIsTakenOut` — 复制机在记忆水晶被取走后暂停并等待图样（`isWaitingForPattern`），已付的进度保留，水晶放回后继续。
+- `PlayerFeedbackGameTests.replicatorStopPausesAndASecondStopRefunds` — 复制机按一次 Stop 暂停（模式 STOPPED，已付进度保留），再按一次结束并把已付的 UU 退回储罐。
+- `PlayerFeedbackGameTests.scannerEndsTheScanWhenItsCrystalIsTakenOut` — 扫描仪在存储水晶被取走后结束扫描（进度 0，状态 NO_STORAGE），被扫描物品可以取出。
+- `PlayerFeedbackGameTests.scannerItemLeavesByHandNotByHopper` — 扫描中玩家可以手动取走物品（扫描结束，状态 IDLE），自动化不能抽走。
+- `PlayerFeedbackGameTests.brokenScannerSpillsAndForgetsTheScan` — 扫描中破坏扫描仪：槽内物品（石粉、水晶）洒出，掉落的扫描仪不带扫描数据。
+- `PlayerFeedbackGameTests.scrapModuleTakesTenTimesTheAmplifierValue` — 废料模块的废料值 = 质量制造机增幅值 × 10，非增幅物被拒。期望：废料 50000、废料盒 450000、钍废料盒 3600000；API 注册 12345 的增幅物 → 123450；泥土被拒。
+- `Round21GameTests.scannerPlacedFromItemDataIsNotPaused` — 图样扫描仪从带物品数据/旧方块实体数据的物品放置后不会卡在暂停状态，加载时丢弃持有的扫描记录（`hasHeldScanData` 为假）。
+- `Round184GameTests.replicatorRefusesOrdersWithoutPattern` — 没有对应图样的复制机拒绝建造订单，也不留存订单（`orderLeft` = 0）。
+- `Round1105GameTests.replicationListsPriceNewItems` — 复制清单给新物品定价。期望：粗铜 0.0008 桶；下界之星 100.0 桶；粗铜没有清单 EU 成本（−1）。
+- `Round1136GameTests.scannerPricesItemsWithoutAPublishedPrice` — 已发布的价格表里没有的物品由扫描仪定价：幽匿感测体（无配方）给估价；校准幽匿感测体按配方定价且不低于幽匿感测体；刷怪蛋没有价格。
+- `Round1136GameTests.scannerRegistersAPriceTheReplicatorCanRead` — 扫描仪扫描一个未定价且改过名的物品时，为不带名字的原物品登记扫描价（复制机读的就是它）。
+- `Round111150GameTests.largeFabricatorModuleTakesWhatIvCablesCarry` — 大型制造机的 IV 输入模块是负载而不是储能：能整个吃下创造发电机经 IV 线送来的 8192 EU/t（≥ 8000 EU/t）。
+- `Round111150GameTests.largeFabricatorModuleComesBeforeChargingBatteries` — 输入模块作为负载排在充电中的储能之前：2048 EU/t 发电机 + 空 MFSU + 模块在一条线上时，模块拿走全部（≥ 2000 EU/t）。
+- `Round111150GameTests.largeFabricatorModuleDrawsOnStorageLikeAMachine` — 只有一台充满的 MFSU 作电源时，它像给任何机器一样给模块供电（40 tick ≥ 40 × 2000 EU）。
+- `Round111218GameTests.theEesuAndTheTesuCellArePricedFromTheirParts` — 扫描仪对 EESU 和 TESU 电芯按零件配方定价（能读 SI 的电动原料和带电量的配方），不再按天然方块公式估成 0.33 mB。期望：两者没有已发布价格；EESU ≥ 6 个超级兰波顿水晶的价；电芯 ≥ 2 个 EESU + 4 个水晶；EESU > 铁锭的 1000 倍。
+- `Round111218GameTests.notReplicablePartsStayNotReplicable` — 不可复制的零件在别的物品用到它时按它自己配方的成本计，但它本身仍不可复制。
+- `Round111218GameTests.craftedBlocksAreNeverEstimatedAsNaturalBlocks` — 合成出来的方块绝不按天然方块估价。期望：仍被估价的 SI 合成方块 < 40 个。
+- `Round111218GameTests.savedPricesFromBeforeTheFixArePricedAgain` — 修复前存档里的价格（版本 1）会被重新定价，来源变为 RECIPE。
+- `Round111219GameTests.aCopyDearerThanTheTankIsPaidStepByStep` — 复制机每步付 0.1 mB UU 和对应的 EU，比储罐贵的物品分步付清。期望：钻石 24.1 mB = 241 步、每步 1 tick；UU 不够时停在约 0.0045–0.0052 桶进度，补 UU 后完成 1 个。
+- `Round111219GameTests.withAnotherCrystalTheCopyWaits` — 换上另一块水晶时复制暂停等待（队列显示需要什么），已付的 UU 不丢；删除该行则把已付的 UU 退回余额。
+- `Round111219GameTests.stopPausesAndSingleGoesOn` — Stop 暂停复制，切回“单次”后继续。
+- `Round111219GameTests.aNewPriceKeepsWhatWasPaid` — 价格变化时保留已付的部分（按新价继续）；物品失去价格时结束并把已付的 UU 退回。
+- `Round111219GameTests.aWrenchedReplicatorKeepsItsCopyAndWaitsForItsCrystal` — 扳手拆下再放置的复制机保留进行中的复制，没有水晶时等待。
+- `Round111219GameTests.uuPipedInWakesASleepingReplicator` — 管道送入 UU 会唤醒因缺 UU 而休眠的复制机（灌入 1000 mB）。
+- `Round111258GameTests.noItemThatMayNotBeCopiedHasAPrice` — 不允许复制的物品（货币、创造物品、装了东西的容器）没有 UU 价格；来源不明的物品也没有（不再按公式给 100 mB）。期望：基础材料 ≥ 20 种；检查到的已装容器 > 30 个。
+- `Round111258GameTests.theKnownHolesAreClosed` — 已知的定价漏洞都已堵上。
+- `Round111258GameTests.theConfigIsForOtherModsOnly` — 配置项只为别的模组的物品恢复公式估价。
+- `Round111258GameTests.oldSavesLoseTheirHoles` — 0.1.11.257 的存档加载后漏洞条目被去掉，保留的价格重新计算（版本 2 → 5，7 条 → 4 条，可复制的 3 条）。
+- `Round111258GameTests.theMachinesRefuseAUuMatterCell` — 扫描仪拒绝 UU 物质单元（状态 FAILED、0%，界面提示“已排除”）；旧水晶放进复制机也不会复制它。
+- `Round111259GameTests.theProtonRodsCostWhatTheyAreMadeOf` — 扫描仪按机器配方定价，计入 EU（每百万 EU 6 mB）、流体和每个产物的全部输入：质子棒的价格高于其零件之和（双联 > 2 × 单棒，四联 > 4 ×，外壳 > 2 × 四联）。
+- `Round111259GameTests.writtenPricesAreMinimums` — 写死的材料价格是下限，后期材料及其制品保持高价。期望：EESU > 80000 mB；GESU 核心 > 500000 mB；高级交易箱 > 1000 mB（配方里单元装的 UU 也算）；热包 > 100 mB（桶里的岩浆也算）。
+- `Round111259GameTests.noAmplifierGivesMoreThanItCosts` — 任何物品当增幅物时给出的 UU 不超过它自身的成本（两种制造机都是）。
+- `Round111259GameTests.scrapAloneMakesNoUuMatter` — 普通废料每 mB 最多省 100000 EU（模块缓冲上限），所以只靠废料造不出 UU 物质。
+- `Round111259GameTests.allMachineRecipesAreRead` — 本模组数据里的每种配方类型都被定价器读取，有理由不读的除外。
+- `Round111259GameTests.fluidsAndByProductsAreCounted` — 流体作输入向上取整到整桶、作输出向下取整；副产物也分摊全部输入成本。
+- `Round111259GameTests.itemsWithComponentsAreNotTakenForPlainOnes` — 带组件的本模组物品可以按其普通形态计价，别的模组的必须按原样形态定价。
+- `Round111260GameTests.thePartsAddUpToThePrice` — 扫描仪能说明价格的构成（来自求解器选中的配方）：每一层的各部分之和等于价格。期望：RECIPE 和 FIXED 明细各 > 300 条。
+- `Round111260GameTests.theLevelsTellWhatIsInAPrice` — 各层级明细的种类正确（RECIPE / MINIMUM 等）；MFSU 有配方成本但不可复制（`copyEu` 0）。
+- `Round111260GameTests.itemsWithoutAPriceTellWhy` — 没有价格的物品不会显示成免费，而是给出原因（price 0、不可复制）。
+- `Round111260GameTests.aMinimumDoesNotRaiseItself` — 粗钛和粗钛块互相合成不会把写死的最低价抬高。
+- `Round111260GameTests.theSolverKeepsItsRoutes` — 求解器记录它选的路线（含容器返还）。期望：示例成本 4.75、EU 40。
+- `Round111260GameTests.theScannerShowsAndOpensPrices` — 打开扫描仪界面时价格立即显示且不耗电；明细行可展开/返回；迟到的点击无效；存档的价格有标注；装流体的单元显示 HOLDS_FLUID。
+- `Round111260GameTests.thePatternStorageShowsThePriceNow` — 图样保留保存时的价格；界面显示复制机现在实际收取的价格，没有时显示无。
+- `Round111260GameTests.numbersAndCrystalsAreClear` — 成本换算。期望：100 mB = 512000 EU、50 秒；每步 EU 按机器电压封顶（1000 / 8192）。
+- `Round111261GameTests.overclockersMakeItFasterForTheSamePrice` — 超频让复制机更快（1 / 0.7ⁿ，最多 16 倍）但不改变单件成本。期望：钻石 24.1 mB = 242 步、123904 EU，任何速度都一样。
+- `Round111261GameTests.aFastReplicatorUsesWhatThereIs` — UU 或 EU 不足时只付够付的那几步；便宜的物品每 tick 最多复制 1 个。
+- `Round111261GameTests.aFastStepIsSaved` — 高速机器已付的步数能正确存读档。
+- `Round111261GameTests.redstoneIsNamed` — 复制机状态文本会指出被红石停用。
+- `Round111261GameTests.theScannerTakesNoEuForAForbiddenItem` — 扫描仪对价格表禁止的物品（如 MFSU）不扣 EU（保持 400000，状态 FAILED）；钻石则正常扫描。
+- `Round111262GameTests.theQueueKeepsItsLimitsAndItsOrder` — 复制机队列：最多 8 行，按顺序，每行计数（已做/剩余），损坏的条目不读入，存读档后一致。
+- `Round111262GameTests.rowsAreMadeInOrder` — 不管图样存储当前翻到哪一页，队列各行按顺序制作，每种物品有自己的输出槽。
+- `Round111262GameTests.rowsAreLeftOutOrWaitedFor` — 没有图样或价格的行被跳过；缺 UU 时等待（即使后面的行更便宜）；删除当前行退回已付的 UU。
+- `Round111262GameTests.sixOutputSlots` — 6 个输出槽依次填充，漏斗和弹出升级都能取，不能往里放。
+- `Round111262GameTests.buildOrdersAreRows` — 建造订单也是队列里的行。
+- `Round111262GameTests.oldSavesBecomeRows` — 0.1.11.261 旧模式的存档转换成队列行。
+- `Round111262GameTests.theScreenMayOnlyNameWhatItWasSent` — 打开的界面只能操作服务端发给它的那些条目。
+- `Round111263GameTests.batchesAndWholeMillibuckets` — AE2 订单的批量与整 mB 取整规则。期望：`wholeMb(0.401763)` = 402、`wholeMb(0.1)` = 100、`wholeMb(0.00064)` = 1。
+- `Round111263GameTests.theAccountAddsUp` — 网络复制账目自洽：已付 = 价格 + 余额，欠的不超过实有的；设置（启用、优先级 999、排除列表）和余额存读档保留。
+- `Round111263GameTests.withoutAe2NothingIsLost` — 曾装 AE2 的世界在没有 AE2 时：进行中的复制继续，产物留在输出槽里，余额不丢。
+- `Round111263GameTests.thePatternItemIsHidden` — AE2 用的图样物品不在创造物品栏里显示。
+- `Round111264GameTests.theLibraryTravelsWithTheMenu` — 图样存储界面显示整个库：库通过隐藏的菜单槽传到客户端，每个图样带 1 位“现在能否复制”；隐藏槽不能取放。期望：槽数 = 2 + 库容量 + 36。
+- `Round111264GameTests.aClickPicksAPattern` — 点击某个位置选中该图样；超出末尾的位置、其他 id 和远离机器的玩家都无效。
+- `Round111265GameTests.theMatterGeneratorShowsWholeNumbers` — 物质制造机界面的数值完整传到客户端（菜单数据以 short 传输）：进度 623456、增幅余额 360000、储罐 7999 / 8000；钍废料进增幅槽。
+- `Round111265GameTests.theLargeFabricatorShowsItsFaces` — 大型制造机界面显示核心每个面上的模块及其填充度（如 250‰、输入能量 400000 / 1600000）；缺面显示为无、核心未成形。

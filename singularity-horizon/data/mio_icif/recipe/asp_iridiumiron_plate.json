@@ -1,0 +1,16 @@
+{
+  "key": {
+    "I": "#c:plates/iron",
+    "P": "mio_icif:resource/item_iridium"
+  },
+  "pattern": [
+    "III",
+    "IPI",
+    "III"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:resource/item_iridiumiron_plate"
+  },
+  "type": "minecraft:crafting_shaped"
+}

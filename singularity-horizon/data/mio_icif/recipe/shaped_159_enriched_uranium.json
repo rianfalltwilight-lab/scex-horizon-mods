@@ -1,0 +1,16 @@
+{
+  "key": {
+    "C": "mio_icif:resource/item_uran_235_small",
+    "U": "mio_icif:resource/item_uran_238"
+  },
+  "pattern": [
+    "UUU",
+    "CCC",
+    "UUU"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:resource/item_uran"
+  },
+  "type": "minecraft:crafting_shaped"
+}

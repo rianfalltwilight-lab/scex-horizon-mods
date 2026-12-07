@@ -1,0 +1,21 @@
+{
+  "category": "misc",
+  "key": {
+    "C": "#c:circuits/basic",
+    "G": "#c:glass_blocks",
+    "L": "minecraft:glowstone_dust",
+    "P": "#c:plates/iron",
+    "S": "minecraft:armor_stand"
+  },
+  "pattern": [
+    "GLG",
+    "PSP",
+    "PCP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:producer/block_armor_showcase"
+  },
+  "show_notification": true,
+  "type": "minecraft:crafting_shaped"
+}

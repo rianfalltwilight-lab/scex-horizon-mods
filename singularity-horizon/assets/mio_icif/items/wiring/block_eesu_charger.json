@@ -1,0 +1,6 @@
+{
+  "model": {
+    "model": "mio_icif:item/wiring/block_eesu_charger",
+    "type": "minecraft:model"
+  }
+}

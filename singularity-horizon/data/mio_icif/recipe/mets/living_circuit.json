@@ -1,0 +1,18 @@
+{
+  "key": {
+    "L": "#mio_icif:nano_living_metals",
+    "S": "#c:circuits/elite",
+    "T": "#c:dense_plates/super_iridium",
+    "X": "#mio_icif:cables"
+  },
+  "pattern": [
+    "XTX",
+    "LSL",
+    "XTX"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:normal/item_living_circuit"
+  },
+  "type": "minecraft:crafting_shaped"
+}

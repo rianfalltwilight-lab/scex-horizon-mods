@@ -1,0 +1,6 @@
+{
+  "model": {
+    "model": "mio_icif:item/reactor/block_reactor_nuke",
+    "type": "minecraft:model"
+  }
+}

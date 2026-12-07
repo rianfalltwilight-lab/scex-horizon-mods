@@ -1,0 +1,6 @@
+{
+  "model": {
+    "model": "mio_icif:item/producer/block_quantum_modification_station",
+    "type": "minecraft:model"
+  }
+}

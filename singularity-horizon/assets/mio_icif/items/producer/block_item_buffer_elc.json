@@ -1,0 +1,6 @@
+{
+  "model": {
+    "model": "mio_icif:item/producer/block_item_buffer_elc",
+    "type": "minecraft:model"
+  }
+}

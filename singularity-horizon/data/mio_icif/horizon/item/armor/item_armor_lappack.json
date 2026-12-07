@@ -1,0 +1,33 @@
+{
+  "components": {
+    "minecraft:attribute_modifiers": [
+      {
+        "amount": 8.0,
+        "id": "minecraft:armor.chestplate",
+        "operation": "add_value",
+        "slot": "chest",
+        "type": "minecraft:armor"
+      },
+      {
+        "amount": 2.0,
+        "id": "minecraft:armor.chestplate",
+        "operation": "add_value",
+        "slot": "chest",
+        "type": "minecraft:armor_toughness"
+      }
+    ],
+    "minecraft:enchantable": {
+      "value": 10
+    },
+    "minecraft:equippable": {
+      "equip_sound": "minecraft:item.armor.equip_diamond",
+      "slot": "chest"
+    },
+    "minecraft:repairable": {
+      "items": "minecraft:diamond"
+    }
+  },
+  "max_stack_size": 1,
+  "rarity": "uncommon",
+  "template": "minecraft:stick"
+}

@@ -1,0 +1,6 @@
+{
+  "model": {
+    "model": "mio_icif:item/environment/block_radiating_deepslate",
+    "type": "minecraft:model"
+  }
+}

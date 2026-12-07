@@ -1,0 +1,16 @@
+{
+  "key": {
+    "P": "#minecraft:planks",
+    "S": "minecraft:stick"
+  },
+  "pattern": [
+    "PPP",
+    "SSS",
+    "PPP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:normal/item_wooden_turning_blanks"
+  },
+  "type": "minecraft:crafting_shaped"
+}

@@ -1,0 +1,16 @@
+{
+  "key": {
+    "P": "#c:plates/carbon",
+    "S": "mio_icif:resource/item_coal_mesh"
+  },
+  "pattern": [
+    "PSP",
+    "PSP",
+    "PSP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:resource/item_carbon_rotorblade"
+  },
+  "type": "minecraft:crafting_shaped"
+}

@@ -1,0 +1,61 @@
+{
+  "pools": [
+    {
+      "bonus_rolls": 2.0,
+      "condition": {
+        "chance": 0.55,
+        "type": "minecraft:random_chance"
+      },
+      "entries": [
+        {
+          "modifier": [
+            {
+              "count": {
+                "max": 4.0,
+                "min": 1.0,
+                "type": "minecraft:uniform"
+              },
+              "type": "minecraft:set_count"
+            }
+          ],
+          "name": "mio_icif:resource/item_nano_living_metal",
+          "type": "minecraft:item",
+          "weight": 5
+        },
+        {
+          "modifier": [
+            {
+              "count": {
+                "max": 4.0,
+                "min": 1.0,
+                "type": "minecraft:uniform"
+              },
+              "type": "minecraft:set_count"
+            }
+          ],
+          "name": "mio_icif:resource/item_niobium_dust",
+          "type": "minecraft:item",
+          "weight": 4
+        },
+        {
+          "modifier": [
+            {
+              "count": {
+                "max": 8.0,
+                "min": 1.0,
+                "type": "minecraft:uniform"
+              },
+              "type": "minecraft:set_count"
+            }
+          ],
+          "name": "mio_icif:resource/item_titanium_dust",
+          "type": "minecraft:item",
+          "weight": 6
+        }
+      ],
+      "rolls": 6.0
+    }
+  ],
+  "random_sequence": "mio_icif:chests/mets_nano_living_metal",
+  "type": "minecraft:chest"
+}

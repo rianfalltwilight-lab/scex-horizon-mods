@@ -1,0 +1,32 @@
+{
+  "components": {
+    "minecraft:attribute_modifiers": [
+      {
+        "amount": 6.0,
+        "id": "minecraft:armor.leggings",
+        "operation": "add_value",
+        "slot": "legs",
+        "type": "minecraft:armor"
+      },
+      {
+        "amount": 2.0,
+        "id": "minecraft:armor.leggings",
+        "operation": "add_value",
+        "slot": "legs",
+        "type": "minecraft:armor_toughness"
+      }
+    ],
+    "minecraft:enchantable": {
+      "value": 10
+    },
+    "minecraft:equippable": {
+      "equip_sound": "minecraft:item.armor.equip_diamond",
+      "slot": "legs"
+    },
+    "minecraft:repairable": {
+      "items": "minecraft:diamond"
+    }
+  },
+  "max_stack_size": 1,
+  "template": "minecraft:stick"
+}

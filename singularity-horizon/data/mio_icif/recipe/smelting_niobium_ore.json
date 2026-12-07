@@ -1,0 +1,9 @@
+{
+  "cookingtime": 200,
+  "experience": 0.7,
+  "ingredient": "mio_icif:block_ore_niobium",
+  "result": {
+    "id": "mio_icif:resource/item_niobium_ingot"
+  },
+  "type": "minecraft:smelting"
+}

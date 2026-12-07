@@ -1,0 +1,16 @@
+{
+  "key": {
+    "O": "#c:dusts/obsidian",
+    "S": "#c:dusts/silicon_dioxide"
+  },
+  "pattern": [
+    "OSO",
+    "SOS",
+    "OSO"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:resource/item_crystal_memory_raw"
+  },
+  "type": "minecraft:crafting_shaped"
+}

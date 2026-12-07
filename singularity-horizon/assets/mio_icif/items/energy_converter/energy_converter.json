@@ -1,0 +1,6 @@
+{
+  "model": {
+    "model": "mio_icif:item/energy_converter/energy_converter",
+    "type": "minecraft:model"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "key": {
+    "B": "mio_icif:producer/block_machine_hull_basic",
+    "G": "mio_icif:resource/item_heatconductor",
+    "I": "#c:casings/iron"
+  },
+  "pattern": [
+    "III",
+    "IBI",
+    "IGI"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:producer/block_blast_furnace"
+  },
+  "type": "minecraft:crafting_shaped"
+}

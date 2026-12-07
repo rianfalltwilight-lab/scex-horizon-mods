@@ -1,0 +1,16 @@
+{
+  "key": {
+    "T": "minecraft:oak_trapdoor",
+    "V": "mio_icif:reactor/block_reactor_vessel"
+  },
+  "pattern": [
+    "VVV",
+    "VTV",
+    "VVV"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:reactor/block_reactor_access_hatch"
+  },
+  "type": "minecraft:crafting_shaped"
+}

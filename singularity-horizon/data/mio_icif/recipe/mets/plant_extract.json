@@ -1,0 +1,17 @@
+{
+  "key": {
+    "E": "#c:dusts/energium",
+    "R": "mio_icif:normal/item_scrapbox",
+    "T": "minecraft:oak_sapling"
+  },
+  "pattern": [
+    "TRT",
+    "RER",
+    "TRT"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:resource/item_plant_extract"
+  },
+  "type": "minecraft:crafting_shaped"
+}

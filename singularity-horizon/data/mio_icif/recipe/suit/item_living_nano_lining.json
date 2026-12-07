@@ -1,0 +1,19 @@
+{
+  "category": "equipment",
+  "key": {
+    "C": "mio_icif:normal/item_living_circuit",
+    "I": "#c:plates/iridium",
+    "M": "#mio_icif:nano_living_metals",
+    "X": "mio_icif:module/item_nano_lattice_densifier"
+  },
+  "pattern": [
+    "MCM",
+    "IXI",
+    "MCM"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:module/item_living_nano_lining"
+  },
+  "type": "minecraft:crafting_shaped"
+}

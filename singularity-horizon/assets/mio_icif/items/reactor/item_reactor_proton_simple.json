@@ -1,0 +1,6 @@
+{
+  "model": {
+    "model": "mio_icif:item/reactor/item_reactor_proton_simple",
+    "type": "minecraft:model"
+  }
+}

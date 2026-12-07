@@ -1,0 +1,7 @@
+{
+  "components": {
+    "minecraft:attribute_modifiers": []
+  },
+  "max_stack_size": 16,
+  "template": "minecraft:stick"
+}

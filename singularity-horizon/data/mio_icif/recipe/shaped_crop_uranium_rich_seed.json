@@ -1,0 +1,17 @@
+{
+  "key": {
+    "A": "#mio_icif:plant_extracts",
+    "M": "minecraft:wheat_seeds",
+    "O": "mio_icif:resource/item_mox"
+  },
+  "pattern": [
+    "AOA",
+    "OMO",
+    "AOA"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:crop/uranium_rich_seed"
+  },
+  "type": "minecraft:crafting_shaped"
+}

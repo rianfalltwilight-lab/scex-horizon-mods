@@ -1,0 +1,18 @@
+{
+  "key": {
+    "C": "#c:casings/iron",
+    "I": "#c:shafts/iron",
+    "M": "mio_icif:producer/block_machine_hull_basic",
+    "P": "#c:plates/iron"
+  },
+  "pattern": [
+    "C C",
+    "IMI",
+    "PPP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:producer/block_lathe"
+  },
+  "type": "minecraft:crafting_shaped"
+}

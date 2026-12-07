@@ -1,0 +1,15 @@
+{
+  "key": {
+    "P": "#minecraft:planks"
+  },
+  "pattern": [
+    " P ",
+    "PPP",
+    "P  "
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:item_tool_wooden_treetap"
+  },
+  "type": "minecraft:crafting_shaped"
+}

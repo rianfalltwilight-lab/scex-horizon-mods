@@ -1,0 +1,19 @@
+{
+  "category": "building",
+  "ingredients": [
+    "mio_icif:resource/item_stone_dust",
+    "mio_icif:resource/item_stone_dust",
+    "mio_icif:resource/item_stone_dust",
+    "mio_icif:resource/item_stone_dust",
+    "mio_icif:resource/item_stone_dust",
+    "mio_icif:resource/item_stone_dust",
+    "mio_icif:resource/item_stone_dust",
+    "mio_icif:resource/item_stone_dust",
+    "minecraft:gravel"
+  ],
+  "result": {
+    "count": 1,
+    "id": "minecraft:cobblestone"
+  },
+  "type": "minecraft:crafting_shapeless"
+}

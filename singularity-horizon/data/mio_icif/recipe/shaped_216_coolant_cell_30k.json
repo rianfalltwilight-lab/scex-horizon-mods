@@ -1,0 +1,16 @@
+{
+  "key": {
+    "C": "mio_icif:reactor/item_reactor_collant_simple",
+    "T": "#c:plates/tin"
+  },
+  "pattern": [
+    "TTT",
+    "CCC",
+    "TTT"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:reactor/item_reactor_collant_triple"
+  },
+  "type": "minecraft:crafting_shaped"
+}

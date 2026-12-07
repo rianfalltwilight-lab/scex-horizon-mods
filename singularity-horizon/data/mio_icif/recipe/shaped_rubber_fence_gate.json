@@ -1,0 +1,15 @@
+{
+  "key": {
+    "P": "mio_icif:build/rubber_planks",
+    "S": "minecraft:stick"
+  },
+  "pattern": [
+    "SPS",
+    "SPS"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:build/rubber_fence_gate"
+  },
+  "type": "minecraft:crafting_shaped"
+}

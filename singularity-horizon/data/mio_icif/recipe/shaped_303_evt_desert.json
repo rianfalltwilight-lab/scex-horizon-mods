@@ -1,0 +1,16 @@
+{
+  "key": {
+    "E": "mio_icif:env_template/evt_empty",
+    "S": "minecraft:sand"
+  },
+  "pattern": [
+    " S ",
+    "SES",
+    " S "
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:env_template/evt_desert"
+  },
+  "type": "minecraft:crafting_shaped"
+}

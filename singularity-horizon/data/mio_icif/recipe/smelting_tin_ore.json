@@ -1,0 +1,9 @@
+{
+  "cookingtime": 200,
+  "experience": 0.7,
+  "ingredient": "mio_icif:block_ore_tin",
+  "result": {
+    "id": "mio_icif:resource/item_ingot_tin"
+  },
+  "type": "minecraft:smelting"
+}

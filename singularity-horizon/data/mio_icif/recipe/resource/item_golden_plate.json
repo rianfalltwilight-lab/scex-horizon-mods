@@ -1,0 +1,12 @@
+{
+  "category": "misc",
+  "ingredients": [
+    "#c:ingots/gold",
+    "mio_icif:item_tool_hammer"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:resource/item_golden_plate"
+  },
+  "type": "minecraft:crafting_shapeless"
+}

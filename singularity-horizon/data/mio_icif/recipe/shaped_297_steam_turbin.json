@@ -1,0 +1,13 @@
+{
+  "key": {
+    "B": "mio_icif:normal/item_steam_turbine_blade"
+  },
+  "pattern": [
+    "BBB"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:normal/item_steam_turbin"
+  },
+  "type": "minecraft:crafting_shaped"
+}

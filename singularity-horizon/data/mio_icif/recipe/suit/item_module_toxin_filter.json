@@ -1,0 +1,19 @@
+{
+  "category": "equipment",
+  "key": {
+    "C": "#c:circuits/advanced",
+    "H": "minecraft:honeycomb",
+    "K": "minecraft:charcoal",
+    "P": "#c:plates/carbon"
+  },
+  "pattern": [
+    "PKP",
+    "HCH",
+    "PKP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:module/item_module_toxin_filter"
+  },
+  "type": "minecraft:crafting_shaped"
+}

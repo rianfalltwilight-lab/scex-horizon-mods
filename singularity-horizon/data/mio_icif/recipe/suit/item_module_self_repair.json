@@ -1,0 +1,18 @@
+{
+  "category": "equipment",
+  "key": {
+    "C": "#c:circuits/advanced",
+    "G": "minecraft:glistering_melon_slice",
+    "P": "#c:plates/carbon"
+  },
+  "pattern": [
+    "PGP",
+    "GCG",
+    "PGP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:module/item_module_self_repair"
+  },
+  "type": "minecraft:crafting_shaped"
+}

@@ -1,0 +1,6 @@
+{
+  "model": {
+    "model": "mio_icif:item/producer/block_infinite_material_interface",
+    "type": "minecraft:model"
+  }
+}

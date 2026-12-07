@@ -1,0 +1,17 @@
+{
+  "category": "equipment",
+  "key": {
+    "I": "#c:casings/iron",
+    "S": "#c:plates/steel"
+  },
+  "pattern": [
+    "S  ",
+    " I ",
+    "  I"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:item_iron_lathing_tool"
+  },
+  "type": "minecraft:crafting_shaped"
+}

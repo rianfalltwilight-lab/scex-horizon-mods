@@ -1,0 +1,19 @@
+{
+  "category": "equipment",
+  "key": {
+    "A": "mio_icif:resource/item_heatconductor",
+    "L": "#c:circuits/elite",
+    "N": "#c:plates/iridium",
+    "U": "mio_icif:module/item_module_heat_sink_fins"
+  },
+  "pattern": [
+    "NAN",
+    "AUA",
+    "NLN"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:module/item_module_heat_sink_fins_mk2"
+  },
+  "type": "minecraft:crafting_shaped"
+}

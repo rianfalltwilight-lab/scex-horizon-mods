@@ -1,0 +1,15 @@
+{
+  "key": {
+    "R": "#c:raw_materials/titanium"
+  },
+  "pattern": [
+    "RRR",
+    "RRR",
+    "RRR"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:block_raw_titanium"
+  },
+  "type": "minecraft:crafting_shaped"
+}

@@ -1,0 +1,8 @@
+{
+  "ingredient": "mio_icif:producer/block_machine_hull_basic",
+  "result": {
+    "count": 1,
+    "id": "mio_icif:generator/block_steam_tunnel_casing"
+  },
+  "type": "minecraft:stonecutting"
+}

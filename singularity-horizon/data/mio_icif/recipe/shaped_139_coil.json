@@ -1,0 +1,16 @@
+{
+  "key": {
+    "C": "mio_icif:wiring/cable/block_cable_o",
+    "X": "#c:ingots/iron"
+  },
+  "pattern": [
+    "CCC",
+    "CXC",
+    "CCC"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:resource/item_coil"
+  },
+  "type": "minecraft:crafting_shaped"
+}

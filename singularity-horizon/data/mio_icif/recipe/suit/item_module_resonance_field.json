@@ -1,0 +1,20 @@
+{
+  "category": "equipment",
+  "key": {
+    "A": "minecraft:amethyst_block",
+    "B": "#c:plates/iridium",
+    "C": "#c:circuits/advanced",
+    "N": "minecraft:note_block",
+    "P": "#c:plates/carbon"
+  },
+  "pattern": [
+    "PNP",
+    "CAC",
+    "PBP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:module/item_module_resonance_field"
+  },
+  "type": "minecraft:crafting_shaped"
+}

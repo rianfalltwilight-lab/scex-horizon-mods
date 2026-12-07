@@ -1,0 +1,12 @@
+{
+  "category": "misc",
+  "ingredients": [
+    "mio_icif:normal/item_re_enriched_uranium",
+    "#c:dusts/coal"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:resource/item_uran"
+  },
+  "type": "minecraft:crafting_shapeless"
+}

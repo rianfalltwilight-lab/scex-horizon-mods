@@ -1,0 +1,11 @@
+{
+  "properties": {
+    "explosion_resistance": 0.0,
+    "friction": 0.6000000238418579,
+    "hardness": 0.0,
+    "light": 0,
+    "map_color": 7,
+    "requires_tool": false
+  },
+  "template": "minecraft:acacia_sapling"
+}

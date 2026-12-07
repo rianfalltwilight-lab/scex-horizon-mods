@@ -1,0 +1,18 @@
+{
+  "key": {
+    "C": "mio_icif:wiring/cable/block_cable",
+    "I": "#c:plates/iron",
+    "M": "mio_icif:resource/item_motor",
+    "R": "mio_icif:rotors/item_iron_rotor"
+  },
+  "pattern": [
+    "CCC",
+    "IMI",
+    "IRI"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:normal/entity_electric_boat"
+  },
+  "type": "minecraft:crafting_shaped"
+}

@@ -1,0 +1,17 @@
+{
+  "key": {
+    "C": "#c:circuits/basic",
+    "M": "mio_icif:producer/block_machine_hull_basic",
+    "T": "#c:casings/tin"
+  },
+  "pattern": [
+    "TCT",
+    "TMT",
+    "TTT"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:producer/block_canner_elc"
+  },
+  "type": "minecraft:crafting_shaped"
+}

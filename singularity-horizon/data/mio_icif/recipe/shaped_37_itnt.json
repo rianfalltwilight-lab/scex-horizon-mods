@@ -1,0 +1,16 @@
+{
+  "key": {
+    "F": "minecraft:flint",
+    "T": "minecraft:tnt"
+  },
+  "pattern": [
+    "FFF",
+    "TTT",
+    "FFF"
+  ],
+  "result": {
+    "count": 4,
+    "id": "mio_icif:reactor/block_ic_tnt"
+  },
+  "type": "minecraft:crafting_shaped"
+}

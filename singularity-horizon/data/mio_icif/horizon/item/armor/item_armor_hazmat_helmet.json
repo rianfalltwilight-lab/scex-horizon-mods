@@ -1,0 +1,33 @@
+{
+  "components": {
+    "minecraft:attribute_modifiers": [
+      {
+        "amount": 1.0,
+        "id": "minecraft:armor.helmet",
+        "operation": "add_value",
+        "slot": "head",
+        "type": "minecraft:armor"
+      },
+      {
+        "amount": 0.0,
+        "id": "minecraft:armor.helmet",
+        "operation": "add_value",
+        "slot": "head",
+        "type": "minecraft:armor_toughness"
+      }
+    ],
+    "minecraft:enchantable": {
+      "value": 15
+    },
+    "minecraft:equippable": {
+      "equip_sound": "minecraft:item.armor.equip_leather",
+      "slot": "head"
+    },
+    "minecraft:max_damage": 55,
+    "minecraft:repairable": {
+      "items": "minecraft:leather"
+    }
+  },
+  "max_stack_size": 1,
+  "template": "minecraft:stick"
+}

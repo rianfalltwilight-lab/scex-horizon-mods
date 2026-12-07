@@ -1,0 +1,13 @@
+{
+  "key": {
+    "B": "mio_icif:block_tin"
+  },
+  "pattern": [
+    "B"
+  ],
+  "result": {
+    "count": 9,
+    "id": "mio_icif:resource/item_ingot_tin"
+  },
+  "type": "minecraft:crafting_shaped"
+}

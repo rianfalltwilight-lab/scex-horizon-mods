@@ -1,0 +1,6 @@
+{
+  "model": {
+    "model": "mio_icif:item/wiring/block_wireless_power_transmission_node",
+    "type": "minecraft:model"
+  }
+}

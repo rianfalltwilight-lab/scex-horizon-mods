@@ -1,0 +1,18 @@
+{
+  "category": "misc",
+  "key": {
+    "D": "#c:dense_plates/copper",
+    "I": "#c:plates/iridium",
+    "T": "mio_icif:reactor/item_reactor_thick_reflector"
+  },
+  "pattern": [
+    "TTT",
+    "DID",
+    "TTT"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:reactor/item_reactor_iridium_reflector"
+  },
+  "type": "minecraft:crafting_shaped"
+}

@@ -1,0 +1,17 @@
+{
+  "key": {
+    "C": "mio_icif:resource/item_coil",
+    "I": "#c:ingots/iron",
+    "T": "#c:casings/tin"
+  },
+  "pattern": [
+    " T ",
+    "CIC",
+    " T "
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:resource/item_motor"
+  },
+  "type": "minecraft:crafting_shaped"
+}

@@ -1,0 +1,16 @@
+{
+  "key": {
+    "O": "minecraft:yellow_dye",
+    "R": "#c:rubber"
+  },
+  "pattern": [
+    "ROR",
+    "R R",
+    "R R"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:armor/item_armor_hazmat_leggings"
+  },
+  "type": "minecraft:crafting_shaped"
+}

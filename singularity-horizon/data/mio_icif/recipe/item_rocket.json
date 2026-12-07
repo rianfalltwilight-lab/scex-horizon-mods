@@ -1,0 +1,16 @@
+{
+  "key": {
+    "I": "#c:plates/iron",
+    "P": "minecraft:gunpowder"
+  },
+  "pattern": [
+    "IPI",
+    "IPI",
+    "IPI"
+  ],
+  "result": {
+    "count": 3,
+    "id": "mio_icif:item_rocket"
+  },
+  "type": "minecraft:crafting_shaped"
+}

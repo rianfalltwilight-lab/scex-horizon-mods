@@ -1,0 +1,16 @@
+{
+  "key": {
+    "P": "minecraft:piston",
+    "T": "#c:plates/tin"
+  },
+  "pattern": [
+    "T T",
+    " P ",
+    "T T"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:upgrade/ejector_upgrade"
+  },
+  "type": "minecraft:crafting_shaped"
+}

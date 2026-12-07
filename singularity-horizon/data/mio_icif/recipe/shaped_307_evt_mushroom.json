@@ -1,0 +1,16 @@
+{
+  "key": {
+    "E": "mio_icif:env_template/evt_empty",
+    "M": "minecraft:red_mushroom"
+  },
+  "pattern": [
+    " M ",
+    "MEM",
+    " M "
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:env_template/evt_mushroom"
+  },
+  "type": "minecraft:crafting_shaped"
+}

@@ -1,0 +1,17 @@
+{
+  "key": {
+    "E": "#mio_icif:plant_extracts",
+    "O": "#c:crushed_ores/iron",
+    "S": "minecraft:wheat_seeds"
+  },
+  "pattern": [
+    "EOE",
+    "OSO",
+    "EOE"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:crop/iron_rich_seed"
+  },
+  "type": "minecraft:crafting_shaped"
+}

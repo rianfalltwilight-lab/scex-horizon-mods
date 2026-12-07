@@ -1,0 +1,12 @@
+{
+  "components": {
+    "minecraft:attribute_modifiers": [],
+    "minecraft:consumable": {},
+    "minecraft:food": {
+      "can_always_eat": true,
+      "nutrition": 3,
+      "saturation": 3.0
+    }
+  },
+  "template": "minecraft:stick"
+}

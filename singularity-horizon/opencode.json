@@ -1,0 +1,43 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "permission": {
+    "external_directory": {
+      "*": "ask",
+      "/Users/shadow22/code/horizon/*": "allow",
+      "/Users/shadow22/code/Singularity-Iteration/*": "allow",
+      "/Users/shadow22/code/singularity-horizon-work/*": "allow"
+    },
+    "edit": {
+      "*": "allow",
+      "/Users/shadow22/code/horizon/*": "deny",
+      "/Users/shadow22/code/Singularity-Iteration/*": "deny",
+      "/Users/shadow22/code/singularity-horizon-work/*": "deny"
+    },
+    "bash": {
+      "*": "ask",
+      "cargo horizon-mod check*": "allow",
+      "cargo horizon-mod build*": "allow",
+      "cargo horizon-mod hooks*": "allow",
+      "cargo check*": "allow",
+      "cargo test*": "allow",
+      "cargo build*": "allow",
+      "cargo fmt*": "allow",
+      "cargo clippy*": "allow",
+      "ls*": "allow",
+      "pwd": "allow",
+      "cat *": "allow",
+      "head *": "allow",
+      "tail *": "allow",
+      "wc *": "allow",
+      "grep *": "allow",
+      "rg *": "allow",
+      "git status*": "allow",
+      "git diff*": "allow",
+      "git log*": "allow",
+      "git show*": "allow",
+      "git push*": "deny",
+      "git commit*": "deny",
+      "rm -rf*": "deny"
+    }
+  }
+}

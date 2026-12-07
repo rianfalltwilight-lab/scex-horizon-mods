@@ -1,0 +1,9 @@
+{
+  "cookingtime": 200,
+  "experience": 0.1,
+  "ingredient": "mio_icif:normal/item_coffee_0",
+  "result": {
+    "id": "mio_icif:normal/item_coffee_1"
+  },
+  "type": "minecraft:smelting"
+}

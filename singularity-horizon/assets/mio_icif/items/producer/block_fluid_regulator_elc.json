@@ -1,0 +1,6 @@
+{
+  "model": {
+    "model": "mio_icif:item/producer/block_fluid_regulator_elc",
+    "type": "minecraft:model"
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "criteria": {
+    "wearing": {
+      "conditions": {
+        "player": {
+          "entity": "this",
+          "predicate": {
+            "minecraft:equipment": {
+              "chest": {
+                "items": "mio_icif:armor/item_armor_quantum_chestplate"
+              },
+              "feet": {
+                "items": "mio_icif:armor/item_armor_quantum_boots"
+              },
+              "head": {
+                "items": "mio_icif:armor/item_armor_quantum_helmet"
+              },
+              "legs": {
+                "items": "mio_icif:armor/item_armor_quantum_leggings"
+              }
+            }
+          },
+          "type": "minecraft:entity_properties"
+        }
+      },
+      "trigger": "minecraft:tick"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.mio_icif.quantum_set.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "id": "mio_icif:armor/item_armor_quantum_helmet"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.mio_icif.quantum_set.title"
+    }
+  },
+  "parent": "mio_icif:nano_set"
+}

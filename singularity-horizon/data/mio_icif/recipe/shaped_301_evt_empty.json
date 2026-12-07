@@ -1,0 +1,17 @@
+{
+  "key": {
+    "A": "#c:circuits/advanced",
+    "C": "#c:circuits/basic",
+    "R": "minecraft:redstone"
+  },
+  "pattern": [
+    " C ",
+    " A ",
+    "R R"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:env_template/evt_empty"
+  },
+  "type": "minecraft:crafting_shaped"
+}

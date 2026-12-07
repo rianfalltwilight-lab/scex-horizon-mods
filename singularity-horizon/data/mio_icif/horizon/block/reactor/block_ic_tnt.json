@@ -1,0 +1,12 @@
+{
+  "properties": {
+    "explosion_resistance": 0.0,
+    "friction": 0.6000000238418579,
+    "hardness": 0.0,
+    "light": 0,
+    "map_color": 28,
+    "occludes": false,
+    "requires_tool": false
+  },
+  "template": "minecraft:dried_kelp_block"
+}

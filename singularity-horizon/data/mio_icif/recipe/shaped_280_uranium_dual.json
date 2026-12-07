@@ -1,0 +1,14 @@
+{
+  "key": {
+    "I": "#c:plates/iron",
+    "U": "mio_icif:reactor/item_reactor_uranium_simple"
+  },
+  "pattern": [
+    "UIU"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:reactor/item_reactor_uranium_dual"
+  },
+  "type": "minecraft:crafting_shaped"
+}

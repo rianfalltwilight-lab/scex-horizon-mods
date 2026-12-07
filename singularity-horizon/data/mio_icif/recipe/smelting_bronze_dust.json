@@ -1,0 +1,9 @@
+{
+  "cookingtime": 200,
+  "experience": 0.7,
+  "ingredient": "#c:dusts/bronze",
+  "result": {
+    "id": "mio_icif:resource/item_ingot_bronze"
+  },
+  "type": "minecraft:smelting"
+}

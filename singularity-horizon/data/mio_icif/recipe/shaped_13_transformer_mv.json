@@ -1,0 +1,16 @@
+{
+  "key": {
+    "C": "mio_icif:wiring/cable/block_tin_cable",
+    "M": "mio_icif:producer/block_machine_hull_basic"
+  },
+  "pattern": [
+    "C",
+    "M",
+    "C"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:wiring/transformer_mv_hv"
+  },
+  "type": "minecraft:crafting_shaped"
+}

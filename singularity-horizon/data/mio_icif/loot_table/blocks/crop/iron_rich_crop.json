@@ -1,0 +1,65 @@
+{
+  "modifier": [
+    {
+      "type": "minecraft:explosion_decay"
+    }
+  ],
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "children": [
+            {
+              "condition": {
+                "block": "mio_icif:crop/iron_rich_crop",
+                "properties": {
+                  "age": "7"
+                },
+                "type": "minecraft:block_state_property"
+              },
+              "name": "minecraft:iron_nugget",
+              "type": "minecraft:item"
+            },
+            {
+              "name": "mio_icif:crop/iron_rich_seed",
+              "type": "minecraft:item"
+            }
+          ],
+          "type": "minecraft:alternatives"
+        }
+      ],
+      "rolls": 1.0
+    },
+    {
+      "bonus_rolls": 0.0,
+      "condition": {
+        "block": "mio_icif:crop/iron_rich_crop",
+        "properties": {
+          "age": "7"
+        },
+        "type": "minecraft:block_state_property"
+      },
+      "entries": [
+        {
+          "modifier": [
+            {
+              "enchantment": "minecraft:fortune",
+              "formula": "minecraft:binomial_with_bonus_count",
+              "parameters": {
+                "extra": 3,
+                "probability": 0.5714286
+              },
+              "type": "minecraft:apply_bonus"
+            }
+          ],
+          "name": "mio_icif:crop/iron_rich_seed",
+          "type": "minecraft:item"
+        }
+      ],
+      "rolls": 1.0
+    }
+  ],
+  "random_sequence": "mio_icif:blocks/crop/iron_rich_crop",
+  "type": "minecraft:block"
+}

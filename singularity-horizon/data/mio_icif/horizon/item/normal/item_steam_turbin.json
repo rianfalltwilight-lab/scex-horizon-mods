@@ -1,0 +1,8 @@
+{
+  "components": {
+    "minecraft:attribute_modifiers": [],
+    "minecraft:max_damage": 86400
+  },
+  "max_stack_size": 1,
+  "template": "minecraft:stick"
+}

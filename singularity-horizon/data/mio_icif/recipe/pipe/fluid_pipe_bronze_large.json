@@ -1,0 +1,16 @@
+{
+  "category": "misc",
+  "key": {
+    "C": "#c:plates/bronze"
+  },
+  "pattern": [
+    "C C",
+    "C C",
+    "C C"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:pipe/fluid_pipe_bronze_large"
+  },
+  "type": "minecraft:crafting_shaped"
+}

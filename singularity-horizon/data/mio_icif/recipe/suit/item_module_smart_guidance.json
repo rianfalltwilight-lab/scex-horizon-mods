@@ -1,0 +1,20 @@
+{
+  "category": "equipment",
+  "key": {
+    "B": "#c:plates/iridium",
+    "C": "#c:circuits/elite",
+    "P": "#c:plates/carbon",
+    "T": "minecraft:target",
+    "X": "mio_icif:module/item_module_ballistic"
+  },
+  "pattern": [
+    "PTP",
+    "CXC",
+    "PBP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:module/item_module_smart_guidance"
+  },
+  "type": "minecraft:crafting_shaped"
+}

@@ -1,0 +1,15 @@
+{
+  "key": {
+    "#": "#c:raw_materials/uranium"
+  },
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:block_raw_uranium"
+  },
+  "type": "minecraft:crafting_shaped"
+}

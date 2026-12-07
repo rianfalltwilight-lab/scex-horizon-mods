@@ -1,0 +1,15 @@
+{
+  "key": {
+    "R": "#c:raw_materials/niobium"
+  },
+  "pattern": [
+    "RRR",
+    "RRR",
+    "RRR"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:block_raw_niobium"
+  },
+  "type": "minecraft:crafting_shaped"
+}

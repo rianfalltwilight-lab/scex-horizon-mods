@@ -1,0 +1,15 @@
+{
+  "key": {
+    "P": "minecraft:wheat"
+  },
+  "pattern": [
+    "PPP",
+    "P P",
+    "PPP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:resource/item_fuel_plant_ball"
+  },
+  "type": "minecraft:crafting_shaped"
+}

@@ -1,0 +1,6 @@
+{
+  "model": {
+    "model": "mio_icif:item/pipe/fluid_pipe_steel_large",
+    "type": "minecraft:model"
+  }
+}

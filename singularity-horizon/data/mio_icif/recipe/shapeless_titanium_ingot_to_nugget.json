@@ -1,0 +1,10 @@
+{
+  "ingredients": [
+    "#c:ingots/titanium"
+  ],
+  "result": {
+    "count": 9,
+    "id": "mio_icif:resource/item_titanium_nugget"
+  },
+  "type": "minecraft:crafting_shapeless"
+}

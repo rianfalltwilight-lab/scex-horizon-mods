@@ -1,0 +1,18 @@
+{
+  "key": {
+    "A": "mio_icif:producer/block_machine_hull_advanced",
+    "C": "#c:circuits/advanced",
+    "M": "mio_icif:resource/item_motor",
+    "S": "#c:shafts/iron"
+  },
+  "pattern": [
+    " C ",
+    " A ",
+    "MSM"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:producer/block_block_cutter"
+  },
+  "type": "minecraft:crafting_shaped"
+}

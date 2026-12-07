@@ -1,0 +1,16 @@
+{
+  "category": "misc",
+  "key": {
+    "N": "#c:nuggets/copper"
+  },
+  "pattern": [
+    "NNN",
+    "NNN",
+    "NNN"
+  ],
+  "result": {
+    "count": 1,
+    "id": "minecraft:copper_ingot"
+  },
+  "type": "minecraft:crafting_shaped"
+}

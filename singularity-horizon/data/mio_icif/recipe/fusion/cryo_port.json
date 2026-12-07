@@ -1,0 +1,19 @@
+{
+  "category": "misc",
+  "key": {
+    "A": "mio_icif:normal/item_advcircuit",
+    "K": "mio_icif:fusion/block_fusion_cryostat",
+    "V": "mio_icif:fusion/block_fusion_vacuum_vessel",
+    "X": "mio_icif:reactor/item_reactor_coolant_six"
+  },
+  "pattern": [
+    " X ",
+    "VKV",
+    " A "
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:fusion/block_fusion_cryo_port"
+  },
+  "type": "minecraft:crafting_shaped"
+}

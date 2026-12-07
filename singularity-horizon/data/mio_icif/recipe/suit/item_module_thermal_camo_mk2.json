@@ -1,0 +1,19 @@
+{
+  "category": "equipment",
+  "key": {
+    "A": "minecraft:phantom_membrane",
+    "L": "mio_icif:normal/item_living_circuit",
+    "N": "#c:plates/super_iridium",
+    "U": "mio_icif:module/item_module_thermal_camo"
+  },
+  "pattern": [
+    "NAN",
+    "AUA",
+    "NLN"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:module/item_module_thermal_camo_mk2"
+  },
+  "type": "minecraft:crafting_shaped"
+}

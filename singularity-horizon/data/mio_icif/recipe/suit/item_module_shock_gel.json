@@ -1,0 +1,18 @@
+{
+  "category": "equipment",
+  "key": {
+    "B": "minecraft:slime_block",
+    "C": "#c:circuits/advanced",
+    "G": "minecraft:slime_ball",
+    "P": "#c:plates/carbon"
+  },
+  "pattern": [
+    "PBP",
+    "GCG"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:module/item_module_shock_gel"
+  },
+  "type": "minecraft:crafting_shaped"
+}

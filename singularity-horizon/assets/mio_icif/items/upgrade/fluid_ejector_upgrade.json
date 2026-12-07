@@ -1,0 +1,6 @@
+{
+  "model": {
+    "model": "mio_icif:item/upgrade/fluid_ejector_upgrade",
+    "type": "minecraft:model"
+  }
+}

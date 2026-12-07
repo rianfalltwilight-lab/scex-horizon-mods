@@ -1,0 +1,18 @@
+{
+  "key": {
+    "E": "#c:circuits/basic",
+    "K": "mio_icif:resource/item_coil",
+    "M": "mio_icif:producer/block_machine_hull_basic",
+    "T": "mio_icif:normal/item_toolbox"
+  },
+  "pattern": [
+    " E ",
+    "TMT",
+    "KKK"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:producer/block_metal_former"
+  },
+  "type": "minecraft:crafting_shaped"
+}

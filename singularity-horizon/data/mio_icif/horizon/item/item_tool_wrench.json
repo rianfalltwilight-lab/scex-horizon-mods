@@ -1,0 +1,11 @@
+{
+  "components": {
+    "minecraft:attribute_modifiers": [],
+    "minecraft:enchantable": {
+      "value": 14
+    },
+    "minecraft:max_damage": 120
+  },
+  "max_stack_size": 1,
+  "template": "minecraft:stick"
+}

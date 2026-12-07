@@ -1,0 +1,6 @@
+{
+  "model": {
+    "model": "mio_icif:item/hugenerator/block_heat_source_fluid",
+    "type": "minecraft:model"
+  }
+}

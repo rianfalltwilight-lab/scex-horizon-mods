@@ -1,0 +1,17 @@
+{
+  "key": {
+    "G": "minecraft:glass_pane",
+    "R": "minecraft:redstone",
+    "T": "mio_icif:wiring/cable/block_tin_cable_1"
+  },
+  "pattern": [
+    " G ",
+    "TRT",
+    " G "
+  ],
+  "result": {
+    "count": 4,
+    "id": "mio_icif:wiring/block_eu_fuse_cable"
+  },
+  "type": "minecraft:crafting_shaped"
+}

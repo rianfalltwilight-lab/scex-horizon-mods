@@ -1,0 +1,15 @@
+{
+  "key": {
+    "#": "#c:raw_materials/silver"
+  },
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:block_raw_silver"
+  },
+  "type": "minecraft:crafting_shaped"
+}

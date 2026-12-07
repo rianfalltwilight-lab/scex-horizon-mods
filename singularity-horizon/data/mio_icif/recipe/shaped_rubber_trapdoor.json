@@ -1,0 +1,14 @@
+{
+  "key": {
+    "P": "mio_icif:build/rubber_planks"
+  },
+  "pattern": [
+    "PPP",
+    "PPP"
+  ],
+  "result": {
+    "count": 2,
+    "id": "mio_icif:build/rubber_trapdoor"
+  },
+  "type": "minecraft:crafting_shaped"
+}

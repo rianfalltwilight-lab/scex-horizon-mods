@@ -1,0 +1,13 @@
+{
+  "ingredients": [
+    "#c:purified_ores/copper",
+    "#c:purified_ores/copper",
+    "#c:purified_ores/copper",
+    "#c:crushed_ores/tin"
+  ],
+  "result": {
+    "count": 4,
+    "id": "mio_icif:resource/item_bronze_dust"
+  },
+  "type": "minecraft:crafting_shapeless"
+}

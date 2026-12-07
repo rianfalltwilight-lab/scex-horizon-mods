@@ -1,0 +1,16 @@
+{
+  "key": {
+    "C": "#c:casings/copper",
+    "P": "#c:ingots/copper"
+  },
+  "pattern": [
+    " C ",
+    "CPC",
+    " C "
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:pipe/block_pipe_water_extract"
+  },
+  "type": "minecraft:crafting_shaped"
+}

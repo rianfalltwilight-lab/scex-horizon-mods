@@ -1,0 +1,6 @@
+{
+  "model": {
+    "model": "mio_icif:item/upgrade/energy_storage_upgrade",
+    "type": "minecraft:model"
+  }
+}

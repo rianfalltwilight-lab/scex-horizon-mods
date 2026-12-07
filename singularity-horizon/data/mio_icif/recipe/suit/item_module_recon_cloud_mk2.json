@@ -1,0 +1,19 @@
+{
+  "category": "equipment",
+  "key": {
+    "A": "minecraft:ender_eye",
+    "L": "mio_icif:normal/item_living_circuit",
+    "N": "#c:plates/neutron",
+    "U": "mio_icif:module/item_module_recon_cloud"
+  },
+  "pattern": [
+    "NAN",
+    "AUA",
+    "NLN"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:module/item_module_recon_cloud_mk2"
+  },
+  "type": "minecraft:crafting_shaped"
+}

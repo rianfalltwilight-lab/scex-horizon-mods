@@ -1,0 +1,16 @@
+{
+  "key": {
+    "A": "mio_icif:resource/item_sunnarium_alloy",
+    "S": "mio_icif:resource/item_enriched_sunnarium"
+  },
+  "pattern": [
+    " S ",
+    "SAS",
+    " S "
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:resource/item_enriched_sunnarium_alloy"
+  },
+  "type": "minecraft:crafting_shaped"
+}

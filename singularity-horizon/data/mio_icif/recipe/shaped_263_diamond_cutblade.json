@@ -1,0 +1,16 @@
+{
+  "key": {
+    "A": "#c:ingots/steel",
+    "D": "#c:gems/diamond"
+  },
+  "pattern": [
+    "DDD",
+    "DAD",
+    "DDD"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:resource/item_diamond_cut_blade"
+  },
+  "type": "minecraft:crafting_shaped"
+}

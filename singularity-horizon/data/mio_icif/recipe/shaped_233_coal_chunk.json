@@ -1,0 +1,16 @@
+{
+  "key": {
+    "#": "mio_icif:resource/item_zip_coal_block",
+    "O": "minecraft:obsidian"
+  },
+  "pattern": [
+    "###",
+    "#O#",
+    "###"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:resource/item_coal_chunk"
+  },
+  "type": "minecraft:crafting_shaped"
+}

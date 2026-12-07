@@ -1,0 +1,18 @@
+{
+  "key": {
+    "C": "#c:circuits/basic",
+    "G": "minecraft:glowstone_dust",
+    "L": "minecraft:lapis_lazuli",
+    "R": "minecraft:redstone"
+  },
+  "pattern": [
+    "RGR",
+    "LCL",
+    "RGR"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:normal/item_advcircuit"
+  },
+  "type": "minecraft:crafting_shaped"
+}

@@ -1,0 +1,32 @@
+{
+  "components": {
+    "minecraft:attribute_modifiers": [
+      {
+        "amount": 3.0,
+        "id": "minecraft:armor.boots",
+        "operation": "add_value",
+        "slot": "feet",
+        "type": "minecraft:armor"
+      },
+      {
+        "amount": 2.0,
+        "id": "minecraft:armor.boots",
+        "operation": "add_value",
+        "slot": "feet",
+        "type": "minecraft:armor_toughness"
+      }
+    ],
+    "minecraft:enchantable": {
+      "value": 10
+    },
+    "minecraft:equippable": {
+      "equip_sound": "minecraft:item.armor.equip_diamond",
+      "slot": "feet"
+    },
+    "minecraft:repairable": {
+      "items": "minecraft:diamond"
+    }
+  },
+  "max_stack_size": 1,
+  "template": "minecraft:stick"
+}

@@ -1,0 +1,20 @@
+{
+  "category": "equipment",
+  "key": {
+    "C": "#c:circuits/advanced",
+    "H": "mio_icif:resource/item_heatconductor",
+    "M": "#c:plates/alloy",
+    "P": "#c:plates/carbon",
+    "V": "mio_icif:reactor/item_reactor_vent"
+  },
+  "pattern": [
+    "PHP",
+    "VMV",
+    "PCP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:module/item_module_thermoregulator"
+  },
+  "type": "minecraft:crafting_shaped"
+}

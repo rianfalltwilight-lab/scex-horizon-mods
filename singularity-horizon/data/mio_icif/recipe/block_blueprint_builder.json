@@ -1,0 +1,21 @@
+{
+  "category": "misc",
+  "key": {
+    "C": "#c:circuits/advanced",
+    "F": "minecraft:feather",
+    "M": "mio_icif:producer/block_machine_hull_advanced",
+    "P": "#c:plates/alloy",
+    "R": "minecraft:map"
+  },
+  "pattern": [
+    "PRP",
+    "CMC",
+    "FPF"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:producer/block_blueprint_builder"
+  },
+  "show_notification": true,
+  "type": "minecraft:crafting_shaped"
+}

@@ -1,0 +1,16 @@
+{
+  "key": {
+    "C": "#c:casings/tin",
+    "G": "minecraft:glass_pane"
+  },
+  "pattern": [
+    " C ",
+    "CGC",
+    " C "
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:cell/item_cell_empty"
+  },
+  "type": "minecraft:crafting_shaped"
+}

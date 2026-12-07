@@ -1,0 +1,6 @@
+{
+  "model": {
+    "model": "mio_icif:item/generator/block_creative_generator",
+    "type": "minecraft:model"
+  }
+}

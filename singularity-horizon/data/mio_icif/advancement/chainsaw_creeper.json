@@ -1,0 +1,43 @@
+{
+  "criteria": {
+    "creeper": {
+      "conditions": {
+        "entity": {
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "minecraft:creeper"
+          },
+          "type": "minecraft:entity_properties"
+        },
+        "player": {
+          "entity": "this",
+          "predicate": {
+            "minecraft:equipment": {
+              "mainhand": {
+                "items": "mio_icif:item_tool_iron_chainsaw"
+              }
+            }
+          },
+          "type": "minecraft:entity_properties"
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.mio_icif.chainsaw_creeper.description"
+    },
+    "frame": "goal",
+    "hidden": false,
+    "icon": {
+      "id": "mio_icif:item_tool_iron_chainsaw"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.mio_icif.chainsaw_creeper.title"
+    }
+  },
+  "parent": "mio_icif:chainsaw"
+}

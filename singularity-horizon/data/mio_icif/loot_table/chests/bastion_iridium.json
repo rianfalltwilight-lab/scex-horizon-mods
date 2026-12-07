@@ -1,0 +1,20 @@
+{
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "condition": {
+        "chance": 1.0,
+        "type": "minecraft:random_chance"
+      },
+      "entries": [
+        {
+          "name": "mio_icif:resource/item_shard_iridium",
+          "type": "minecraft:item"
+        }
+      ],
+      "rolls": 1.0
+    }
+  ],
+  "random_sequence": "mio_icif:chests/bastion_iridium",
+  "type": "minecraft:chest"
+}

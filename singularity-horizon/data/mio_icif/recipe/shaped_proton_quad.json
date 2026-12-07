@@ -1,0 +1,17 @@
+{
+  "key": {
+    "C": "#c:plates/copper",
+    "I": "#c:plates/iron",
+    "U": "mio_icif:reactor/item_reactor_proton_simple"
+  },
+  "pattern": [
+    "UIU",
+    "CIC",
+    "UIU"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:reactor/item_reactor_proton_quad"
+  },
+  "type": "minecraft:crafting_shaped"
+}

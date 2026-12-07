@@ -1,0 +1,12 @@
+{
+  "ingredients": [
+    "mio_icif:normal/item_coffee_1",
+    "minecraft:sugar",
+    "#c:buckets/milk"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:normal/item_coffee_2"
+  },
+  "type": "minecraft:crafting_shapeless"
+}

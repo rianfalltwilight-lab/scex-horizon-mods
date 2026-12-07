@@ -1,0 +1,6 @@
+{
+  "model": {
+    "model": "mio_icif:item/wiring/block_gesu_induction_port",
+    "type": "minecraft:model"
+  }
+}

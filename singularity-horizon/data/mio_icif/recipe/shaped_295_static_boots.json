@@ -1,0 +1,17 @@
+{
+  "key": {
+    "C": "mio_icif:wiring/cable/block_cable",
+    "I": "#c:ingots/iron",
+    "W": "minecraft:white_wool"
+  },
+  "pattern": [
+    "I I",
+    "IWI",
+    "CCC"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:normal/item_static_boots"
+  },
+  "type": "minecraft:crafting_shaped"
+}

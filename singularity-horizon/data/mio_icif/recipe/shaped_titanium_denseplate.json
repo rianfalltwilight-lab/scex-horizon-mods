@@ -1,0 +1,15 @@
+{
+  "key": {
+    "P": "#c:plates/titanium"
+  },
+  "pattern": [
+    "PPP",
+    "PPP",
+    "PPP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:resource/item_titanium_denseplate"
+  },
+  "type": "minecraft:crafting_shaped"
+}

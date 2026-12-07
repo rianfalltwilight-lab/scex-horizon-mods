@@ -1,0 +1,6 @@
+{
+  "model": {
+    "model": "mio_icif:item/reactor/item_proton_octuple_casing",
+    "type": "minecraft:model"
+  }
+}

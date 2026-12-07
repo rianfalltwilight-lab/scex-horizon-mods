@@ -1,0 +1,15 @@
+{
+  "key": {
+    "P": "#c:plates/niobium"
+  },
+  "pattern": [
+    "PPP",
+    "PPP",
+    "PPP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:resource/item_niobium_denseplate"
+  },
+  "type": "minecraft:crafting_shaped"
+}

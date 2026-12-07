@@ -1,0 +1,6 @@
+{
+  "model": {
+    "model": "mio_icif:item/reactor/item_reactor_isotope_rod",
+    "type": "minecraft:model"
+  }
+}

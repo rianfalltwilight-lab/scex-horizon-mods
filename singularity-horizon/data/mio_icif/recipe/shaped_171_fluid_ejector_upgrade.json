@@ -1,0 +1,16 @@
+{
+  "key": {
+    "E": "mio_icif:resource/item_motor",
+    "T": "#c:plates/tin"
+  },
+  "pattern": [
+    "T T",
+    " E ",
+    "T T"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:upgrade/fluid_ejector_upgrade"
+  },
+  "type": "minecraft:crafting_shaped"
+}

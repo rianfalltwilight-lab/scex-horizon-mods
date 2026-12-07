@@ -1,0 +1,11 @@
+{
+  "ingredients": [
+    "mio_icif:reactor/block_ic_tnt",
+    "minecraft:string"
+  ],
+  "result": {
+    "count": 8,
+    "id": "mio_icif:normal/item_dynamite"
+  },
+  "type": "minecraft:crafting_shapeless"
+}

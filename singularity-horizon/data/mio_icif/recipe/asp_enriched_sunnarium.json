@@ -1,0 +1,16 @@
+{
+  "key": {
+    "S": "mio_icif:resource/item_sunnarium",
+    "U": "#mio_icif:irradiant_uranium"
+  },
+  "pattern": [
+    "UUU",
+    "USU",
+    "UUU"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:resource/item_enriched_sunnarium"
+  },
+  "type": "minecraft:crafting_shaped"
+}

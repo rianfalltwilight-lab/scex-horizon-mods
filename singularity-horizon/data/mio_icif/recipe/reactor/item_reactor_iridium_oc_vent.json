@@ -1,0 +1,18 @@
+{
+  "key": {
+    "E": "mio_icif:reactor/item_reactor_golden_vent",
+    "G": "mio_icif:resource/item_motor",
+    "I": "#c:ingots/iridium",
+    "N": "#c:plates/niobium_titanium"
+  },
+  "pattern": [
+    "GNG",
+    "EIE",
+    "GNG"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:reactor/item_reactor_iridium_oc_vent"
+  },
+  "type": "minecraft:crafting_shaped"
+}

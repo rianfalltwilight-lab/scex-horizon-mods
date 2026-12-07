@@ -1,0 +1,6 @@
+{
+  "model": {
+    "model": "mio_icif:item/producer/block_solar_distiller",
+    "type": "minecraft:model"
+  }
+}

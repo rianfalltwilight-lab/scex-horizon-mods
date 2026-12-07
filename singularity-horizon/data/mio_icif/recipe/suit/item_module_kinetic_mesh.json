@@ -1,0 +1,19 @@
+{
+  "category": "equipment",
+  "key": {
+    "A": "#c:plates/alloy",
+    "C": "#c:circuits/advanced",
+    "M": "#c:plates/iridium",
+    "P": "#c:plates/carbon"
+  },
+  "pattern": [
+    "PAP",
+    "AMA",
+    "PCP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:module/item_module_kinetic_mesh"
+  },
+  "type": "minecraft:crafting_shaped"
+}

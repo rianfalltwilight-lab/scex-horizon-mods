@@ -1,0 +1,16 @@
+{
+  "key": {
+    "C": "#c:circuits/basic",
+    "M": "mio_icif:producer/block_machine_hull_basic",
+    "T": "mio_icif:item_tool_wooden_treetap"
+  },
+  "pattern": [
+    "TMT",
+    "TCT"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:producer/block_extractor_elc"
+  },
+  "type": "minecraft:crafting_shaped"
+}

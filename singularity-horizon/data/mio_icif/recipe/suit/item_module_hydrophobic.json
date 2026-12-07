@@ -1,0 +1,18 @@
+{
+  "category": "equipment",
+  "key": {
+    "C": "#c:circuits/advanced",
+    "K": "minecraft:prismarine_shard",
+    "P": "#c:plates/carbon"
+  },
+  "pattern": [
+    "PKP",
+    "KCK",
+    "PKP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:module/item_module_hydrophobic"
+  },
+  "type": "minecraft:crafting_shaped"
+}

@@ -1,0 +1,17 @@
+{
+  "key": {
+    "#": "minecraft:iron_bars",
+    "I": "#c:glass_blocks",
+    "X": "mio_icif:reactor/item_reactor_vent_core"
+  },
+  "pattern": [
+    "I#I",
+    "#X#",
+    "I#I"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:reactor/item_reactor_steam_vent_core"
+  },
+  "type": "minecraft:crafting_shaped"
+}

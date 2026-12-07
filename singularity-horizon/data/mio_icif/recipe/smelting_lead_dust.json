@@ -1,0 +1,9 @@
+{
+  "cookingtime": 200,
+  "experience": 0.7,
+  "ingredient": "#c:dusts/lead",
+  "result": {
+    "id": "mio_icif:resource/item_lead_ingot"
+  },
+  "type": "minecraft:smelting"
+}

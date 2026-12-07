@@ -1,0 +1,10 @@
+{
+  "ingredients": [
+    "#c:dusts/titanium"
+  ],
+  "result": {
+    "count": 9,
+    "id": "mio_icif:resource/item_titanium_dust_small"
+  },
+  "type": "minecraft:crafting_shapeless"
+}

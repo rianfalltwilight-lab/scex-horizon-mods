@@ -1,0 +1,6 @@
+{
+  "model": {
+    "model": "mio_icif:item/generator/block_semifluid_generator",
+    "type": "minecraft:model"
+  }
+}

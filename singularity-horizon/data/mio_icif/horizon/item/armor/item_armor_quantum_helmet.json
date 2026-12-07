@@ -1,0 +1,39 @@
+{
+  "components": {
+    "minecraft:attribute_modifiers": [
+      {
+        "amount": 3.0,
+        "id": "minecraft:armor.helmet",
+        "operation": "add_value",
+        "slot": "head",
+        "type": "minecraft:armor"
+      },
+      {
+        "amount": 3.0,
+        "id": "minecraft:armor.helmet",
+        "operation": "add_value",
+        "slot": "head",
+        "type": "minecraft:armor_toughness"
+      },
+      {
+        "amount": 0.10000000149011612,
+        "id": "minecraft:armor.helmet",
+        "operation": "add_value",
+        "slot": "head",
+        "type": "minecraft:knockback_resistance"
+      }
+    ],
+    "minecraft:enchantable": {
+      "value": 25
+    },
+    "minecraft:equippable": {
+      "equip_sound": "minecraft:item.armor.equip_netherite",
+      "slot": "head"
+    },
+    "minecraft:repairable": {
+      "items": "minecraft:netherite_ingot"
+    }
+  },
+  "max_stack_size": 1,
+  "template": "minecraft:stick"
+}

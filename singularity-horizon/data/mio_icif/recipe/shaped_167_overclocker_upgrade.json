@@ -1,0 +1,16 @@
+{
+  "key": {
+    "C": "mio_icif:reactor/item_reactor_collant_simple",
+    "E": "#c:circuits/basic",
+    "W": "mio_icif:wiring/cable/block_cable"
+  },
+  "pattern": [
+    "CCC",
+    "WEW"
+  ],
+  "result": {
+    "count": 2,
+    "id": "mio_icif:upgrade/overclocker_upgrade"
+  },
+  "type": "minecraft:crafting_shaped"
+}

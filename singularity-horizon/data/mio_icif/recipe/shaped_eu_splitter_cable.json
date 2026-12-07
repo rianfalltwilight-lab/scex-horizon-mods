@@ -1,0 +1,17 @@
+{
+  "key": {
+    "I": "mio_icif:wiring/cable/block_iron_cable_1",
+    "L": "minecraft:lever",
+    "R": "minecraft:redstone"
+  },
+  "pattern": [
+    " R ",
+    "ILI",
+    " R "
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:wiring/block_eu_splitter_cable"
+  },
+  "type": "minecraft:crafting_shaped"
+}

@@ -1,0 +1,19 @@
+{
+  "key": {
+    "C": "mio_icif:wiring/cable/block_glass_cable",
+    "D": "#c:gems/diamond",
+    "F": "mio_icif:normal/item_freq",
+    "G": "#c:circuits/advanced",
+    "M": "mio_icif:producer/block_machine_hull_advanced"
+  },
+  "pattern": [
+    "GFG",
+    "CMC",
+    "GDG"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:producer/block_teleporter_elc"
+  },
+  "type": "minecraft:crafting_shaped"
+}

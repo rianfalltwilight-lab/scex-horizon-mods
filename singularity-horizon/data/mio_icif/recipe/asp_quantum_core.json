@@ -1,0 +1,17 @@
+{
+  "key": {
+    "A": "mio_icif:resource/item_enriched_sunnarium_alloy",
+    "E": "minecraft:end_crystal",
+    "N": "minecraft:nether_star"
+  },
+  "pattern": [
+    "ANA",
+    "NEN",
+    "ANA"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:resource/item_quantum_core"
+  },
+  "type": "minecraft:crafting_shaped"
+}

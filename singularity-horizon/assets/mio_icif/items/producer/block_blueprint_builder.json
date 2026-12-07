@@ -1,0 +1,6 @@
+{
+  "model": {
+    "model": "mio_icif:item/producer/block_blueprint_builder",
+    "type": "minecraft:model"
+  }
+}

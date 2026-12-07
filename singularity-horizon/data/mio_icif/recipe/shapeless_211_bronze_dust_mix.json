@@ -1,0 +1,13 @@
+{
+  "ingredients": [
+    "#c:dusts/tin",
+    "#c:dusts/copper",
+    "#c:dusts/copper",
+    "#c:dusts/copper"
+  ],
+  "result": {
+    "count": 4,
+    "id": "mio_icif:resource/item_bronze_dust"
+  },
+  "type": "minecraft:crafting_shapeless"
+}

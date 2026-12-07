@@ -1,0 +1,16 @@
+{
+  "key": {
+    "P": "#c:plates/iron",
+    "s": "mio_icif:block_fence_iron"
+  },
+  "pattern": [
+    "PPP",
+    "sss",
+    "PPP"
+  ],
+  "result": {
+    "count": 16,
+    "id": "mio_icif:build/block_scaffold_iron"
+  },
+  "type": "minecraft:crafting_shaped"
+}

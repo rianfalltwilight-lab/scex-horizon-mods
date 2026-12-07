@@ -1,0 +1,15 @@
+{
+  "key": {
+    "S": "#c:dusts/small_titanium"
+  },
+  "pattern": [
+    "SSS",
+    "SSS",
+    "SSS"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:resource/item_titanium_dust"
+  },
+  "type": "minecraft:crafting_shaped"
+}

@@ -1,0 +1,17 @@
+{
+  "category": "misc",
+  "key": {
+    "P": "mio_icif:resource/item_lead_plate",
+    "T": "mio_icif:resource/item_titanium_plate"
+  },
+  "pattern": [
+    "TPT",
+    "PTP",
+    "TPT"
+  ],
+  "result": {
+    "count": 16,
+    "id": "mio_icif:fusion/block_fusion_vacuum_vessel"
+  },
+  "type": "minecraft:crafting_shaped"
+}

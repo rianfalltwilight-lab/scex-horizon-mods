@@ -1,0 +1,17 @@
+{
+  "key": {
+    "L": "#c:circuits/ultimate",
+    "S": "minecraft:ender_eye",
+    "T": "#mio_icif:cables"
+  },
+  "pattern": [
+    "TLT",
+    "LSL",
+    "TLT"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:normal/item_field_generator"
+  },
+  "type": "minecraft:crafting_shaped"
+}

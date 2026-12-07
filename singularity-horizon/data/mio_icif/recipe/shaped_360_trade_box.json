@@ -1,0 +1,18 @@
+{
+  "key": {
+    "C": "minecraft:chest",
+    "E": "minecraft:emerald",
+    "I": "#c:ingots/iron",
+    "R": "minecraft:redstone"
+  },
+  "pattern": [
+    "IEI",
+    "RCR",
+    "III"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:producer/block_trade_box"
+  },
+  "type": "minecraft:crafting_shaped"
+}

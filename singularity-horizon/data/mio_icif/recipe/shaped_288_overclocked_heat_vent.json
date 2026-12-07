@@ -1,0 +1,16 @@
+{
+  "key": {
+    "G": "#c:plates/gold",
+    "V": "mio_icif:reactor/item_reactor_vent_core"
+  },
+  "pattern": [
+    " G ",
+    "GVG",
+    " G "
+  ],
+  "result": {
+    "count": 1,
+    "id": "mio_icif:reactor/item_reactor_golden_vent"
+  },
+  "type": "minecraft:crafting_shaped"
+}
