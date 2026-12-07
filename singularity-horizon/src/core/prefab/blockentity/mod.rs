@@ -20,8 +20,9 @@ pub mod wire;
 
 pub use energy_block::{EnergyBlock, EnergyKeys};
 pub use energy_storage::{EnergyStorageBlock, StorageSpec, StorageTickInput};
-pub use machine_part::{MachineTable, StandardMachineKind};
+pub use machine_part::{GridTickOutput, MachineTable, StandardMachineKind};
 pub use standard_machine::{
-    MachineKeys, StandardMachine, StandardMachineSpec, StandardWork, TickInput, TickOutput,
+    BufferRule, MachineKeys, StandardMachine, StandardMachineSpec, StandardWork, TickInput,
+    TickOutput,
 };
 pub use wire::WireState;

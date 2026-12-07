@@ -16,6 +16,7 @@ use std::sync::LazyLock;
 
 use mod_api::{Compound, Tag};
 
+use crate::core::api::energy::energy_packet_policy::EnergyPacketPolicy;
 use crate::core::api::energy::grid::LoadPriority;
 use crate::core::api::energy::storage::CableTier;
 use crate::core::api::machine::machine_status::MachineStatus;
@@ -23,6 +24,8 @@ use crate::core::platform::nbt::{self, NbtDiff, NbtKey, NbtSink, NbtWrite};
 use crate::core::runtime::energy::consts::{NBT_CABLE_TIER, NBT_ENERGY, NBT_ENERGY_FRACTION};
 use crate::core::runtime::energy::energy_port::PortFaces;
 use crate::core::runtime::energy::engine::EnergyAmount;
+use crate::core::runtime::energy::engine::consts::ALL_FACES;
+use crate::core::runtime::energy::independent_si_energy::{Delta, PortSpec};
 use crate::core::runtime::energy::{CustomEuEnergyStorage, EuStorageError};
 
 use super::consts::{
@@ -250,6 +253,63 @@ impl EnergyBlock {
             accepts: can_connect && !self.is_power_source,
             emits: can_connect && self.is_power_source,
         }
+    }
+
+    // ------------------------------------------------------------ 电网
+
+    /// 把电网的进出记进储能（“端点要守的规矩”第 1 步）。返回没记进去的部分：进账超出空间、
+    /// 出账超过余额。Java 的引擎直接改储能，没有这一步。
+    pub fn apply_delta(&mut self, delta: Delta) -> Result<Delta, EuStorageError> {
+        let credited = self.storage.generate_energy_exact(delta.credit, false)?;
+        let debited = self.storage.consume_energy_exact(delta.debit, false)?;
+        Ok(Delta {
+            credit: delta.credit.try_sub(credited)?,
+            debit: delta.debit.try_sub(debited)?,
+        })
+    }
+
+    /// 一个用电器（不是电源、不是储能方块）向电网报的端口参数。
+    /// Java: IndependentSiEnergy.java `ports()` 对一台普通机器算出来的那一行：
+    /// - 默认角色是“六面都是输入、没有输出”（`int inputs = 63, outputs = 0`）；`isPowerSource()`
+    ///   为假，所以不走发电机那一支；
+    /// - `&= connectFaces(faced)`（`IEnergyBlock.canConnect(side)`，基类六面全开）和
+    ///   `&= electricalFaces`（不是线缆，六面全开）；被远程断开时两个都是 0；
+    /// - 包策略 `packetPolicy`：不是 `IEnergySource`，包数 1；`partial = true`；包大小
+    ///   `portPacket` = `tierReceiverLimit` = `getEffectiveCableTier().getPowerRating()`（不是登记的
+    ///   发电机，`generatorPacket` 原样返回这个值）；
+    /// - 受电端的包上限 `receiverLimit` = 同一个 `tierReceiverLimit`（`IEnergyBlock` 总有等级，
+    ///   所以“标准加工机用 `quote.maxReceive()`”那一支走不到）；
+    /// - 容量 `ownedCapacity` = `getEffectiveCapacity()`（加工机是 `getProcessingCapacity()`，也就是
+    ///   储能现在的容量）；`quote.maxReceive()` = 储能的输入速率；
+    /// - `isStorage` 为假（`BuiltinEnergyProfiles` 把加工机登记成 `Role.CONSUMER`，不是储能）；
+    /// - 负荷优先级的序号。
+    ///
+    /// 等级用储能自己的（没有变压升级时就是机器的等级）。包策略只在包大小 <= 0 时构造失败，
+    /// 这里不会发生；失败时给 `None`。
+    pub fn consumer_port_spec(&self) -> Option<PortSpec> {
+        let storage = &self.storage;
+        let inputs = if self.remote_disabled { 0 } else { ALL_FACES };
+        let packet = storage.cable_tier().power_rating();
+        let policy = EnergyPacketPolicy::new(packet.max(1), 1, true).ok()?;
+        Some(PortSpec {
+            capacity: storage.capacity(),
+            max_receive: storage.max_receive(),
+            inputs,
+            outputs: 0,
+            policy,
+            storage: false,
+            dispatchable: false,
+            tier: self.load_priority as u8,
+            routing: 0,
+            packet_limit: packet,
+            overload_free: false,
+        })
+    }
+
+    /// 向电网报的余额。
+    #[inline]
+    pub const fn balance(&self) -> EnergyAmount {
+        self.storage.exact_amount()
     }
 
     // ------------------------------------------------------------ 存档

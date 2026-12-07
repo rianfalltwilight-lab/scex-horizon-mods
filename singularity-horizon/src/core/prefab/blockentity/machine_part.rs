@@ -21,6 +21,18 @@
 //! }
 //! ```
 //!
+//! 第一台真正注册的是打粉机（`src/blockentity/powder_elc.rs`），照它写。
+//!
+//! # 和电网对账
+//!
+//! [`MachineTable::tick`] 按“端点要守的规矩”（PORTING.md“引擎胶水”）：tick 开始时存档数据赢
+//! （`adopt_saved`），`hooks::take_delta` 取上次对账以来电网送来的电记进储能（记不进的部分
+//! `hooks::record_loss`），干完活 `hooks::publish` 报余额和用电器的端口参数
+//! （[`EnergyBlock::consumer_port_spec`](super::EnergyBlock::consumer_port_spec)）。中间那段纯逻辑是
+//! [`MachineTable::tick_with_grid`]，进出由调用方给，可以测。方块被拆时 Part 的
+//! `affect_neighbors_after_removal` 调 `hooks::forget_removed` 和 [`MachineTable::forget`]；区块卸载
+//! 只 [`MachineTable::forget`]（电网的账由胶水按区块写回）。
+//!
 //! # 状态放在哪
 //!
 //! - **进存档的状态**（余额、进度、是否在工作……）在方块实体的存档数据里，键名和 Java 版相同。
@@ -47,10 +59,13 @@ use mod_api::{
     SoundSource, Tag,
 };
 
+use crate::core::platform::energy::hooks;
 use crate::core::platform::nbt::{self, NbtKey};
 use crate::core::prefab::inventory::MachineItemHandler;
 use crate::core::prefab::inventory::consts::NBT_INVENTORY;
 use crate::core::prefab::inventory::item_port;
+use crate::core::runtime::energy::engine::EnergyAmount;
+use crate::core::runtime::energy::independent_si_energy::{Delta, PortSpec};
 use crate::core::runtime::upgrade::ProcessCost;
 use crate::ids;
 
@@ -60,7 +75,8 @@ use super::consts::{
 };
 use super::energy_block::EnergyKeys;
 use super::standard_machine::{
-    MachineKeys, StandardMachine, StandardMachineSpec, StandardWork, TickInput, TickOutput,
+    BufferRule, MachineKeys, StandardMachine, StandardMachineSpec, StandardWork, TickInput,
+    TickOutput,
 };
 
 /// 一种标准加工机：固定参数和机器专属的逻辑。Java: `AbstractStandardMachineBlockEntity` 的一个子类。
@@ -80,6 +96,12 @@ pub trait StandardMachineKind: Send + Sync + 'static {
     /// 现在这份输入一次操作的开销。Java: `processCost()`
     fn process_cost(&self, _host: &dyn Host, _items: &[Option<ItemStack>]) -> ProcessCost {
         self.spec().base_cost()
+    }
+
+    /// 能量缓冲怎么定；默认是基类的“基础容量 + 一个周期的耗电”。
+    /// Java: `getProcessingCapacity()`（打粉机等覆盖了它）
+    fn buffer_rule(&self) -> BufferRule {
+        BufferRule::Timing
     }
 
     /// 工作时每 40 tick 播一次的声音；默认没有。
@@ -127,6 +149,19 @@ impl<K: StandardMachineKind + ?Sized> StandardWork for HostWork<'_, K> {
     }
 }
 
+/// [`MachineTable::tick_with_grid`] 的结果。
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct GridTickOutput {
+    /// 要在世界里做的事（声音）。
+    pub output: TickOutput,
+    /// 要报给电网的端口参数（`hooks::publish`）。
+    pub port: Option<PortSpec>,
+    /// 要报给电网的余额。
+    pub balance: EnergyAmount,
+    /// 没能记进储能的进出（`hooks::record_loss`）。
+    pub unapplied: Delta,
+}
+
 /// 一种机器在所有已加载位置上的实例。每种机器的 Part 持有一张。
 #[derive(Default)]
 pub struct MachineTable {
@@ -155,7 +190,8 @@ impl MachineTable {
     }
 
     /// 这个位置的机器不在了（区块卸载、方块被拆）：丢掉表里的实例。
-    /// Java: 方块实体对象被回收。在 Part 的 `on_chunk_unloaded` 和 `pre_remove_side_effects` 里调用。
+    /// Java: 方块实体对象被回收。在 Part 的 `on_chunk_unloaded` 和 `affect_neighbors_after_removal`
+    /// （`pre_remove_side_effects` 拿不到维度）里调用。
     pub fn forget(&self, level: LevelRef, pos: [i32; 3]) {
         self.lock().remove(&(level, pos));
     }
@@ -170,9 +206,9 @@ impl MachineTable {
         self.lock().get(&(level, pos)).map(read)
     }
 
-    /// 一个服务器 tick，世界那边的读数由调用方给。返回要在世界里做的事（声音）。
-    ///
-    /// 什么都没变时把 `event.reply` 设成 `Unchanged`，并且整个过程不通过可变引用碰方块实体。
+    /// 一个服务器 tick，世界那边的读数由调用方给，没有电网的进出。返回要在世界里做的事（声音）。
+    /// 见 [`Self::tick_with_grid`]。
+    #[inline]
     pub fn tick_with<K: StandardMachineKind + ?Sized>(
         &self,
         kind: &K,
@@ -181,6 +217,24 @@ impl MachineTable {
         event: &mut BlockEntityTickEvent<'_>,
         input: TickInput,
     ) -> TickOutput {
+        self.tick_with_grid(kind, host, level, event, input, Delta::default())
+            .output
+    }
+
+    /// 一个服务器 tick，世界那边的读数和电网的进出（`hooks::take_delta` 的结果）由调用方给。
+    /// 顺序是“端点要守的规矩”的 1–3 步中间那段：存档数据赢 → 记进出 → 干活 → 算要报的端口参数和
+    /// 余额。报（`hooks::publish`）和记丢失由调用方做。
+    ///
+    /// 什么都没变时把 `event.reply` 设成 `Unchanged`，并且整个过程不通过可变引用碰方块实体。
+    pub fn tick_with_grid<K: StandardMachineKind + ?Sized>(
+        &self,
+        kind: &K,
+        host: &dyn Host,
+        level: LevelRef,
+        event: &mut BlockEntityTickEvent<'_>,
+        input: TickInput,
+        delta: Delta,
+    ) -> GridTickOutput {
         let mut machines = self.lock();
         let mut dirty = false;
         let machine = match machines.entry((level, event.pos)) {
@@ -195,11 +249,15 @@ impl MachineTable {
             Entry::Vacant(entry) => {
                 // 第一次见到这个位置：Java 的构造函数 + loadAdditional。
                 dirty |= migrate_inventory(kind, host, event);
-                let mut machine = StandardMachine::new(kind.spec());
+                let mut machine = StandardMachine::with_buffer(kind.spec(), kind.buffer_rule());
                 let _ = machine.load(&event.entity.nbt);
                 entry.insert(machine)
             }
         };
+
+        // 电网送来的电先记进储能，这个 tick 就能用。Java 的引擎在上一个 tick 结束时直接改储能。
+        // 记不进去（不该发生）的整个算作丢失。
+        let unapplied = machine.energy.apply_delta(delta).unwrap_or(delta);
 
         let (output, changed_items) = {
             let mut work = HostWork {
@@ -225,7 +283,12 @@ impl MachineTable {
         if !dirty {
             *event.reply = BlockEntityTickReply::Unchanged;
         }
-        output
+        GridTickOutput {
+            output,
+            port: machine.energy.consumer_port_spec(),
+            balance: machine.energy.balance(),
+            unapplied,
+        }
     }
 
     /// 一个服务器 tick：从 host 读世界时间和红石信号，跑 [`Self::tick_with`]，然后播声音。
@@ -239,13 +302,21 @@ impl MachineTable {
         let Some(level) = host.level(host.dimension()) else {
             return;
         };
+        let pos = event.pos;
         let input = TickInput {
             now: level.game_time(&*host).unwrap_or(0),
-            powered: level.has_neighbor_signal(&*host, event.pos),
+            powered: level.has_neighbor_signal(&*host, pos),
         };
-        let output = self.tick_with(kind, &*host, level, event, input);
+        // 端点要守的规矩：取进出 → 干活 → 报余额和端口参数。
+        let delta = hooks::take_delta(level, pos);
+        let result = self.tick_with_grid(kind, &*host, level, event, input, delta);
+        hooks::record_loss(result.unapplied);
+        if let Some(spec) = result.port {
+            hooks::publish(&*host, level, pos, spec, result.balance);
+        }
+        let output = result.output;
         // Java: `level.playSound(null, pos, …)`：在方块中心播。
-        let [x, y, z] = event.pos;
+        let [x, y, z] = pos;
         let center = [f64::from(x) + 0.5, f64::from(y) + 0.5, f64::from(z) + 0.5];
         if output.work_sound
             && let Some(sound) = kind.work_sound()

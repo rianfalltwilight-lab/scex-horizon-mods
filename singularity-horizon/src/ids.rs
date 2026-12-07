@@ -47,6 +47,10 @@ pub mod blocks {
     /// BatBox（LV 储电箱）。
     // Java: mio_icif_blocks.BAT_BOX `registerBlock("wiring/block_bat_box", …)`
     pub const BAT_BOX: &str = "mio_icif:wiring/block_bat_box";
+
+    /// 打粉机。
+    // Java: mio_icif_blocks.POWDER_ELC `registerBlock("producer/block_powder_elc", …)`
+    pub const POWDER_ELC: &str = "mio_icif:producer/block_powder_elc";
 }
 
 /// 方块实体类型。存档里方块实体的 `id` 是这些名字，改了旧存档的方块实体就读不回来。
@@ -60,6 +64,9 @@ pub mod block_entities {
 
     /// BatBox。Java: `BATBOX` `BLOCK_ENTITIES.register("batbox", …)`
     pub const BATBOX: &str = "mio_icif:batbox";
+
+    /// 打粉机。Java: `POWDER_ELC_ENTITY_TYPE` `BLOCK_ENTITIES.register("powder_elc", …)`
+    pub const POWDER_ELC: &str = "mio_icif:powder_elc";
 }
 
 /// 方块标签。
@@ -93,7 +100,11 @@ mod tests {
             "mio_icif:wire_isolation_lv"
         );
         assert_eq!(block_entities::BATBOX, "mio_icif:batbox");
+        assert_eq!(blocks::POWDER_ELC, "mio_icif:producer/block_powder_elc");
+        assert_eq!(block_entities::POWDER_ELC, "mio_icif:powder_elc");
         for id in [
+            blocks::POWDER_ELC,
+            block_entities::POWDER_ELC,
             blocks::TIN_CABLE,
             blocks::TIN_CABLE_1,
             blocks::BAT_BOX,

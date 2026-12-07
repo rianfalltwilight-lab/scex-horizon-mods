@@ -64,3 +64,21 @@ pub const FACING_VALUES: [&str; 6] = ["north", "east", "south", "west", "up", "d
 /// 面序号（`Direction.ordinal()`：下、上、北、南、西、东）→ 方块状态里的方向名。
 // Java: `Direction.getSerializedName()`
 pub const FACE_NAMES: [&str; 6] = ["down", "up", "north", "south", "west", "east"];
+
+// ---------------------------------------------------------------- 加工机
+
+/// 加工机方块的模板：同 BatBox，没有状态属性的金属方块（金属声）。
+pub const MACHINE_TEMPLATE: &str = "minecraft:iron_block";
+
+/// 打粉机的硬度和爆炸抗性。
+// Java: mio_icif_blocks.POWDER_ELC `.strength(3.0f, 3.0f)`（oracle：hardness 3.0、explosion_resistance 3.0）
+pub const POWDER_ELC_STRENGTH: f32 = 3.0;
+
+/// 水平朝向属性的取值，按 Java 的声明顺序（第一个是默认值 NORTH）。
+// Java: `HorizontalDirectionalBlock.FACING` =
+//       `DirectionProperty.create("facing", Direction.Plane.HORIZONTAL)`（北、东、南、西）
+pub const HORIZONTAL_FACING_VALUES: [&str; 4] = ["north", "east", "south", "west"];
+
+/// 运行灯属性。
+// Java: mio_icif_block_powder_elc.LIT `BooleanProperty.create("lit")`（默认 false）
+pub const LIT_PROPERTY: &str = "lit";

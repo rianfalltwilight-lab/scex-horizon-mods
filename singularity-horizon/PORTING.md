@@ -73,19 +73,19 @@
 | 机器物品栏规则、`ITEMS` 处理器、槽位布局 | 有 | 第二段 |
 | 能量方块的公共状态和存档格式 | 有 | 第三段 `EnergyBlock` |
 | 标准加工机的 tick 流程（无升级）、计时、存档 | 有 | 第三段 `StandardMachine`、`StandardProcessingTiming` |
-| 加工机接到 `BlockEntityPart` 的胶水、Java 物品栏迁移 | 有，没进过游戏 | 第三段 `MachineTable`、`StandardMachineKind`。`tick_with` 有测试；读世界时间 / 红石、播声音的 `tick` 只过了编译 |
+| 加工机接到 `BlockEntityPart` 的胶水、Java 物品栏迁移 | 有，没进过游戏 | 第三段 `MachineTable`、`StandardMachineKind`。`tick_with` / `tick_with_grid` 有测试；读世界时间 / 红石、对账、播声音的 `tick` 只过了编译。第一台真正注册的是打粉机（3.3） |
 | 电池物品（电量、FE、迁移） | 有，缺两个 hook | 第三段。堆叠上限和读档整理挂不上（见 API 缺口） |
 | 电网引擎的纯算法（增量拓扑和路由 `ConductorRegistry`、公平分配 `FairShareDistributor`、记账 `NetworkCells`、保护继电器、变压器档位、线损） | 有，没进过游戏 | 第四段。测试对照 Java；大网络的部件开销量过（见“电网引擎的纯算法部分”） |
 | 电网引擎本体的主干（`PlatformTopology` 改动队列、端点登记、tick 编排、窗口结算、端点对账接口） | 有，没进过游戏 | 第五段。纯 Rust，测试对照 Java；源 → 导线 → 汇在测试里送得通。拓扑不变时一个 tick 不分配（第六段，有测试）；**耗时没量过** |
 | 引擎接到 Horizon 的胶水（`lib.rs` 的 12 个 hook、`GridWorld` 的 Horizon 实现、方块登记表、缺口 13 的写回、端点对账的入口 `hooks::take_delta / publish / forget / changed`） | 有，没进过游戏 | 第六段。逻辑有测试；调 Horizon 的那几十行只过了编译（“进游戏待验证清单”）。登记表是空的时胶水什么都不做 |
-| 端点接上胶水（方块实体 tick 里的对账那几行、往登记表登记方块、线缆的面掩码） | 储能和线缆有，没进过游戏；加工机没有 | 3.1 第一步。BatBox 每 tick 按“端点要守的规矩”对账（`blockentity/batbox.rs`，逻辑在 `core/prefab/blockentity/energy_storage.rs`，有测试）；锡线、绝缘锡线、BatBox 登记进电网（`registry/mod.rs`）；线缆的面掩码（颜色 + 挡住的方向）接进 `platform/energy/world.rs` 的观察，有测试。**`MachineTable` 没改**（第五步没做）：加工机还收不到电网的电 |
+| 端点接上胶水（方块实体 tick 里的对账那几行、往登记表登记方块、线缆的面掩码） | 有，没进过游戏 | 3.1 第一步。BatBox 每 tick 按“端点要守的规矩”对账（`blockentity/batbox.rs`，逻辑在 `core/prefab/blockentity/energy_storage.rs`，有测试）；锡线、绝缘锡线、BatBox 登记进电网（`registry/mod.rs`）；线缆的面掩码（颜色 + 挡住的方向）接进 `platform/energy/world.rs` 的观察，有测试。加工机（3.3 打粉机）：`MachineTable::tick` 取 `take_delta` 记进储能（记不进的 `record_loss`）→ 干活 → `publish` 用电器的端口参数（`EnergyBlock::consumer_port_spec`：六面输入、包 = 等级额定电压、不是储能）；纯逻辑 `tick_with_grid` 有测试；被拆时 `forget_removed` + `MachineTable::forget`。打粉机登记成端点 |
 | 变压器、特殊导线（方块实体那一半） | 有，没进过游戏，没注册 | 第七段。逻辑有测试；Part 只过了编译。3.1 要做的是它们的方块（外形、朝向、检测线的红石输出、界面、扳手）和注册 |
 | 燃料发电的整数记账（`ConsumableGeneration`）、`BoundedUnits` | 有 | 第八段收尾。纯函数，测试按 Java 源码手算。3.1 的燃料发电机要的 `StoredFuelGeneration` 还没搬，它用这两个 |
 | 过压效果（熔线、剥绝缘、电击、受电端爆炸） | 有，没进过游戏 | 第八段。引擎一半和世界一半的逻辑有测试；`effect_host.rs`（真正调 Horizon 的那层）只过了编译 |
 | **外来 FE** | **没有** | `EnergyCompatibility` 没搬 |
 | 对外能量端口的状态读写（`EnergyPortAccess` 的实现）和注册 | 储能方块有，只过了编译 | 3.1 第一步 `core/prefab/blockentity/storage_port.rs`：读写存档数据的 `energy` / `scex_energy_fraction` / FE 额度，服务器 tick 计数借胶水的（`hooks::server_ticks`）。BatBox 注册了 EU + FE。FE 额度账本（`FeLedger`）放在内存表里，**不进事务**（见“3.1 第一步”的偏差 1）。加工机的端口没做 |
-| 方块、方块实体类型、物品的注册（`BlocksEvent`、`block_entity_type`、`block_container`） | 有样板（3 种方块），没进过游戏 | 3.1 第一步，写法见“方块注册的写法”。物品用声明的 `item: true`（默认）；`block_container` 没用到 |
-| 配方类型和查找 | 没有 | 3.3 第一步。157 个配方还在等 `ingredient` hook 原型（1.1 遗留） |
+| 方块、方块实体类型、物品的注册（`BlocksEvent`、`block_entity_type`、`block_container`） | 有样板（4 种方块），没进过游戏 | 3.1 第一步，写法见“方块注册的写法”。物品用声明的 `item: true`（默认）；`block_container` 第一次用在打粉机（3.3） |
+| 配方类型和查找 | 打粉配方有，没进过游戏 | 3.3 第一台（`src/recipe/powder.rs`）：`tags_updated`（`ServerDataLoad`）时用 `recipes_of_type` 读原样 JSON，配料（1.21.1 写法先换成新写法）和产物交给游戏解析，按物品建索引，tick 里一次哈希查找。别的 20 种机器配方没读。157 个原版类型配方还在等 `ingredient` hook 原型（1.1 遗留） |
 | 升级（`MachineUpgradeStats`、升级物品）、电池槽放电（`MachineItemDischarging`）、`isBattery` 的三个判断 | 没有 | 机器能跑，但没有超频、不能用电池槽供电 |
 | 菜单、数据槽、屏幕 | 没有 | 3.4 |
 | 发电机、储能方块、导线的基类 | 储能、导线有（不全）；发电机没有 | 3.1 第一步：`EnergyStorageBlock`（电网对账、红石模式 0/5/6/7 的输出开关、存档；电池组、充放电槽、红石输出信号没搬）、`WireState`（颜色、挡住的方向、伪装 id 的读写；不 tick）。`AbstractGeneratorBlockEntity` 在 3.2 |
@@ -97,10 +97,10 @@
 
 顺序说明（0.2，依据 `docs/dependencies.md` 3.4、5.4–5.7）：`registry`、`block`、`blockentity`、`menu`、`item`、`network` 互相成环，不按 Java 包移植，按功能纵切（一台机器的方块、方块实体、菜单、屏幕、专用网络包一起做）。执行顺序 **3.1 → 3.4 → 3.2 → 3.3**。第一个可玩闭环：燃料发电机 → 锡线 → BatBox → 打粉机（带 GUI）。
 
-- 🟨 **3.1** 第一步做了（2026-12-05，代码，没进过游戏）：锡线、绝缘锡线、BatBox 的方块声明、方块实体类型、Part、电网登记，BatBox 的对账和 EU / FE 端口，线缆面掩码接进引擎。见下面“3.1 第一步：锡线和 BatBox”和“方块注册的写法”。剩下：燃料发电机（3.1 第二步）、`MachineTable` 的对账、变压器和特殊导线的方块、别的线缆和储能箱。原来的说明：`common/energy`：线缆、电池、变压器、线损（发行版默认 proportional；Java GameTest 由 `build.gradle` 固定成 lossless，对照 GameTest 数字的 Rust 测试要显式选 `LineLoss::Lossless`，见下面“线损默认值”）。线缆的绝缘吸收值走 `core/api/energy/CableInsulation`（20 行，还没搬），不是直接读 `CableTier` 的字段。`common/energy` 包里的物理公式是纯函数，可以提前做；`ChunkLoaderPolicy`、`OwnedChunkTickets`、`PowerDiagnosis`、`ElectricMotorKinetics` 引用具体方块实体，随对应机器做。
+- 🟨 **3.1** 第一步做了（2026-12-05，代码，没进过游戏）：锡线、绝缘锡线、BatBox 的方块声明、方块实体类型、Part、电网登记，BatBox 的对账和 EU / FE 端口，线缆面掩码接进引擎。见下面“3.1 第一步：锡线和 BatBox”和“方块注册的写法”。剩下：燃料发电机（3.1 第二步）、变压器和特殊导线的方块、别的线缆和储能箱。（`MachineTable` 的对账随打粉机做了，见“3.3 第一台：打粉机”。）原来的说明：`common/energy`：线缆、电池、变压器、线损（发行版默认 proportional；Java GameTest 由 `build.gradle` 固定成 lossless，对照 GameTest 数字的 Rust 测试要显式选 `LineLoss::Lossless`，见下面“线损默认值”）。线缆的绝缘吸收值走 `core/api/energy/CableInsulation`（20 行，还没搬），不是直接读 `CableTier` 的字段。`common/energy` 包里的物理公式是纯函数，可以提前做；`ChunkLoaderPolicy`、`OwnedChunkTickets`、`PowerDiagnosis`、`ElectricMotorKinetics` 引用具体方块实体，随对应机器做。
 - ⬜ **3.4** `common/menu`（约 1.8 万行）：菜单、槽位、同步数据。（从 3.3 之后提前。）先做 `menu/base`、`menu/slot`、`MergedSlots` 和客户端 GUI 基础绘制库（从阶段 5 提前；机器屏幕引用 `client/suit/FcsDraw`）；每台机器的菜单和屏幕跟机器一起做。
 - ⬜ **3.2** 发电机。先燃料发电机、太阳能；热能、动能（`core/runtime/heat|kinetic`、`huentity`、`kuentity`）放在 3.3 第一批机器之后。
-- ⬜ **3.3** `common/machine` + `common/processing` + `common/recipe`：加工机器和配方（每台机器一个对照测试）。顺序：配方类型（`recipe` 不引用方块）→ `processing` 基础部分（`ProcessStatus`、`Comminution`、`Pressing`、`SiMaterials`）+ `machine` 的状态包 → 打粉机、电炉、提取机、压缩机 → 其余机器。`machine` 的 `Miner*` 随矿机做；`processing` 的 UU 部分（`Uu*`、`scanner/*`、`Replication*`）移到阶段 4。阶段 3 的机器会用到三个小件，需要时先做：`advancement` 的 `SiAdvancements.grant`（机器方块基类调用）、`area`（12 个方块实体实现 `WorkAreaProvider`）、`tuning`（矿机、传送机）。
+- 🟨 **3.3** 第一台做了（2026-12-05，代码，没进过游戏）：打粉机（方块、方块实体、槽位、打粉配方表、`SiMaterials` 的功指数、`Comminution` 的能量、电网对账），没有界面。见下面“3.3 第一台：打粉机”。剩下：`ProcessStatus`、`Pressing`、`machine` 的状态包、电炉、提取机、压缩机和其余机器，打粉机的界面（3.4）、电池槽、升级。原来的说明：`common/machine` + `common/processing` + `common/recipe`：加工机器和配方（每台机器一个对照测试）。顺序：配方类型（`recipe` 不引用方块）→ `processing` 基础部分（`ProcessStatus`、`Comminution`、`Pressing`、`SiMaterials`）+ `machine` 的状态包 → 打粉机、电炉、提取机、压缩机 → 其余机器。`machine` 的 `Miner*` 随矿机做；`processing` 的 UU 部分（`Uu*`、`scanner/*`、`Replication*`）移到阶段 4。阶段 3 的机器会用到三个小件，需要时先做：`advancement` 的 `SiAdvancements.grant`（机器方块基类调用）、`area`（12 个方块实体实现 `WorkAreaProvider`）、`tuning`（矿机、传送机）。
 
 ## 阶段 4：进阶系统
 
@@ -650,6 +650,29 @@ Java 版的事实（读源码确认）：
 
 没改 `assets/`、`data/`。
 
+### 3.3 第一台：打粉机（2026-12-05，Claude Code 子代理）
+
+代码做完、没进过游戏、没有界面。游戏里第一台用代码注册的加工机：方块 `mio_icif:producer/block_powder_elc`、方块实体类型 `mio_icif:powder_elc`（和 Java 逐字相同），登记进电网当端点，从电网取电。进游戏走下面清单第 44 条起。
+
+做了什么：
+- **加工机的电网对账**（`core/prefab/blockentity/machine_part.rs`）：`MachineTable::tick` 按“端点要守的规矩”：`take_delta` → `tick_with_grid`（存档数据赢 → 进出记进储能，同一个 tick 就能用 → 标准加工机的状态机 → 变了才写回）→ `record_loss`（记不进的）→ `publish`（`EnergyBlock::consumer_port_spec`：六面输入、不输出，远程断开时都是 0；包 = 等级额定电压 × 1、可以不满包；受电端包上限同额定电压；容量 = 加工容量；额定输入 = 储能的输入速率；不是储能。Java `IndependentSiEnergy.ports()` 对一台普通加工机算出来的那一行）。被拆时 Part 的 `affect_neighbors_after_removal` 调 `forget_removed` + `MachineTable::forget`；区块卸载只 `forget`。`StandardMachine` 加了 `BufferRule`（`Timing` = 基类的“容量 + 一个周期”，`MaxOperation(e)` = 容量 + e，打粉机的 `getProcessingCapacity`）。
+- **`processing/`**（Java `common/processing`）：`comminution.rs`（`Comminution.energy` / `maceratorCost`：能量 = max(1, round(600/12.7 × 功指数 × 个数 × 效率))，配方写了 `processingtime` 的按时间）、`si_materials.rs`（`SiMaterials`：服务器 reload 监听器读 `data/*/si_materials/*.json`，标签就绪时展开成“物品 → 功指数”的表；物品条目优先，标签条目后加载的赢；没有条目是 12.7）。
+- **`recipe/`**（Java `common/recipe`）：`powder.rs` 读 `mio_icif:powder`：字段（`count` 默认 1、`processingtime` 默认 −1、`energypertick` 默认 10、`group` 必须是字符串），配料和产物交给游戏解析，按物品建索引（认不出全部物品的配料每次问游戏），按文件顺序取第一个“认这种物品、个数够”的配方。`lib.rs` 的 `tags_updated`（`ServerDataLoad`）重建材料表和配方表，`server_about_to_start` / `server_stopped` 清空。
+- **打粉机**（`block/powder_elc.rs`、`blockentity/powder_elc.rs`）：方块声明按 oracle（硬度 / 抗爆 3.0、要工具、地图颜色 6、`facing` 四个水平方向 + `lit`），放下时正面对着玩家（`Direction.fromYRot` 的反方向）。参数 600 EU / 32 EU/t 输入 / LV / 基础 300 tick × 2 EU/t，缓冲 600 + 1200 = 1800 EU。能不能干 = 有配方并且输出槽放得下（同一种物品、加上去不超过堆叠上限）；干完 = 输出放一份产物、输入扣配方的个数；开销 = 按输入的功指数（没输入是 300 tick × 2 EU/t）。
+- **槽位**：7 个（输入 0、电池 1、输出 2、升级 3–6），`block_container` 声明（每个面露 0、1、2，漏斗只放 0、只取 2；被拆时 Horizon 掉出槽里的东西），`register_machine_items` 把按槽位规则判断的 `ITEMS` 处理器排在游戏的前面：输入槽只收有打粉配方的物品（个数按 64 问，Java `RecipeProbe`），只能从输出槽取。
+
+**和 Java 不一样 / 没做的（偏差）**：
+1. **配方查找换成全服一张索引**：Java 每台机器一个 `RecipeLookupCache`（没找到的结果记 20 tick）+ `RecipeProbe`；这里数据加载时建一张“物品 → 配方”的表，结果和 Java 的线性扫描相同，`/reload` 后立刻生效。
+2. **配料的写法要转换**：本模组的 134 个打粉配方都是 1.21.1 的 `{"item": …}` / `{"tag": …}`（或它们的列表），Horizon 的 `Host::recipe_ingredient` 只认 `"物品"` / `"#标签"` / 字符串列表，对象形式答 `None`（读了 horizon `native_hooks/base.rs` 的实现）。`powder::ingredient_text` 读之前换成新写法；NeoForge 的自定义配料（`{"type": …}`）不认，这个配方跳过（打到标准错误）。别的配方类型以后也要这样转。
+3. `SiMaterials` 在标签就绪时把全部条目展开（Java 第一次查某种物品时才算，按物品缓存），结果相同；没搬未知键的警告、发给客户端的同步（界面 / JEI 显示用）。
+4. **没搬**：界面（3.4；右键不开任何东西）、电池槽放电（槽位在，规则不收任何东西）、升级件（槽位在，不收；所以没有超频、并行操作、变压升级，缓冲固定 1800）、运行灯 `lit`（属性声明了，值一直是 false：Java 的 `syncLit` 在方块实体 tick 之后改方块状态，方块实体 tick 里能不能改自己的方块状态没查）、比较器输出、对外的 EU / FE capability（Java 的加工机可以被别的模组的线缆充电；这里只从本模组的电网取电）、`processStatus` / `workIndexTenths`（界面用）、进度条以外发给客户端的配方产物。
+5. 机器声音：工作声没有（基类就没有，见 `StandardMachineKind::work_sound`），完成提示音的音高用范围的中点（第三段就是这样）。
+6. 方块实体 tick 每次干活前查一次配方（`can_work`、`process_cost`、`finish_operation` 各查一次，都是一次哈希查找），不像 Java 那样把 `currentRecipe` 留在对象里。
+
+测试（新增 26 个，期望值来源写在每条测试的注释里）：功指数和能量（`mio_icif_powder_elc.processCost` 注释里的铁矿 600 EU / 300 tick、玻璃 146、沙砾 1191，`comminution.json`）、材料表的解析和优先级、配方字段默认值和查找顺序、1.21.1 配料写法的转换、打粉机的槽位、输出放不放得下、放产物扣输入（骨头 → 4 个骨粉）、缓冲 1800、加工机对账（同一个 tick 能用、满了的部分退回、端口参数、远程断开、`MaxOperation` 的容量）、方块声明（oracle）、放置朝向、容器表、电网登记。**只过了编译**：`blockentity/powder_elc.rs` 的 Part、`MachineTable::tick`（`take_delta` / `publish`）、`si_materials::resolve` 和 reload 监听器、`powder::publish`（FakeHost 没有配方表、标签和配料解析）。
+
+没改 `assets/`、`data/`（方块状态文件本来就是 `facing` + `lit`）。
+
 ### 方块注册的写法
 
 以后每种方块照这个做（样板是 `src/registry/mod.rs`）：
@@ -657,7 +680,8 @@ Java 版的事实（读源码确认）：
 2. **方块实体类型**：`r.block_entity_type(类型 id).blocks(&[方块 id]).build()`。**类型 id 和 Java 的 `BLOCK_ENTITIES.register` 逐字相同**，写在 `ids::block_entities`，旧存档靠它认。
 3. **Part**：`src/blockentity/<方块>.rs` 一个类型同时实现 `BlockPart`（放置、形状更新、移除）和 `BlockEntityPart`（初始数据、tick、发给客户端的标签、区块卸载），都加 `#[mod_api::horizon_part]`；`r.block_entity_part(&类型, Part)`。逻辑放 `core/prefab/...` 的纯函数里测，Part 只做读写。
 4. **能量**：有对外端口的注册 capability（储能用 `storage_port::register_storage_ports`）；要进电网的用 `hooks::register_node(方块 id, NodeProfile)` 登记（`register` hook 里、第一个服务器启动之前）。端点的方块实体 tick 守“端点要守的规矩”。
-5. 注册错误用 `registry::report` 打出来，不 panic。
+5. **物品栏**（有槽位的机器）：`r.block_container(&r.block_key(方块 id), ModContainer)` 声明槽数、每个面露哪些槽、漏斗能放 / 取的槽（被拆时掉出、比较器也靠它），再 `item_port::register_machine_items(r, &类型, 槽位规则, 规则)` 把按 `SlotItemRules` 判断的 `ITEMS` 处理器排在游戏的前面。样板是打粉机。
+6. 注册错误用 `registry::report` 打出来，不 panic。
 
 ## 进游戏待验证清单
 
@@ -716,6 +740,16 @@ Java 版的事实（读源码确认）：
 42. 被中止的 capability 模拟调用（`simulate`）让 `merge_data` 的写回滚掉，存档数据不变。
 43. 从 1.21.1 旧存档读 BatBox：`energy`、`RedstoneMode` 读得出；Java 存的 `Items`（充电槽的 compound）在 Horizon 读档时会不会报错、被清掉或者被当成 Horizon 的物品槽（见“3.1 第一步”的发现）。线缆的 `CableColor`、`BlockedDirections` 也读得出。
 
+打粉机（3.3 第一台；`blockentity/powder_elc.rs`、`MachineTable::tick`、`si_materials::resolve`、`powder::publish` 只过了编译）：
+44. 方块 `mio_icif:producer/block_powder_elc`、方块实体类型 `mio_icif:powder_elc` 能注册，创造物品栏里有打粉机；标准错误里没有 `[mio_icif] 注册失败`、`打粉配方 … 跳过`（134 个都要读进来；有跳过的话看原因，尤其是 `unreadable ingredient`：标签不存在、或者配料转换后游戏仍不认）和 `[Materials]`。
+45. 放下时正面对着玩家（四个水平方向），模型是没亮灯的那个（`lit=false`）。生存模式拆掉掉打粉机，槽里的东西掉出来。
+46. 摆“BatBox → 锡线 → 打粉机”：打粉机每 tick 最多收 32 EU（经过锡线少一点），存档数据的 `energy` 涨到 1800 为止；BatBox 那边按收到的扣。拆掉打粉机后 BatBox 不再出电。
+47. 输入槽放 1 根骨头（`/item replace block … container.0` 或漏斗）：300 tick 后输出槽出 4 个骨粉，用掉 600 EU（2 EU/t），`progress` 每 tick 写回存档数据；放 2 根连着做两次。完成时有提示音。
+48. 功指数：铁矿（`c:ores/iron`，12.7）→ 2 个 `mio_icif:resource/item_iron_ore_crushed`，600 EU / 300 tick；沙砾 → 沙子，1191 EU / 596 tick（要 `c:gravels` 标签里有沙砾；没有的话是默认的 600 EU，记下来）；圆石（`c:cobblestones`，14.4）→ 沙砾，680 EU / 340 tick。一次 8 根草的配方：草不够 8 根不开工，够了吃 8 根出 1 个 `item_biochaff`，4800 EU。
+49. 漏斗 / 别的模组的管道：只往输入槽放得进有打粉配方的物品（骨头能进，泥土不能），电池槽和升级槽什么都放不进，只能从输出槽抽出来。输出槽满了（64 骨粉）或者是别的物品时机器停下。
+50. `/reload` 之后配方表和材料表重建（改一个数据包里的 `si_materials` 条目或打粉配方，不重启就生效）；关服再开同一个世界不残留上一次的表。
+51. 红石信号让打粉机暂停（Java `canWorkRedstone`，默认模式）；能源管理终端没搬，远程断开只能用 `/data merge` 写 `remote_disabled` 看端口变 0。
+
 ### 2026-12-05 进游戏结果（第 35–43 条）
 
 第一次进游戏时 Horizon 因为 `unregistered recipe serializer mio_icif:blast_furnace` 整个崩溃，用 `src/registry/recipe_types.rs` 把 21 种本模组配方类型登记成原样类型后修好（见交接记录）。之后由 agent 用 `horizon-ctl` 控制一个离屏游戏自动测（`horizon-launcher play --world mio_autotest --arg --control --arg --offscreen`，再用 `horizon-ctl command / block / place / break / wait / screenshot`），用户只确认了第 35 条。
@@ -735,6 +769,21 @@ Java 版的事实（读源码确认）：
 - BatBox 的两个合成配方加载失败：`ingredient kind mio_icif:electric is not registered by any mod`（自定义配料，3.3 的事）。
 - `mio_icif:rubber_tree_placed: invalid world generation field: exclusive state or provider`（世界生成，以后看）。
 - 配方日志里还有 `#mio_icif:cables` 没有可放的物品、`c:dusts/coal` 标签解析不了、`mio_icif:fuel_rod_durability` 组件没注册，都要等对应的方块、物品做完再看。
+
+### 2026-12-05 进游戏结果（第 44–51 条，打粉机）
+
+用 `tools/ingame/macerator.sh` 自动测（离屏游戏 + `horizon-ctl`，见 `tools/ingame/README.md`），19 项全过；`tools/ingame/energy.sh` 同时重跑，20 项全过。
+
+- 44 ✅ 方块和方块实体能注册，日志里没有 `打粉配方 … 跳过`、`注册失败`。
+- 45 ⏸ 玩家放下的朝向、生存拆掉的掉落没测（`/setblock` 放的是默认 `facing=north,lit=false`）。
+- 46 ✅ “BatBox → 3 格锡线 → 打粉机”：100 tick 内充到 1800 EU 停住；拆掉打粉机后 BatBox 不再出电。
+- 47 ✅ 3 根骨头：302 tick 后输入剩 2 根、输出 4 个骨粉，工作中一直从电网补电（余额 1798）。拆断一格线后电用完就停工，停工时进度不动。提示音没听（离屏）。
+- 48 ✅ **第一次测时沙砾、圆石都是默认的 300 tick**：`c:gravels`、`c:cobblestones` 这类标签在 Java 里由 NeoForge 提供，Horizon 没有，所以是空的。从 NeoForge 21.1.218 的 jar 里把本模组数据引用了、却没有定义的 10 个 `c:` 物品标签连同它们引用的标签（共 18 个文件：`barrels`、`chests`、`cobblestones`、`gems/quartz`、`gravels`、`netherracks`、`ores/coal`、`ores/diamond`、`ores/quartz`、`ores_in_ground/deepslate` 和它们的子标签）原样拷进 `data/c/tags/item/`（已有的文件不动）。之后铁矿 300、沙砾 596、圆石 340、骨头 300、8 根草 2400 tick，都和 Java 公式一致；泥土没有配方，不开工。
+- 49 ⏸ 漏斗 / 管道的槽位规则没测。
+- 50 ⏸ `/reload` 没测。
+- 51 ⏸ 红石暂停没测。
+
+顺带看到的：3 个工作台配方（`shaped_232_carbon_fibre`、两个火药配方）的配料写成 1.21.1 的“对象列表”（`[{"tag":"c:dusts/coal"},{"tag":"c:dusts/charcoal"}]`），Horizon 26.3 不认，加载失败（日志 `invalid ingredient`）。标签本身是有的，是 1.1 升级格式时漏掉的写法，要改成 26.3 的写法（`["#c:dusts/coal","#c:dusts/charcoal"]`），还没改。
 
 ## 交接记录
 
@@ -816,3 +865,11 @@ Java 版的事实（读源码确认）：
   - 下一步：进游戏走清单第 35–43 条（连同 1–34 条里能顺带验证的），需要用户在场；然后 `MachineTable` 的对账（提取机或打粉机），再 3.1 第二步燃料发电机（先搬 `StoredFuelGeneration`）。
 - 2026-12-05（Claude Code）：第一次进游戏。① 修启动崩溃：Horizon 读到没登记的配方序列化器会整个崩溃，新增 `src/registry/recipe_types.rs`（21 种本模组配方类型登记成原样类型，`register_recipe_type` + `register_raw_recipe_serializer`）和测试 `every_mod_recipe_type_in_data_is_registered`；充电合成等 5 种工作台配方能加载但做不出，等 3.3。② 用 `horizon-ctl` 控制离屏游戏自动走清单第 35–43 条，结果见“2026-12-05 进游戏结果”：35–39、41 通过，43 用 `/data merge` 模拟通过，40、42 缺别的模组没测。Horizon 有 `register_game_tests` 钩子（对应 NeoForge 的 `RegisterGameTestsEvent`）和 `/test`，但测试函数每次尝试只调一次、没有按 tick 排序断言的工具，所以这次没用它。
   - 下一步：`MachineTable` 的对账（提取机或打粉机），再 3.1 第二步。以后进游戏的检查可以照这次的办法写成 `horizon-ctl script` 脚本反复跑。
+- 2026-12-05（Claude Code 子代理，3.3 第一台：打粉机）：加工机的电网对账 + `Comminution` / `SiMaterials` + 打粉配方表 + 打粉机的方块、方块实体、槽位、注册。3.3 标 🟨。没提交，没改 `assets/`、`data/`，没改 Java 和 horizon 仓库，没构建游戏。`cargo fmt`、`cargo clippy --all-targets`（无警告）、`cargo test`（473 个通过 + 1 个 `#[ignore]`；新增 26 个）、`cargo horizon-mod check` 都通过。
+  - 新增：`src/processing/`（`mod.rs`、`consts.rs`、`comminution.rs`、`si_materials.rs` + `si_materials/tests.rs`）、`src/recipe/`（`mod.rs`、`consts.rs`、`powder.rs` + `powder/tests.rs`）、`src/block/powder_elc.rs`、`src/blockentity/powder_elc.rs` + `powder_elc/tests.rs`。修改：`src/core/prefab/blockentity/` 的 `energy_block.rs`（`apply_delta`、`consumer_port_spec`、`balance`）、`energy_storage.rs`（改用前两个）、`standard_machine.rs`（`BufferRule`）、`machine_part.rs`（`tick_with_grid`、`GridTickOutput`、`tick` 里的对账）+ `machine_part/tests.rs`、`mod.rs`；`src/block/`、`src/blockentity/` 的 `mod.rs` 和 `consts.rs`；`src/ids.rs`；`src/registry/mod.rs`（打粉机的声明、容器、类型、Part、物品 capability、电网登记）+ `tests.rs`；`src/lib.rs`（`processing`、`recipe` 模块，`add_server_reload_listeners`、`tags_updated` 两个 hook，启动 / 关服清表）；本文件。
+  - **发现**：Horizon 的 `Host::recipe_ingredient` 不认 1.21.1 的对象写法（`{"item": …}` 直接答 `None`），本模组的配方全是这种写法。打粉配方读之前先转换（偏差 2）；以后读别的配方类型要用同一个转换。
+  - **没做的**：界面、电池槽、升级、运行灯 `lit`、比较器输出、打粉机对外的 EU / FE capability（偏差 4）。
+  - 进游戏待验证清单新增第 44–51 条。
+  - 下一步：进游戏走清单第 44–51 条；然后 3.4 菜单（打粉机的界面）或 3.1 第二步燃料发电机。
+- 2026-12-05（Claude Code）：审查子代理的打粉机（测试 473 个通过、clippy 0、fmt、check 通过），进游戏测。补了 18 个 NeoForge 的 `c:` 物品标签（Horizon 没有 NeoForge 的通用标签，沙砾、圆石的功指数原来读不到）。新增 `tools/ingame/`（`lib.sh`、`energy.sh`、`macerator.sh`、`README.md`）：用 `horizon-ctl` 驱动离屏游戏的回归测试，两个脚本共 39 项全过。结果见“2026-12-05 进游戏结果（第 44–51 条，打粉机）”。
+  - 下一步：燃料发电机（3.1 第二步），然后 3.4 菜单和 GUI 基础库。顺手可做：3 个工作台配方的配料改成 26.3 写法；第 45、49–51 条补进 `macerator.sh`。

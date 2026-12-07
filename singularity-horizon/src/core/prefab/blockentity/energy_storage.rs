@@ -185,14 +185,9 @@ impl EnergyStorageBlock {
 
     /// 把电网的进出记进储能。返回没记进去的部分：进账超出空间（不该发生：电网按报上的空间送电）、
     /// 出账超过余额（两次对账之间别的代码把余额改小了）。Java 的引擎直接改储能，没有这一步。
+    #[inline]
     pub fn apply_delta(&mut self, delta: Delta) -> Result<Delta, EuStorageError> {
-        let storage = &mut self.energy.storage;
-        let credited = storage.generate_energy_exact(delta.credit, false)?;
-        let debited = storage.consume_energy_exact(delta.debit, false)?;
-        Ok(Delta {
-            credit: delta.credit.try_sub(credited)?,
-            debit: delta.debit.try_sub(debited)?,
-        })
+        self.energy.apply_delta(delta)
     }
 
     /// 输出面（面序号）。Java: `getOutputSide()`：`FACING`，没有就北。
@@ -278,7 +273,7 @@ impl EnergyStorageBlock {
     /// 向电网报的余额。
     #[inline]
     pub const fn balance(&self) -> EnergyAmount {
-        self.energy.storage.exact_amount()
+        self.energy.balance()
     }
 
     // ------------------------------------------------------------ 存档

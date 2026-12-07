@@ -5,6 +5,7 @@ use mod_api::testing::FakeHost;
 use mod_api::{Identifier, ItemKey, ModBlockEntity, ModBlockEntityView};
 
 use super::*;
+use crate::core::api::energy::energy_packet_policy::EnergyPacketPolicy;
 use crate::core::api::energy::storage::CableTier;
 use crate::core::prefab::inventory::SlotLayout;
 
@@ -115,6 +116,29 @@ impl World {
         let answered = *event.reply;
         event.entity.__finish_tick_listener(answered);
         (output, answered == BlockEntityTickReply::Changed)
+    }
+
+    /// 带着电网的进出跑一个 tick（[`MachineTable::tick_with_grid`]）。
+    fn tick_grid(&mut self, now: i64, delta: Delta) -> GridTickOutput {
+        let level = self.host.level.level();
+        let mut reply = BlockEntityTickReply::Changed;
+        let mut entity = ModBlockEntityView::new(&mut self.entity);
+        entity.__begin_tick_listener();
+        let mut event = BlockEntityTickEvent {
+            reply: &mut reply,
+            pos: POS,
+            entity,
+        };
+        let input = TickInput {
+            now,
+            powered: false,
+        };
+        let result = self
+            .table
+            .tick_with_grid(&self.kind, &self.host, level, &mut event, input, delta);
+        let answered = *event.reply;
+        event.entity.__finish_tick_listener(answered);
+        result
     }
 
     /// Java 版存档里的物品栏：20 个圆石、7 个沙砾。
@@ -347,4 +371,96 @@ fn the_update_tag_is_a_subset_of_the_saved_data() {
     let tag = update_tag(&standalone, &world.entity.nbt);
     assert!(!tag.contains_key(&"scex_energy_fraction".into()));
     assert_eq!(tag.len(), 7);
+}
+
+fn credit(eu: i64) -> Delta {
+    Delta {
+        credit: EnergyAmount::of(eu).unwrap(),
+        debit: EnergyAmount::ZERO,
+    }
+}
+
+// 端点要守的规矩：电网送来的电在这个 tick 开始时记进储能，同一个 tick 就能用；报的余额是干完活
+//   之后的。Java: 引擎在上一个 tick 结束时直接 `generateEnergy`，机器下一个 tick 看到的就是它。
+#[test]
+fn grid_credit_is_usable_in_the_same_tick() {
+    let mut world = World::new();
+    world.entity.items[0] = Some(world.stack(world.kind.cobblestone, 1));
+    let result = world.tick_grid(1, credit(32));
+    assert_eq!(result.unapplied, Delta::default());
+    assert_eq!(result.balance, EnergyAmount::of(30).unwrap());
+    assert_eq!(world.saved_long("energy"), Some(30));
+    assert_eq!(world.saved_long("is_working"), Some(1));
+}
+
+// 储能满了记不进的部分原样还给调用方（`hooks::record_loss`）：缓冲 600 + 一个周期 10 = 610 EU。
+#[test]
+fn credit_past_the_buffer_comes_back_unapplied() {
+    let mut world = World::new();
+    let result = world.tick_grid(1, credit(700));
+    assert_eq!(result.unapplied, credit(90));
+    assert_eq!(result.balance, EnergyAmount::of(610).unwrap());
+}
+
+// Java: IndependentSiEnergy.ports() 对一台 LV 加工机：六面输入（63）、不输出、包 32 EU（LV 额定）、
+//   1 个包、可以部分接收，受电端上限 32，容量 = 加工容量，额定输入 32，不是储能；被远程断开时两个面
+//   掩码都是 0。
+#[test]
+fn a_machine_publishes_a_consumer_port() {
+    let mut world = World::new();
+    let port = world.tick_grid(1, Delta::default()).port.unwrap();
+    assert_eq!((port.inputs, port.outputs), (63, 0));
+    assert_eq!(port.policy, EnergyPacketPolicy::new(32, 1, true).unwrap());
+    assert_eq!(port.packet_limit, 32);
+    assert_eq!((port.capacity, port.max_receive), (610, 32));
+    assert!(!port.storage && !port.dispatchable && !port.overload_free);
+    assert_eq!(port.routing, 0);
+
+    world
+        .entity
+        .nbt
+        .insert("remote_disabled".into(), Tag::Byte(1));
+    let port = world.tick_grid(2, Delta::default()).port.unwrap();
+    assert_eq!((port.inputs, port.outputs), (0, 0));
+}
+
+// Java: mio_icif_powder_elc.getProcessingCapacity = baseCapacity + MAX_OPERATION_ENERGY（不按周期算）。
+#[test]
+fn a_max_operation_buffer_is_capacity_plus_the_operation() {
+    struct Big(Crusher);
+    impl StandardMachineKind for Big {
+        fn spec(&self) -> StandardMachineSpec {
+            self.0.spec()
+        }
+        fn item_handler(&self) -> &MachineItemHandler {
+            &self.0.handler
+        }
+        fn can_work(&self, host: &dyn Host, items: &[Option<ItemStack>]) -> bool {
+            self.0.can_work(host, items)
+        }
+        fn finish_operation(&self, host: &dyn Host, items: &mut [Option<ItemStack>]) -> bool {
+            self.0.finish_operation(host, items)
+        }
+        fn buffer_rule(&self) -> BufferRule {
+            BufferRule::MaxOperation(1200)
+        }
+    }
+    let world = World::new();
+    let big = Big(world.kind);
+    let table = MachineTable::new();
+    let mut entity = world.entity;
+    let level = world.host.level.level();
+    let mut reply = BlockEntityTickReply::Changed;
+    let mut event = BlockEntityTickEvent {
+        reply: &mut reply,
+        pos: POS,
+        entity: ModBlockEntityView::new(&mut entity),
+    };
+    let input = TickInput {
+        now: 1,
+        powered: false,
+    };
+    let result = table.tick_with_grid(&big, &world.host, level, &mut event, input, credit(2000));
+    assert_eq!(result.port.unwrap().capacity, 1800);
+    assert_eq!(result.unapplied, credit(200));
 }

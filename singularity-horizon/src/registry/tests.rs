@@ -11,6 +11,7 @@ fn tin_cables_and_the_batbox_join_the_grid_with_the_java_profiles() {
         (bare_id, bare),
         (insulated_id, insulated),
         (batbox_id, batbox),
+        (macerator_id, macerator),
     ] = node_profiles();
     assert_eq!(bare_id, "mio_icif:wiring/cable/block_tin_cable");
     assert_eq!(insulated_id, "mio_icif:wiring/cable/block_tin_cable_1");
@@ -29,8 +30,11 @@ fn tin_cables_and_the_batbox_join_the_grid_with_the_java_profiles() {
     assert!(insulated.measured_blast);
 
     assert_eq!(batbox, NodeProfile::ENDPOINT);
+    // Java: ENDPOINTS 含 `producer/block_powder_elc`。
+    assert_eq!(macerator_id, "mio_icif:producer/block_powder_elc");
+    assert_eq!(macerator, NodeProfile::ENDPOINT);
 
-    // 三种方块登记得进同一张表，绝缘线的裸线对应关系也登记得上。
+    // 四种方块登记得进同一张表，绝缘线的裸线对应关系也登记得上。
     let mut nodes = NodeRegistry::new();
     for (block, profile) in node_profiles() {
         nodes.register(block, profile).unwrap();
@@ -43,9 +47,9 @@ fn tin_cables_and_the_batbox_join_the_grid_with_the_java_profiles() {
     assert_eq!(nodes.bare_counterpart(insulated), Some(bare));
 }
 
-// 方块声明：三种方块、id 和 Java 的注册名相同（Java: mio_icif_blocks）。
+// 方块声明：四种方块、id 和 Java 的注册名相同（Java: mio_icif_blocks）。
 #[test]
-fn the_three_blocks_are_declared() {
+fn the_code_blocks_are_declared() {
     let mut declared = Vec::new();
     let mut event = BlocksEvent {
         blocks: &mut declared,
@@ -58,8 +62,23 @@ fn the_three_blocks_are_declared() {
             "mio_icif:wiring/cable/block_tin_cable",
             "mio_icif:wiring/cable/block_tin_cable_1",
             "mio_icif:wiring/block_bat_box",
+            "mio_icif:producer/block_powder_elc",
         ]
     );
+}
+
+// Java: mio_icif_powder_elc：7 个槽；getSlotsForDirection 每个面都是 {0, 1, 2}；
+//   getInputSlots {0}、getOutputSlots {2}；没有原版界面（界面在 3.4）。
+#[test]
+fn the_macerator_container_matches_java() {
+    let container = powder_elc_container();
+    assert_eq!(container.slots, 7);
+    for face in &container.faces {
+        assert_eq!(face, &[0, 1, 2]);
+    }
+    assert_eq!(container.inputs, [0]);
+    assert_eq!(container.outputs, [2]);
+    assert_eq!(container.menu, None);
 }
 
 // 2026-12-05 第一次进游戏：Horizon 读到没登记的配方类型会整个崩溃。这条测试盯着

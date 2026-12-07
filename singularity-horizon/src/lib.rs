@@ -6,11 +6,12 @@
 //! 这个文件只放 `Hooks` 的实现：每个方法一行，转给对应模块的入口。电网引擎的入口在
 //! `core/platform/energy/hooks.rs`（一个服务器 tick 里的调用顺序写在同目录的 `glue.rs` 开头）。
 use mod_api::{
-    self, BlockChangedEvent, BlocksEvent, ChunkLoadEvent, ChunkTicketLevelUpdatedEvent,
-    ChunkUnloadEvent, ComponentTypesEvent, Flow, Hooks, HostSide, LevelHost, LevelTickPostEvent,
-    LevelTickPreEvent, LevelUnloadEvent, NeighborNotifyEvent, PlayerLoggedInEvent, Registrar,
-    RegistrationContext, RightClickBlockEvent, ServerAboutToStartEvent, ServerHost,
-    ServerStoppedEvent, ServerStoppingEvent, ServerTickEvent, Text,
+    self, AddServerReloadListenersEvent, BlockChangedEvent, BlocksEvent, ChunkLoadEvent,
+    ChunkTicketLevelUpdatedEvent, ChunkUnloadEvent, ComponentTypesEvent, Flow, Hooks, HostSide,
+    LevelHost, LevelTickPostEvent, LevelTickPreEvent, LevelUnloadEvent, NeighborNotifyEvent,
+    PlayerLoggedInEvent, Registrar, RegistrationContext, RightClickBlockEvent,
+    ServerAboutToStartEvent, ServerHost, ServerStoppedEvent, ServerStoppingEvent, ServerTickEvent,
+    TagsUpdatedEvent, Text,
 };
 
 pub mod block;
@@ -18,6 +19,8 @@ pub mod blockentity;
 pub mod core;
 pub mod energy;
 pub mod ids;
+pub mod processing;
+pub mod recipe;
 pub mod registry;
 #[cfg(test)]
 mod source_layout;
@@ -61,6 +64,23 @@ impl Hooks for Mod {
     // Java: IndependentSiEnergy.install 的 `ServerAboutToStartEvent` 监听
     fn server_about_to_start(&self, _: &mut dyn ServerHost, _: &mut ServerAboutToStartEvent) {
         grid::server_about_to_start();
+        recipe::clear();
+    }
+
+    /// 服务器数据加载时读 `si_materials/`（材料表）。
+    // Java: SiMaterials.Events.onReloadListeners（AddReloadListenerEvent）
+    fn add_server_reload_listeners(
+        &self,
+        _: &dyn mod_api::Host,
+        event: &mut AddServerReloadListenersEvent<'_>,
+    ) {
+        processing::si_materials::register_listener(event.listeners);
+    }
+
+    /// 服务器数据加载完、标签就绪：重建材料表和打粉配方表。
+    // Java: SiMaterials 的 TagsUpdatedEvent 监听、RecipeLookupCache
+    fn tags_updated(&self, host: HostSide, event: &mut TagsUpdatedEvent) {
+        recipe::tags_updated(host, event);
     }
 
     /// 潜行空手右键变压器：轮换它的模式。别的点击不拦。
@@ -135,5 +155,6 @@ impl Hooks for Mod {
     // Java: IndependentSiEnergy.stopped + PlatformTopology.onStopped（ServerStoppedEvent）
     fn server_stopped(&self, host: &mut dyn ServerHost, _: &mut ServerStoppedEvent) {
         grid::server_stopped(host);
+        recipe::clear();
     }
 }

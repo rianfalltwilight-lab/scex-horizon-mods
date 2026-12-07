@@ -89,6 +89,20 @@ impl StandardMachineSpec {
     }
 }
 
+/// 能量缓冲（储能容量）怎么定。Java: `getProcessingCapacity()` 和子类对它的覆盖
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum BufferRule {
+    /// 基础容量 + 一个周期的耗电。Java: `AbstractStandardMachineBlockEntity.getProcessingCapacity()`
+    /// = `timing.bufferWithStorage(baseCapacity, 0)`（没有升级时）
+    #[default]
+    Timing,
+    /// 基础容量 + 最难的一次操作的能量（EU），不跟着输入变（换输入时不丢已存的电）。
+    /// Java: `mio_icif_powder_elc.getProcessingCapacity()` =
+    /// `baseCapacity + 0 + max(ceil(frozenOperationEnergy(MAX_OPERATION_ENERGY × 1 × 1)), parallelBufferExtra())`；
+    /// 没有超频时 `frozenOperationEnergy` 原样返回、`parallelBufferExtra()` 是 0
+    MaxOperation(i64),
+}
+
 /// 机器专属的部分。Java: 子类覆盖的 `canWork()`、`doWork()`、`processCost()`。
 pub trait StandardWork {
     /// 现在能不能做一次操作：有输入、有配方、输出放得下。**不看电量**（Java 的 `canWork()` 里的
@@ -134,6 +148,8 @@ pub struct TickOutput {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct StandardMachine {
     spec: StandardMachineSpec,
+    /// 容量的规则。Java: `getProcessingCapacity()` 的覆盖
+    buffer: BufferRule,
     /// Java: `AbstractEnergyBlockEntity` 的部分
     pub energy: EnergyBlock,
     /// Java: `progress`（进存档）
@@ -158,7 +174,13 @@ pub struct StandardMachine {
 
 impl StandardMachine {
     /// 一台新放下的机器。Java: 构造函数，加上第一次 `recalculateUpgradeStats()`（没有升级）。
+    #[inline]
     pub fn new(spec: StandardMachineSpec) -> Self {
+        Self::with_buffer(spec, BufferRule::Timing)
+    }
+
+    /// 同 [`Self::new`]，容量按 `buffer` 定。
+    pub fn with_buffer(spec: StandardMachineSpec, buffer: BufferRule) -> Self {
         let mut energy = EnergyBlock::new(
             spec.capacity,
             spec.max_receive,
@@ -172,6 +194,7 @@ impl StandardMachine {
         let timing = StandardProcessingTiming::without_upgrades(cost.ticks(), cost.power());
         let mut machine = Self {
             spec,
+            buffer,
             energy,
             progress: 0,
             is_working: false,
@@ -308,7 +331,10 @@ impl StandardMachine {
     fn apply_buffer(&mut self) {
         // Java: AbstractStandardMachineBlockEntity.getProcessingCapacity =
         //       `timing.bufferWithStorage(baseCapacity, upgradeStats.getEnergyStorageCount())`
-        let capacity = self.timing.buffer_with_storage(self.spec.capacity, 0);
+        let capacity = match self.buffer {
+            BufferRule::Timing => self.timing.buffer_with_storage(self.spec.capacity, 0),
+            BufferRule::MaxOperation(energy) => self.spec.capacity.saturating_add(energy),
+        };
         self.energy.storage.set_capacity(capacity);
         // Java: getEffectiveMaxReceive = `Math.max(baseMaxReceive, getEffectiveCableTier().getPowerRating())`
         let max_receive = self
