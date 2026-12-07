@@ -1,0 +1,11 @@
+id = "scex_essentials"
+name = "SCEX Essentials"
+version = "0.1.0"
+description = "Pure-Rust Horizon server essentials benchmarked on FTB Essentials with CMI-inspired utilities, offline inventory inspection, and tick diagnostics."
+authors = ["SCEX Team"]
+license = "MIT"
+homepage = "https://github.com/rianfalltwilight-lab/scex-essentials"
+issues = "https://github.com/rianfalltwilight-lab/scex-essentials/issues"
+api = "0.2"
+side = "both"
+capabilities = ["registries"]
